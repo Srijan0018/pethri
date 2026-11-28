@@ -55,8 +55,20 @@ export default function EditorialDashboardPage() {
   const [pubHeadline, setPubHeadline] = useState("");
   const [pubBody, setPubBody] = useState("");
   const [pubCategory, setPubCategory] = useState<PostCategory>("news");
-  const [pubLocalityId, setPubLocalityId] = useState("loc-pethri");
+  const [pubLocalityId, setPubLocalityId] = useState("");
   const [pubMode, setPubMode] = useState<"newsroom" | "sponsored">("newsroom");
+
+  useEffect(() => {
+    if (localities.length === 0) return;
+    if (pubLocalityId && localities.some((loc) => loc.id === pubLocalityId)) {
+      return;
+    }
+    const defaultLoc =
+      localities.find((loc) => loc.isPrimary) ?? localities[0];
+    if (defaultLoc) {
+      setPubLocalityId(defaultLoc.id);
+    }
+  }, [localities, pubLocalityId]);
   const [pubBreaking, setPubBreaking] = useState(false);
   const [pubSponsorName, setPubSponsorName] = useState("");
 

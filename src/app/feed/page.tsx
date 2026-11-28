@@ -14,11 +14,8 @@ import {
 import { EditorialReveal } from "@/components/MotionPrimitives";
 import { PostCard } from "@/components/PostCard";
 import { usePethri } from "@/components/PethriProvider";
-import { DEMO_ANNOUNCEMENTS, DEMO_BUSINESSES } from "@/lib/seed-data";
 import { CATEGORY_META, cn } from "@/lib/utils";
 import type {
-  CommunityAnnouncement,
-  LocalBusiness,
   PostCategory,
   PostItem,
   PostSourceKind,
@@ -37,6 +34,11 @@ function FeedContent() {
 
   const {
     localities,
+    businesses,
+    announcements,
+    directoryLoading,
+    directoryError,
+    refreshDirectory,
     activeLocalityId,
     setActiveLocalityId,
     isAuthenticated,
@@ -63,31 +65,6 @@ function FeedContent() {
   const [followedLocalities, setFollowedLocalities] = useState<
     Record<string, boolean>
   >({});
-  const [announcements, setAnnouncements] =
-    useState<CommunityAnnouncement[]>(DEMO_ANNOUNCEMENTS);
-  const [businesses, setBusinesses] =
-    useState<LocalBusiness[]>(DEMO_BUSINESSES);
-
-  useEffect(() => {
-    let active = true;
-    const param =
-      activeLocalityId !== "all" ? `?locality=${activeLocalityId}` : "";
-    fetch(`/api/directory${param}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!active || !data) return;
-        if (Array.isArray(data.announcements)) {
-          setAnnouncements(data.announcements);
-        }
-        if (Array.isArray(data.businesses)) {
-          setBusinesses(data.businesses);
-        }
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, [activeLocalityId]);
 
   useEffect(() => {
     setSourceKind(initialSourceKind);
@@ -409,6 +386,122 @@ function FeedContent() {
               </button>
             </nav>
           )}
+
+          {/* MOBILE & TABLET DIRECTORY + CIVIC ADVISORIES */}
+          <div className="lg:hidden space-y-4 pt-2">
+            <div className="rounded-2xl border border-[#E2E7F0] bg-white p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#173FBE]">
+                  <Megaphone className="h-4 w-4" />
+                  <span>Civic Advisories</span>
+                </div>
+                <Link
+                  href="/directory?tab=announcements"
+                  className="text-[11px] font-bold text-[#315CFF] hover:underline"
+                >
+                  All Notices →
+                </Link>
+              </div>
+              {directoryLoading ? (
+                <div className="h-16 animate-pulse rounded-xl bg-[#F8FAFC]" />
+              ) : directoryError ? (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-[#D94E34]/30 bg-[#FFF9F7] p-3 text-xs text-[#D94E34] flex items-center justify-between gap-2"
+                >
+                  <span>{directoryError}</span>
+                  <button
+                    type="button"
+                    onClick={() => void refreshDirectory()}
+                    className="font-bold underline"
+                  >
+                    Retry
+                  </button>
+                </div>
+              ) : announcements.length === 0 ? (
+                <p className="text-xs text-[#5B6472]">
+                  No active civic advisories for this locality.
+                </p>
+              ) : (
+                <div className="grid gap-2.5 sm:grid-cols-2">
+                  {announcements.slice(0, 2).map((ann) => (
+                    <div
+                      key={ann.id}
+                      className={cn(
+                        "rounded-xl border bg-[#FFFFFF] p-3",
+                        ann.urgency === "urgent"
+                          ? "border-[#D94E34]/40"
+                          : "border-[#E2E7F0]"
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "text-[10px] font-bold uppercase",
+                          ann.urgency === "urgent"
+                            ? "text-[#D94E34]"
+                            : "text-[#5B6472]"
+                        )}
+                      >
+                        {ann.localityName} • {ann.urgency}
+                      </span>
+                      <p className="mt-0.5 text-xs font-bold text-[#111318]">
+                        {ann.title}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="rounded-2xl border border-[#E2E7F0] pethri-box-gradient p-4 text-white space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#EEF2FF]">
+                  <Store className="h-4 w-4" />
+                  <span>Karavali Directory ({businesses.length})</span>
+                </div>
+                <Link
+                  href="/directory?tab=businesses"
+                  className="text-xs font-bold text-white underline hover:text-[#EEF2FF]"
+                >
+                  View All →
+                </Link>
+              </div>
+              {directoryLoading ? (
+                <div className="h-20 animate-pulse rounded-xl bg-white/15" />
+              ) : directoryError ? (
+                <p className="text-xs text-[#EEF2FF]">{directoryError}</p>
+              ) : businesses.length === 0 ? (
+                <p className="text-xs text-[#EEF2FF]/85">
+                  No businesses listed in this locality yet.
+                </p>
+              ) : (
+                <div className="grid gap-2.5 sm:grid-cols-2">
+                  {businesses.slice(0, 4).map((biz) => (
+                    <div
+                      key={biz.id}
+                      className="rounded-xl border border-white/15 bg-white/10 p-3"
+                    >
+                      <p className="text-xs font-extrabold text-white">
+                        {biz.name}
+                      </p>
+                      <p className="mt-0.5 text-[10px] font-semibold uppercase text-[#EEF2FF]/80">
+                        {biz.category} · {biz.localityName}
+                      </p>
+                      <p className="mt-1 text-[11px] text-[#EEF2FF]/90 line-clamp-2">
+                        {biz.description}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <Link
+                href="/directory?tab=businesses"
+                className="inline-block text-xs font-bold text-white underline hover:text-[#EEF2FF]"
+              >
+                Browse All Businesses →
+              </Link>
+            </div>
+          </div>
         </section>
 
         {/* RIGHT RAIL */}
@@ -478,61 +571,118 @@ function FeedContent() {
           </div>
 
           <div className="rounded-2xl border border-[#E2E7F0] bg-white p-4">
-            <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#173FBE]">
-              <Megaphone className="h-4 w-4" />
-              <span>Civic Advisories</span>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#173FBE]">
+                <Megaphone className="h-4 w-4" />
+                <span>Civic Advisories</span>
+              </div>
+              <Link
+                href="/directory?tab=announcements"
+                className="text-[10px] font-bold text-[#315CFF] hover:underline"
+              >
+                All →
+              </Link>
             </div>
-            <div className="mt-3 space-y-2.5">
-              {announcements.slice(0, 2).map((ann) => (
-                <div
-                  key={ann.id}
-                  className={cn(
-                    "rounded-xl border bg-[#FFFFFF] p-3",
-                    ann.urgency === "urgent"
-                      ? "border-[#D94E34]/40"
-                      : "border-[#E2E7F0]"
-                  )}
+            {directoryLoading ? (
+              <div className="mt-3 space-y-2">
+                <div className="h-14 animate-pulse rounded-xl bg-[#F8FAFC]" />
+                <div className="h-14 animate-pulse rounded-xl bg-[#F8FAFC]" />
+              </div>
+            ) : directoryError ? (
+              <div
+                role="alert"
+                className="mt-3 rounded-xl border border-[#D94E34]/30 bg-[#FFF9F7] p-3 text-xs text-[#D94E34] space-y-1.5"
+              >
+                <p>{directoryError}</p>
+                <button
+                  type="button"
+                  onClick={() => void refreshDirectory()}
+                  className="font-bold underline"
                 >
-                  <span
+                  Retry
+                </button>
+              </div>
+            ) : announcements.length === 0 ? (
+              <p className="mt-3 text-xs text-[#5B6472]">
+                No active civic advisories in this area.
+              </p>
+            ) : (
+              <div className="mt-3 space-y-2.5">
+                {announcements.slice(0, 3).map((ann) => (
+                  <div
+                    key={ann.id}
                     className={cn(
-                      "text-[10px] font-bold uppercase",
+                      "rounded-xl border bg-[#FFFFFF] p-3",
                       ann.urgency === "urgent"
-                        ? "text-[#D94E34]"
-                        : "text-[#5B6472]"
+                        ? "border-[#D94E34]/40"
+                        : "border-[#E2E7F0]"
                     )}
                   >
-                    {ann.localityName} • {ann.urgency}
-                  </span>
-                  <p className="mt-0.5 text-xs font-bold text-[#111318]">
-                    {ann.title}
-                  </p>
-                </div>
-              ))}
-            </div>
+                    <span
+                      className={cn(
+                        "text-[10px] font-bold uppercase",
+                        ann.urgency === "urgent"
+                          ? "text-[#D94E34]"
+                          : "text-[#5B6472]"
+                      )}
+                    >
+                      {ann.localityName} • {ann.urgency}
+                    </span>
+                    <p className="mt-0.5 text-xs font-bold text-[#111318]">
+                      {ann.title}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
-          <div className="rounded-2xl border border-[#E2E7F0] pethri-box-gradient p-4 text-white">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#EEF2FF]">
-              <Store className="h-4 w-4" />
-              <span>Karavali Directory</span>
+          <div className="rounded-2xl border border-[#E2E7F0] pethri-box-gradient p-4 text-white space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#EEF2FF]">
+                <Store className="h-4 w-4" />
+                <span>Karavali Directory</span>
+              </div>
+              <span className="rounded-full bg-white/15 px-2 py-0.5 font-mono text-[10px] font-bold text-white">
+                {businesses.length}
+              </span>
             </div>
-            {businesses[0] ? (
-              <>
-                <p className="mt-2 text-sm font-bold">{businesses[0].name}</p>
-                <p className="mt-1 text-xs text-[#EEF2FF]/85">
-                  {businesses[0].description}
-                </p>
-              </>
-            ) : (
-              <p className="mt-2 text-xs text-[#EEF2FF]/85">
-                Explore verified local shops, clinics, cooperatives, and civic notices.
+            {directoryLoading ? (
+              <div className="space-y-2">
+                <div className="h-16 animate-pulse rounded-xl bg-white/15" />
+                <div className="h-16 animate-pulse rounded-xl bg-white/15" />
+              </div>
+            ) : directoryError ? (
+              <p className="text-xs text-[#EEF2FF]">{directoryError}</p>
+            ) : businesses.length === 0 ? (
+              <p className="text-xs text-[#EEF2FF]/85">
+                No verified businesses listed in this locality yet.
               </p>
+            ) : (
+              <div className="space-y-2.5">
+                {businesses.slice(0, 3).map((biz) => (
+                  <div
+                    key={biz.id}
+                    className="rounded-xl border border-white/15 bg-white/10 p-3"
+                  >
+                    <p className="text-xs font-extrabold text-white">
+                      {biz.name}
+                    </p>
+                    <p className="mt-0.5 text-[10px] font-semibold uppercase text-[#EEF2FF]/80">
+                      {biz.category} · {biz.localityName}
+                    </p>
+                    <p className="mt-1 text-[11px] text-[#EEF2FF]/85 line-clamp-2">
+                      {biz.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
             )}
             <Link
-              href="/directory"
-              className="mt-3 inline-block text-xs font-bold text-white underline hover:text-[#315CFF]"
+              href="/directory?tab=businesses"
+              className="inline-block text-xs font-bold text-white underline hover:text-[#EEF2FF]"
             >
-              Events &amp; Businesses →
+              View All Businesses ({businesses.length}) →
             </Link>
           </div>
         </aside>

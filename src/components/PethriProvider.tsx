@@ -2,8 +2,10 @@
 
 import React, {
   createContext,
+  useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
@@ -16,16 +18,15 @@ import {
   type LanguageCode,
   type TranslationDictionary,
 } from "@/lib/i18n";
-import {
-  DEMO_LOCALITIES,
-  DEMO_PROFILES,
-} from "@/lib/seed-data";
+import { DEMO_PROFILES } from "@/lib/seed-data";
 import {
   getSupabaseBrowserClient,
   getSupabaseConfigError,
   isSupabaseConfigured,
 } from "@/lib/supabase/client";
 import type {
+  CommunityAnnouncement,
+  LocalBusiness,
   Locality,
   NotificationItem,
   UserProfile,
@@ -42,6 +43,11 @@ interface ToastMessage {
 
 interface PethriContextValue {
   localities: Locality[];
+  businesses: LocalBusiness[];
+  announcements: CommunityAnnouncement[];
+  directoryLoading: boolean;
+  directoryError: string | null;
+  refreshDirectory: () => Promise<void>;
   activeLocalityId: string;
   setActiveLocalityId: (id: string) => void;
   activeLocality: Locality | null;
@@ -170,8 +176,16 @@ function mapSupabaseUserToProfile(
 }
 
 export function PethriProvider({ children }: { children: React.ReactNode }) {
-  const [localities, setLocalities] = useState<Locality[]>(DEMO_LOCALITIES);
+  const [localities, setLocalities] = useState<Locality[]>([]);
+  const [businesses, setBusinesses] = useState<LocalBusiness[]>([]);
+  const [announcements, setAnnouncements] = useState<CommunityAnnouncement[]>([]);
+  const [directoryLoading, setDirectoryLoading] = useState<boolean>(true);
+  const [directoryError, setDirectoryError] = useState<string | null>(null);
   const [activeLocalityId, setActiveLocalityState] = useState<string>("all");
+  const [preferredLocalityId, setPreferredLocalityId] = useState<string | null>(
+    null
+  );
+  const directoryAbortRef = useRef<AbortController | null>(null);
   const [currentUser, setCurrentUser] = useState<UserProfile>(
     DEFAULT_VISITOR_PROFILE
   );
@@ -282,22 +296,72 @@ export function PethriProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const fetchDirectory = useCallback(
+    async (localityFilter: string, signal?: AbortSignal) => {
+      setDirectoryLoading(true);
+      setDirectoryError(null);
+      try {
+        const param =
+          localityFilter && localityFilter !== "all"
+            ? `?locality=${encodeURIComponent(localityFilter)}`
+            : "";
+        const response = await fetch(`/api/directory${param}`, {
+          cache: "no-store",
+          signal,
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(
+            (data as { error?: string }).error ??
+              "Unable to load Karavali directory data."
+          );
+        }
+        if (signal?.aborted) return;
+
+        const nextLocalities: Locality[] = Array.isArray(data.localities)
+          ? data.localities
+          : [];
+        const nextBusinesses: LocalBusiness[] = Array.isArray(data.businesses)
+          ? data.businesses
+          : [];
+        const nextAnnouncements: CommunityAnnouncement[] = Array.isArray(
+          data.announcements
+        )
+          ? data.announcements
+          : [];
+
+        setLocalities(nextLocalities);
+        setBusinesses(nextBusinesses);
+        setAnnouncements(nextAnnouncements);
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") {
+          return;
+        }
+        const message =
+          error instanceof Error
+            ? error.message
+            : "Unable to load Karavali directory data.";
+        setDirectoryError(message);
+        setBusinesses([]);
+        setAnnouncements([]);
+      } finally {
+        if (!signal?.aborted) {
+          setDirectoryLoading(false);
+        }
+      }
+    },
+    []
+  );
+
+  const refreshDirectory = useCallback(async () => {
+    directoryAbortRef.current?.abort();
+    const controller = new AbortController();
+    directoryAbortRef.current = controller;
+    await fetchDirectory(activeLocalityId, controller.signal);
+  }, [activeLocalityId, fetchDirectory]);
+
   const refreshNotifications = async () => {
-    try {
-      const response = await fetch("/api/directory");
-      if (!response.ok) {
-        throw new Error("Unable to load public directory data.");
-      }
-      const data = await response.json();
-      if (Array.isArray(data.localities) && data.localities.length > 0) {
-        setLocalities(data.localities);
-      }
-    } catch (error) {
-      showToast(
-        error instanceof Error ? error.message : "Unable to load directory.",
-        "error"
-      );
-    }
+    await refreshDirectory();
 
     if (authMode === "supabase") {
       try {
@@ -508,11 +572,8 @@ export function PethriProvider({ children }: { children: React.ReactNode }) {
           );
           window.dispatchEvent(new Event(LANGUAGE_CHANGE_EVENT));
         }
-        if (
-          typeof preferences.localityId === "string" &&
-          localities.some((locality) => locality.id === preferences.localityId)
-        ) {
-          setActiveLocalityState(preferences.localityId);
+        if (typeof preferences.localityId === "string") {
+          setPreferredLocalityId(preferences.localityId);
         }
         if (Array.isArray(notificationData.notifications)) {
           setNotifications(notificationData.notifications);
@@ -532,22 +593,27 @@ export function PethriProvider({ children }: { children: React.ReactNode }) {
     return () => {
       active = false;
     };
-  }, [authMode, currentUser.id, localities]);
+  }, [authMode, currentUser.id]);
 
   useEffect(() => {
-    let active = true;
-    fetch("/api/directory")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (active && Array.isArray(data?.localities) && data.localities.length > 0) {
-          setLocalities(data.localities);
-        }
-      })
-      .catch(() => {});
+    if (!preferredLocalityId || localities.length === 0) return;
+    if (localities.some((loc) => loc.id === preferredLocalityId)) {
+      setActiveLocalityState((prev) =>
+        prev === "all" ? preferredLocalityId : prev
+      );
+      setPreferredLocalityId(null);
+    }
+  }, [localities, preferredLocalityId]);
+
+  useEffect(() => {
+    directoryAbortRef.current?.abort();
+    const controller = new AbortController();
+    directoryAbortRef.current = controller;
+    void fetchDirectory(activeLocalityId, controller.signal);
     return () => {
-      active = false;
+      controller.abort();
     };
-  }, []);
+  }, [activeLocalityId, fetchDirectory]);
 
   const signInDemoUser = (userId: string) => {
     if (process.env.NODE_ENV === "production") return;
@@ -625,6 +691,11 @@ export function PethriProvider({ children }: { children: React.ReactNode }) {
       <PethriContext.Provider
         value={{
           localities,
+          businesses,
+          announcements,
+          directoryLoading,
+          directoryError,
+          refreshDirectory,
           activeLocalityId,
           setActiveLocalityId,
           activeLocality,

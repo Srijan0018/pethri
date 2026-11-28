@@ -45,8 +45,28 @@ function PrivateTipContent() {
   const [body, setBody] = useState("");
   const [category, setCategory] = useState<PostCategory>("news");
   const [localityId, setLocalityId] = useState(
-    initialLocality ?? localities[0]?.id ?? "loc-pethri"
+    initialLocality ?? localities[0]?.id ?? ""
   );
+
+  useEffect(() => {
+    if (localities.length === 0) return;
+    if (localityId && localities.some((loc) => loc.id === localityId)) return;
+    const requestedMatch = initialLocality
+      ? localities.find(
+          (loc) =>
+            loc.id === initialLocality ||
+            loc.slug === initialLocality ||
+            `loc-${loc.slug}` === initialLocality
+        )
+      : undefined;
+    const defaultLoc =
+      requestedMatch ??
+      localities.find((loc) => loc.isPrimary) ??
+      localities[0];
+    if (defaultLoc) {
+      setLocalityId(defaultLoc.id);
+    }
+  }, [localities, localityId, initialLocality]);
   const [approxLandmark, setApproxLandmark] = useState("");
   const [mediaItems, setMediaItems] = useState<Omit<PostMediaItem, "id">[]>([]);
 

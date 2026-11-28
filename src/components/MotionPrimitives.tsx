@@ -243,30 +243,39 @@ export function StaggerGroup({
 
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      const items = containerRef.current?.querySelectorAll(
+      const container = containerRef.current;
+      if (!container) return;
+      const items = container.querySelectorAll(
         ":scope > .pethri-stagger-item:not([data-gsap-done='1'])"
       );
       if (!items || items.length === 0) return;
 
       items.forEach((el) => el.setAttribute("data-gsap-done", "1"));
 
+      const rect = container.getBoundingClientRect();
+      const alreadyVisible =
+        typeof window !== "undefined" && rect.top <= window.innerHeight * 0.96;
+
       gsap.fromTo(
         items,
-        { opacity: 0, y: 24, scale: 0.975 },
+        { opacity: 0, y: 20, scale: 0.98 },
         {
           opacity: 1,
           y: 0,
           scale: 1,
-          duration: 0.56,
-          stagger: 0.075,
+          duration: 0.48,
+          stagger: 0.06,
           ease: "power3.out",
-          immediateRender: false,
           clearProps: "transform,opacity",
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: "top 92%",
-            once: true,
-          },
+          ...(alreadyVisible
+            ? {}
+            : {
+                scrollTrigger: {
+                  trigger: container,
+                  start: "top 95%",
+                  once: true,
+                },
+              }),
         }
       );
       ScrollTrigger.refresh();

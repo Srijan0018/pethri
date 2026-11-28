@@ -186,7 +186,7 @@ export default function PrivatePethriStudioPage() {
   const [artHeadline, setArtHeadline] = useState("");
   const [artBody, setArtBody] = useState("");
   const [artCategory, setArtCategory] = useState<PostCategory>("news");
-  const [artLocalityId, setArtLocalityId] = useState("loc-pethri");
+  const [artLocalityId, setArtLocalityId] = useState("");
   const [artImageUrl, setArtImageUrl] = useState("/images/photos/pethri-town.jpg");
   const [artSourceAttribution, setArtSourceAttribution] = useState("");
   const [artTags, setArtTags] = useState("");
@@ -248,7 +248,32 @@ export default function PrivatePethriStudioPage() {
   // Broadcast controls
   const [liveTitle, setLiveTitle] = useState("");
   const [liveSummary, setLiveSummary] = useState("");
-  const [liveLocalityId, setLiveLocalityId] = useState("loc-pethri");
+  const [liveLocalityId, setLiveLocalityId] = useState("");
+
+  useEffect(() => {
+    if (localities.length === 0) return;
+    const defaultLoc =
+      localities.find((loc) => loc.isPrimary) ?? localities[0];
+    if (!defaultLoc) return;
+    if (!artLocalityId || !localities.some((loc) => loc.id === artLocalityId)) {
+      setArtLocalityId(defaultLoc.id);
+    }
+    if (!liveLocalityId || !localities.some((loc) => loc.id === liveLocalityId)) {
+      setLiveLocalityId(defaultLoc.id);
+    }
+    if (!bizLocalityId || !localities.some((loc) => loc.id === bizLocalityId)) {
+      setBizLocalityId(defaultLoc.id);
+    }
+    if (!eventLocalityId || !localities.some((loc) => loc.id === eventLocalityId)) {
+      setEventLocalityId(defaultLoc.id);
+    }
+  }, [
+    localities,
+    artLocalityId,
+    liveLocalityId,
+    bizLocalityId,
+    eventLocalityId,
+  ]);
 
   // Comment moderation state
   const [hiddenCommentIds, setHiddenCommentIds] = useState<

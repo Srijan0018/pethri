@@ -5,12 +5,15 @@ import Link from "next/link";
 import {
   ArrowRight,
   ArrowUpRight,
+  Clock,
   Compass,
   FileEdit,
   FileText,
   MapPin,
   Megaphone,
+  Phone,
   ShieldCheck,
+  Store,
   Users,
 } from "lucide-react";
 import {
@@ -28,7 +31,6 @@ import { RelativeTime } from "@/components/RelativeTime";
 import { VerificationBadge } from "@/components/VerificationBadge";
 import { CATEGORY_META, cn } from "@/lib/utils";
 import type {
-  CommunityAnnouncement,
   LocalEvent,
   PostCategory,
   PostItem,
@@ -37,6 +39,11 @@ import type {
 export default function PethriPulseHomePage() {
   const {
     localities,
+    businesses,
+    announcements,
+    directoryLoading,
+    directoryError,
+    refreshDirectory,
     activeLocalityId,
     setActiveLocalityId,
     requireAuth,
@@ -46,28 +53,11 @@ export default function PethriPulseHomePage() {
   } = usePethri();
   const [posts, setPosts] = useState<PostItem[]>([]);
   const [events, setEvents] = useState<LocalEvent[]>([]);
-  const [announcements, setAnnouncements] = useState<CommunityAnnouncement[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<
     PostCategory | "all"
   >("all");
-
-  // Load regional advisories once on mount
-  useEffect(() => {
-    let active = true;
-    fetch("/api/directory")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (active && data?.announcements) {
-          setAnnouncements(data.announcements);
-        }
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
 
   // Load events only when locality changes
   useEffect(() => {
@@ -403,7 +393,7 @@ export default function PethriPulseHomePage() {
               className="inline-flex items-center gap-1.5 hover:text-[#173FBE] transition-colors"
             >
               <span className="font-mono font-bold text-[#111318]">
-                {localities.length || "—"}
+                {directoryLoading ? "—" : localities.length}
               </span>
               <span>{dict.sections.localities}</span>
             </Link>
@@ -778,30 +768,63 @@ export default function PethriPulseHomePage() {
           {/* Col 3 (3 cols): Civic Advisories & Map Discovery */}
           <aside className="lg:col-span-3 space-y-6">
             <div>
-              <div className="flex items-center gap-1.5 border-b border-[#E2E7F0] pb-3 mb-4 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#173FBE]">
-                <ShieldCheck className="h-3.5 w-3.5" />
-                <span>{dict.sections.civicAdvisories}</span>
+              <div className="flex items-center justify-between gap-2 border-b border-[#E2E7F0] pb-3 mb-4">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#173FBE]">
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  <span>{dict.sections.civicAdvisories}</span>
+                </span>
+                <Link
+                  href="/directory?tab=announcements"
+                  className="text-[11px] font-bold text-[#315CFF] hover:underline"
+                >
+                  {dict.sections.viewAll} →
+                </Link>
               </div>
-              <div className="space-y-4">
-                {announcements.slice(0, 2).map((ann) => (
-                  <div
-                    key={ann.id}
-                    className={cn(
-                      "border-l-2 pl-3 text-xs",
-                      ann.urgency === "urgent"
-                        ? "border-[#D94E34]"
-                        : "border-[#173FBE]"
-                    )}
+              {directoryLoading ? (
+                <div className="space-y-3" aria-label="Loading civic advisories">
+                  <div className="h-14 animate-pulse rounded-xl bg-[#F8FAFC]" />
+                  <div className="h-14 animate-pulse rounded-xl bg-[#F8FAFC]" />
+                </div>
+              ) : directoryError ? (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-[#D94E34]/30 bg-[#FFF9F7] p-3 text-xs text-[#B63D2B] space-y-2"
+                >
+                  <p>{directoryError}</p>
+                  <button
+                    type="button"
+                    onClick={() => void refreshDirectory()}
+                    className="font-bold underline"
                   >
-                    <p className="font-bold text-[#111318] leading-snug">
-                      {ann.title}
-                    </p>
-                    <p className="mt-1 text-[11px] text-[#5B6472]">
-                      {ann.issuer} · {ann.localityName}
-                    </p>
-                  </div>
-                ))}
-              </div>
+                    Retry
+                  </button>
+                </div>
+              ) : announcements.length === 0 ? (
+                <p className="text-xs text-[#5B6472]">
+                  No active civic advisories for this locality right now.
+                </p>
+              ) : (
+                <div className="space-y-4">
+                  {announcements.slice(0, 3).map((ann) => (
+                    <div
+                      key={ann.id}
+                      className={cn(
+                        "border-l-2 pl-3 text-xs",
+                        ann.urgency === "urgent"
+                          ? "border-[#D94E34]"
+                          : "border-[#173FBE]"
+                      )}
+                    >
+                      <p className="font-bold text-[#111318] leading-snug">
+                        {ann.title}
+                      </p>
+                      <p className="mt-1 text-[11px] text-[#5B6472]">
+                        {ann.issuer} · {ann.localityName}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="rounded-2xl bg-[#EEF2FF] p-5">
@@ -809,23 +832,42 @@ export default function PethriPulseHomePage() {
                 <Compass className="h-3.5 w-3.5" />
                 <span>{dict.sections.exploreTowns}</span>
               </div>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {localities.slice(0, 6).map((l) => (
-                  <button
-                    key={l.id}
-                    type="button"
-                    onClick={() => setActiveLocalityId(l.id)}
-                    className={cn(
-                      "px-2.5 py-1 text-[11px] font-bold rounded-full transition-colors",
-                      activeLocalityId === l.id
-                        ? "bg-[#111318] text-white"
-                        : "bg-white text-[#111318] hover:text-[#173FBE]"
-                    )}
-                  >
-                    {language === "kn" && l.nameKn ? l.nameKn : l.name}
-                  </button>
-                ))}
-              </div>
+              {directoryLoading ? (
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {[0, 1, 2, 3, 4].map((slot) => (
+                    <span
+                      key={slot}
+                      className="h-6 w-16 animate-pulse rounded-full bg-white/80"
+                    />
+                  ))}
+                </div>
+              ) : directoryError ? (
+                <p className="mt-3 text-xs text-[#B63D2B]">
+                  {directoryError}
+                </p>
+              ) : localities.length === 0 ? (
+                <p className="mt-3 text-xs text-[#5B6472]">
+                  No localities available yet.
+                </p>
+              ) : (
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {localities.map((l) => (
+                    <button
+                      key={l.id}
+                      type="button"
+                      onClick={() => setActiveLocalityId(l.id)}
+                      className={cn(
+                        "px-2.5 py-1 text-[11px] font-bold rounded-full transition-colors",
+                        activeLocalityId === l.id
+                          ? "bg-[#111318] text-white"
+                          : "bg-white text-[#111318] hover:text-[#173FBE]"
+                      )}
+                    >
+                      {language === "kn" && l.nameKn ? l.nameKn : l.name}
+                    </button>
+                  ))}
+                </div>
+              )}
               <Link
                 href="/explore"
                 className="mt-4 inline-flex items-center gap-1.5 text-xs font-extrabold text-[#173FBE] hover:underline"
@@ -855,6 +897,120 @@ export default function PethriPulseHomePage() {
             )}
           </aside>
         </div>
+      </section>
+
+      {/* 7. FEATURED LOCAL BUSINESSES — REAL SUPABASE DIRECTORY */}
+      <section className="mx-auto max-w-360 px-4 sm:px-6 pb-14 pt-6 border-t border-[#E2E7F0]">
+        <EditorialReveal>
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-7">
+            <div>
+              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#173FBE]">
+                KARAVALI LOCAL ECONOMY • DIRECTORY
+              </p>
+              <h2 className="mt-1 font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111318]">
+                Featured Local Businesses
+              </h2>
+            </div>
+            <Link
+              href="/directory?tab=businesses"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E7F0] bg-white px-4 py-2 text-xs font-extrabold text-[#173FBE] hover:border-[#315CFF] hover:bg-[#EEF2FF] transition-colors"
+            >
+              <Store className="h-3.5 w-3.5" />
+              <span>
+                Explore All Businesses ({businesses.length})
+              </span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          {directoryLoading ? (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {[0, 1, 2, 3].map((slot) => (
+                <div
+                  key={slot}
+                  className="h-56 animate-pulse rounded-3xl border border-[#E2E7F0] bg-[#F8FAFC]"
+                />
+              ))}
+            </div>
+          ) : directoryError ? (
+            <div
+              role="alert"
+              className="rounded-3xl border border-[#D94E34]/30 bg-[#FFF9F7] p-6 text-sm text-[#B63D2B] flex flex-wrap items-center justify-between gap-3"
+            >
+              <span>{directoryError}</span>
+              <button
+                type="button"
+                onClick={() => void refreshDirectory()}
+                className="rounded-full bg-[#D94E34] px-4 py-1.5 text-xs font-bold text-white"
+              >
+                Retry Loading Directory
+              </button>
+            </div>
+          ) : businesses.length === 0 ? (
+            <div className="rounded-3xl border border-[#E2E7F0] bg-[#F8FAFC] p-8 text-center text-sm text-[#5B6472]">
+              No local businesses listed for this locality yet.{" "}
+              <Link
+                href="/directory?tab=businesses"
+                className="font-bold text-[#173FBE] hover:underline"
+              >
+                View full Karavali directory →
+              </Link>
+            </div>
+          ) : (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {businesses.slice(0, 4).map((biz) => (
+                <article
+                  key={biz.id}
+                  className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-[#E2E7F0] bg-white p-5 transition-all hover:border-[#315CFF]/50 hover:-translate-y-0.5 shadow-[0_12px_36px_-28px_rgba(17,19,24,0.25)]"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="rounded-full bg-[#EEF2FF] px-2.5 py-0.5 text-[10px] font-bold text-[#173FBE]">
+                        {biz.category}
+                      </span>
+                      {biz.isVerified && (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#173FBE]">
+                          <ShieldCheck className="h-3.5 w-3.5" />
+                          Verified
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="mt-3 font-display text-lg font-extrabold leading-snug text-[#111318] group-hover:text-[#173FBE] transition-colors">
+                      {biz.name}
+                    </h3>
+                    <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-[#5B6472]">
+                      {biz.localityName}
+                    </p>
+                    <p className="mt-2 text-xs leading-relaxed text-[#5B6472] line-clamp-3">
+                      {biz.description}
+                    </p>
+                  </div>
+
+                  <div className="mt-4 space-y-1.5 border-t border-[#E2E7F0] pt-3 text-[11px] text-[#5B6472]">
+                    <p className="flex items-start gap-1.5">
+                      <MapPin className="h-3.5 w-3.5 shrink-0 text-[#173FBE] mt-0.5" />
+                      <span className="line-clamp-1">{biz.address}</span>
+                    </p>
+                    {biz.hours.trim() && (
+                      <p className="flex items-center gap-1.5">
+                        <Clock className="h-3.5 w-3.5 shrink-0 text-[#173FBE]" />
+                        <span className="truncate">{biz.hours}</span>
+                      </p>
+                    )}
+                    {biz.phone.trim() && (
+                      <p className="flex items-center gap-1.5 font-bold text-[#315CFF]">
+                        <Phone className="h-3.5 w-3.5 shrink-0" />
+                        <a href={`tel:${biz.phone}`} className="hover:underline">
+                          {biz.phone}
+                        </a>
+                      </p>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </EditorialReveal>
       </section>
     </div>
   );

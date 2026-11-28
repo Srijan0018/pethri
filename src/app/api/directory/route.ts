@@ -13,10 +13,8 @@ import {
 import { isDemoModeEnabled } from "@/lib/server-config";
 import { isUuid, sanitizeText } from "@/lib/repositories/validation";
 import {
-  alignItemLocalityId,
   getLocalitySlugFromId,
   mapSupabaseLocalityRow,
-  resolveDemoLocalityFilter,
 } from "@/lib/localities";
 
 async function getDemoDirectoryResponse(locality?: string) {
@@ -35,8 +33,10 @@ export async function GET(req: NextRequest) {
   if (isServerSupabaseConfigured()) {
     const supabase = await createSupabaseServerClient();
     if (!supabase) {
-      if (isDemoModeEnabled()) return getDemoDirectoryResponse(locality);
-      return NextResponse.json({ error: "Directory service unavailable." }, { status: 503 });
+      return NextResponse.json(
+        { error: "Directory database client is unavailable." },
+        { status: 503, headers: { "Cache-Control": "no-store, max-age=0" } }
+      );
     }
     const localityQuery = supabase
       .from("localities")
@@ -78,17 +78,17 @@ export async function GET(req: NextRequest) {
     const error =
       localityResult.error ?? businessResult.error ?? announcementResult.error;
     if (error) {
-      if (isDemoModeEnabled()) return getDemoDirectoryResponse(locality);
-      return NextResponse.json({ error: error.message }, { status: 503 });
+      return NextResponse.json(
+        { error: error.message },
+        { status: 503, headers: { "Cache-Control": "no-store, max-age=0" } }
+      );
     }
-    if ((localityResult.data ?? []).length === 0 && isDemoModeEnabled()) {
-      return getDemoDirectoryResponse(locality);
-    }
+
     const localityNames = new Map(
       (localityResult.data ?? []).map((item) => [item.id, item.name])
     );
 
-    let mappedBusinesses = (businessResult.data ?? []).map((item) => ({
+    const mappedBusinesses = (businessResult.data ?? []).map((item) => ({
       id: item.id,
       localityId: item.locality_id,
       localityName: localityNames.get(item.locality_id) ?? "",
@@ -104,7 +104,7 @@ export async function GET(req: NextRequest) {
       isDemoData: item.content_origin === "sample",
     }));
 
-    let mappedAnnouncements = (announcementResult.data ?? []).map((item) => ({
+    const mappedAnnouncements = (announcementResult.data ?? []).map((item) => ({
       id: item.id,
       localityId: item.locality_id ?? undefined,
       localityName: item.locality_id
@@ -122,39 +122,17 @@ export async function GET(req: NextRequest) {
     const mappedLocalities = (localityResult.data ?? []).map((item, idx) =>
       mapSupabaseLocalityRow(item, idx)
     );
-    if (isDemoModeEnabled()) {
-      const demoLocFilter = resolveDemoLocalityFilter(locality, mappedLocalities);
-      if (mappedBusinesses.length === 0) {
-        const { count: totalBusinesses } = await supabase
-          .from("businesses")
-          .select("id", { count: "exact", head: true });
-        if ((totalBusinesses ?? 0) === 0) {
-          mappedBusinesses = listBusinesses(demoLocFilter).map((item) =>
-            alignItemLocalityId(item, mappedLocalities)
-          );
-        }
-      }
-      if (mappedAnnouncements.length === 0) {
-        const { count: totalAnnouncements } = await supabase
-          .from("announcements")
-          .select("id", { count: "exact", head: true });
-        if ((totalAnnouncements ?? 0) === 0) {
-          mappedAnnouncements = listAnnouncements(demoLocFilter).map((item) =>
-            alignItemLocalityId(item, mappedLocalities)
-          );
-        }
-      }
-    }
 
     return NextResponse.json(
       {
         localities: mappedLocalities,
         businesses: mappedBusinesses,
         announcements: mappedAnnouncements,
+        isDatabaseConnected: true,
       },
       {
         headers: {
-          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=120",
+          "Cache-Control": "no-store, max-age=0",
         },
       }
     );
