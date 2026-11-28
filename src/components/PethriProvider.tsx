@@ -170,9 +170,7 @@ function mapSupabaseUserToProfile(
 }
 
 export function PethriProvider({ children }: { children: React.ReactNode }) {
-  const [localities, setLocalities] = useState<Locality[]>(
-    process.env.NODE_ENV === "production" ? [] : DEMO_LOCALITIES
-  );
+  const [localities, setLocalities] = useState<Locality[]>(DEMO_LOCALITIES);
   const [activeLocalityId, setActiveLocalityState] = useState<string>("all");
   const [currentUser, setCurrentUser] = useState<UserProfile>(
     DEFAULT_VISITOR_PROFILE

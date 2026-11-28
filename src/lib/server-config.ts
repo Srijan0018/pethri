@@ -3,9 +3,10 @@
  */
 
 export function isDemoModeEnabled(): boolean {
-  if (process.env.NODE_ENV === "production") return false;
-  const explicitDemo = process.env.DEMO_MODE?.trim().toLowerCase() === "true";
-  return explicitDemo || !process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const rawDemo = process.env.DEMO_MODE?.trim().toLowerCase();
+  if (rawDemo === "false") return false;
+  if (rawDemo === "true") return true;
+  return !process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
 }
 
 export function isProductionEnvironment(): boolean {

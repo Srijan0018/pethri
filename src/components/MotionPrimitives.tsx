@@ -148,7 +148,7 @@ export function AnimatedLiveIndicator({
       </span>
       <span>{label}</span>
       {showWaveform && !prefersReduced && (
-        <span className="inline-flex items-end gap-[2px] h-2.5 ml-0.5" aria-hidden="true">
+        <span className="inline-flex items-end gap-0.5 h-2.5 ml-0.5" aria-hidden="true">
           {[0, 1, 2].map((bar) => (
             <motion.span
               key={bar}
@@ -160,7 +160,7 @@ export function AnimatedLiveIndicator({
                 delay: bar * 0.16,
                 ease: "easeInOut",
               }}
-              className="w-[2px] rounded-full bg-white"
+              className="w-0.5 rounded-full bg-white"
             />
           ))}
         </span>

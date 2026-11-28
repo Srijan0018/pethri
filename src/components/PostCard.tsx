@@ -118,9 +118,12 @@ export function PostCard({
     });
     if (res.ok) {
       const data = await res.json();
-      setFollowingAuthor(Boolean(data.profile?.followedByMe));
+      const nextFollowing = Boolean(
+        data.following ?? data.profile?.followedByMe
+      );
+      setFollowingAuthor(nextFollowing);
       showToast(
-        data.profile?.followedByMe
+        nextFollowing
           ? `Following ${post.author.fullName}`
           : `Unfollowed ${post.author.fullName}`,
         "info"
@@ -405,7 +408,7 @@ export function PostCard({
                 initial={{ opacity: 0.7 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0.7 }}
-                className="w-full max-h-[480px] object-cover"
+                className="w-full max-h-120 object-cover"
               />
             ) : (
               <MotionImage
@@ -422,8 +425,8 @@ export function PostCard({
                 className={cn(
                   "w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]",
                   activeMedia.aspectRatio === "4:5"
-                    ? "max-h-[460px]"
-                    : "aspect-video max-h-[410px]"
+                    ? "max-h-115"
+                    : "aspect-video max-h-102.5"
                 )}
               />
             )}

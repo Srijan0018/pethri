@@ -1,11 +1,16 @@
-import { createSupabaseServerClient, isServerSupabaseConfigured } from "@/lib/supabase/server";
+import {
+  createSupabaseServerClient,
+  isServerSupabaseConfigured,
+} from "@/lib/supabase/server";
 import { isDemoModeEnabled } from "@/lib/server-config";
 import {
   createCitizenPost,
   createNewsroomDispatch,
+  listLocalities,
   listPosts as listStorePosts,
 } from "@/lib/store";
 import {
+  isUuid,
   isValidCategory,
   isValidFormat,
   isValidSourceKind,
@@ -14,6 +19,11 @@ import {
   parsePagination,
   sanitizeText,
 } from "@/lib/repositories/validation";
+import {
+  alignItemLocalityId,
+  getLocalitySlugFromId,
+  resolveDemoLocalityFilter,
+} from "@/lib/localities";
 import type {
   PostCategory,
   PostFormat,
@@ -54,8 +64,31 @@ export async function getPostsRepository(query: ListPostsQuery) {
     }
   }
 
-  if (supabaseClient) {
+  const skipSupabaseForNonUuidId =
+    (Boolean(query.postId) && !isUuid(query.postId)) ||
+    (Boolean(query.authorId) && !isUuid(query.authorId));
+
+  if (supabaseClient && !skipSupabaseForNonUuidId) {
     try {
+      let resolvedLocalityId = query.locality;
+      if (
+        resolvedLocalityId &&
+        resolvedLocalityId !== "all" &&
+        !isUuid(resolvedLocalityId)
+      ) {
+        const slug = getLocalitySlugFromId(resolvedLocalityId);
+        if (slug) {
+          const { data: locRow } = await supabaseClient
+            .from("localities")
+            .select("id")
+            .eq("slug", slug)
+            .maybeSingle();
+          resolvedLocalityId = locRow?.id ?? undefined;
+        } else {
+          resolvedLocalityId = undefined;
+        }
+      }
+
       let req = supabaseClient
         .from("posts")
         .select(
@@ -100,8 +133,8 @@ export async function getPostsRepository(query: ListPostsQuery) {
         )
         .order("created_at", { ascending: false });
 
-      if (query.locality && query.locality !== "all") {
-        req = req.eq("locality_id", query.locality);
+      if (resolvedLocalityId && resolvedLocalityId !== "all") {
+        req = req.eq("locality_id", resolvedLocalityId);
       }
       if (query.postId) {
         req = req.eq("id", query.postId);
@@ -139,6 +172,31 @@ export async function getPostsRepository(query: ListPostsQuery) {
       const { data, error, count } = await req;
 
       if (!error && Array.isArray(data)) {
+        if (data.length === 0 && isDemoModeEnabled()) {
+          if (query.postId) {
+            const storeLookup = await listStorePosts({
+              includePending: query.includePending,
+              viewerId: query.viewerId,
+            });
+            if (storeLookup.posts.some((p) => p.id === query.postId)) {
+              // Fall through to demo store lookup below
+              throw new Error("Fallback to sample store post");
+            }
+          } else {
+            let countReq = supabaseClient
+              .from("posts")
+              .select("id", { count: "exact", head: true })
+              .eq("is_moment", Boolean(query.onlyMoments));
+            if (!query.includePending) {
+              countReq = countReq.eq("moderation_status", "approved");
+            }
+            const { count: totalInDb } = await countReq;
+            if ((totalInDb ?? 0) === 0) {
+              throw new Error("Fallback to sample pre-launch posts");
+            }
+          }
+        }
+
         const postIds = data.map((row: any) => row.id);
         const likedPostIds = new Set<string>();
         const bookmarkedPostIds = new Set<string>();
@@ -255,9 +313,14 @@ export async function getPostsRepository(query: ListPostsQuery) {
     );
   }
 
-  // Fallback ONLY allowed when DEMO_MODE is enabled in local preview / test environment
+  // Fallback ONLY allowed when DEMO_MODE is enabled
+  const activeLocalities = await listLocalities();
+  const demoLocalityFilter = resolveDemoLocalityFilter(
+    query.locality,
+    activeLocalities
+  );
   const storeResult = await listStorePosts({
-    locality: query.locality,
+    locality: demoLocalityFilter,
     category: validCat ?? "all",
     verification: validVer ?? "all",
     sourceKind: validSrc ?? "all",
@@ -269,11 +332,13 @@ export async function getPostsRepository(query: ListPostsQuery) {
     viewerId: query.viewerId,
   });
 
-  const filteredPosts = storeResult.posts.filter(
-    (post) =>
-      matchesMomentFilter(post.isMoment, Boolean(query.onlyMoments)) &&
-      (!query.postId || post.id === query.postId)
-  );
+  const filteredPosts = storeResult.posts
+    .filter(
+      (post) =>
+        matchesMomentFilter(post.isMoment, Boolean(query.onlyMoments)) &&
+        (!query.postId || post.id === query.postId)
+    )
+    .map((post) => alignItemLocalityId(post, activeLocalities));
   const offset = query.offset ?? 0;
   const limit = query.limit ?? 20;
   const pagedPosts = filteredPosts.slice(offset, offset + limit);

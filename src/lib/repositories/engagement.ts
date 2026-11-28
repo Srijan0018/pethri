@@ -5,7 +5,7 @@ import {
   toggleFollowLocality as toggleStoreFollowLocality,
   toggleFollowProfile as toggleStoreFollowProfile,
 } from "@/lib/store";
-import { sanitizeText } from "@/lib/repositories/validation";
+import { isUuid, sanitizeText } from "@/lib/repositories/validation";
 import { getPostsRepository } from "@/lib/repositories/posts";
 
 export async function engagePostRepository(
@@ -27,7 +27,7 @@ export async function engagePostRepository(
     }
   }
 
-  if (supabaseClient && params.userId) {
+  if (supabaseClient && params.userId && isUuid(postId)) {
     if (action === "comment") {
       const text = sanitizeText(params.content, 1000);
       if (!text) throw new Error("Comment cannot be empty");
@@ -74,7 +74,7 @@ export async function engagePostRepository(
     return { post, isDatabaseConnected: true };
   }
 
-  if (supabaseClient && action === "share") {
+  if (supabaseClient && action === "share" && isUuid(postId)) {
     const refreshed = await getPostsRepository({ postId, limit: 1 });
     const post = refreshed.posts[0];
     if (!post) throw new Error("Article not found or no longer available.");
@@ -110,7 +110,7 @@ export async function toggleFollowLocalityRepository(localityId: string, userId:
     }
   }
 
-  if (supabaseClient) {
+  if (supabaseClient && isUuid(localityId)) {
     const { data: existing, error: lookupError } = await supabaseClient
       .from("locality_follows")
       .select("locality_id")
@@ -155,7 +155,7 @@ export async function toggleFollowReporterRepository(reporterId: string, userId:
     }
   }
 
-  if (supabaseClient) {
+  if (supabaseClient && isUuid(reporterId)) {
     const { data: reporter, error: reporterError } = await supabaseClient
       .from("profiles")
       .select("id")

@@ -398,7 +398,7 @@ export function ArticleReaderClient() {
                 poster={activeMedia.posterUrl}
                 controls
                 playsInline
-                className="w-full max-h-[540px] object-cover"
+                className="w-full max-h-135 object-cover"
               />
             ) : (
               <GsapImageMask
@@ -407,7 +407,7 @@ export function ArticleReaderClient() {
                 src={activeMedia.url}
                 alt={activeMedia.caption ?? post.headline}
                 sizes="(min-width: 1024px) 960px, calc(100vw - 32px)"
-                className="h-[300px] sm:h-[460px] w-full"
+                className="h-75 sm:h-115 w-full"
               />
             )}
 

@@ -2,6 +2,7 @@
 
 import React, { Suspense, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   AlertCircle,
@@ -19,7 +20,7 @@ import { usePethri } from "@/components/PethriProvider";
 import { DEMO_PROFILES } from "@/lib/seed-data";
 import { hasMinimumPasswordLength } from "@/lib/repositories/validation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
-import { cn } from "@/lib/utils";
+import { cn, isLocalImageSrc } from "@/lib/utils";
 
 function formatSupabaseAuthError(err: unknown): string {
   const raw =
@@ -423,9 +424,12 @@ function AuthPageContent() {
                   )}
                 >
                   <div className="flex items-center gap-3">
-                    <img
+                    <Image
                       src={prof.avatarUrl}
                       alt={prof.fullName}
+                      width={36}
+                      height={36}
+                      unoptimized={!isLocalImageSrc(prof.avatarUrl)}
                       className="h-9 w-9 rounded-full object-cover"
                     />
                     <div>

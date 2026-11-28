@@ -112,15 +112,37 @@ export default function VisualHighlightsPage() {
     });
     if (res.ok) {
       const data = await res.json();
-      setPlaylists((prev) =>
-        prev.map((p) => (p.id === playlistId ? data.playlist : p))
-      );
-      showToast(
-        data.playlist.subscribedByMe
-          ? `Subscribed to ${data.playlist.title}`
-          : `Unsubscribed from ${data.playlist.title}`,
-        "info"
-      );
+      if (data.playlist) {
+        setPlaylists((prev) =>
+          prev.map((p) => (p.id === playlistId ? data.playlist : p))
+        );
+        showToast(
+          data.playlist.subscribedByMe
+            ? `Subscribed to ${data.playlist.title}`
+            : `Unsubscribed from ${data.playlist.title}`,
+          "info"
+        );
+      } else {
+        const nextSubscribed = Boolean(data.subscribed);
+        setPlaylists((prev) =>
+          prev.map((p) =>
+            p.id === playlistId
+              ? {
+                  ...p,
+                  subscribedByMe: nextSubscribed,
+                  subscribersCount: Math.max(
+                    0,
+                    p.subscribersCount + (nextSubscribed ? 1 : -1)
+                  ),
+                }
+              : p
+          )
+        );
+        showToast(
+          nextSubscribed ? "Subscribed to playlist" : "Unsubscribed from playlist",
+          "info"
+        );
+      }
     }
   };
 
@@ -150,7 +172,7 @@ export default function VisualHighlightsPage() {
         {broadcast && (
           <EditorialReveal>
             <section className="overflow-hidden rounded-2xl border border-white/15 bg-[#111318]/75 grid lg:grid-cols-12 shadow-lg">
-              <div className="lg:col-span-7 relative min-h-[260px] bg-black">
+              <div className="lg:col-span-7 relative min-h-65 bg-black">
                 <Image
                   src={broadcast.posterUrl}
                   alt={broadcast.title}
@@ -159,7 +181,7 @@ export default function VisualHighlightsPage() {
                   unoptimized={!isLocalImageSrc(broadcast.posterUrl)}
                   className="h-full w-full object-cover opacity-85"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30" />
+                <div className="absolute inset-0 bg-linear-to-t from-black/80 via-transparent to-black/30" />
                 <div className="absolute top-4 left-4 flex items-center gap-2">
                   <AnimatedLiveIndicator
                     label={broadcast.isLive ? "LIVE NOW" : "REPLAY"}
@@ -310,7 +332,7 @@ export default function VisualHighlightsPage() {
             </h2>
 
             {loading ? (
-              <div className="mx-auto h-[540px] max-w-sm animate-pulse rounded-3xl bg-white/10" />
+              <div className="mx-auto h-135 max-w-sm animate-pulse rounded-3xl bg-white/10" />
             ) : !current ? (
               <div className="rounded-2xl border border-white/15 bg-white/10 p-10 text-center text-sm text-[#EEF2FF]">
                 No highlights in this playlist yet.
@@ -336,7 +358,7 @@ export default function VisualHighlightsPage() {
                     initial={{ opacity: 0.75, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.25 }}
-                    className="relative h-[580px] w-full max-w-[360px] overflow-hidden rounded-2xl border border-white/25 bg-[#111318] shadow-2xl cursor-grab active:cursor-grabbing"
+                    className="relative h-145 w-full max-w-90 overflow-hidden rounded-2xl border border-white/25 bg-[#111318] shadow-2xl cursor-grab active:cursor-grabbing"
                   >
                     <AnimatePresence mode="wait">
                       {current.media[0]?.mediaType === "video" ? (
@@ -367,7 +389,7 @@ export default function VisualHighlightsPage() {
                       )}
                     </AnimatePresence>
 
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/40" />
+                    <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/90 via-black/20 to-black/40" />
 
                     <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">

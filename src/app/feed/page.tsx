@@ -17,6 +17,8 @@ import { usePethri } from "@/components/PethriProvider";
 import { DEMO_ANNOUNCEMENTS, DEMO_BUSINESSES } from "@/lib/seed-data";
 import { CATEGORY_META, cn } from "@/lib/utils";
 import type {
+  CommunityAnnouncement,
+  LocalBusiness,
   PostCategory,
   PostItem,
   PostSourceKind,
@@ -61,6 +63,31 @@ function FeedContent() {
   const [followedLocalities, setFollowedLocalities] = useState<
     Record<string, boolean>
   >({});
+  const [announcements, setAnnouncements] =
+    useState<CommunityAnnouncement[]>(DEMO_ANNOUNCEMENTS);
+  const [businesses, setBusinesses] =
+    useState<LocalBusiness[]>(DEMO_BUSINESSES);
+
+  useEffect(() => {
+    let active = true;
+    const param =
+      activeLocalityId !== "all" ? `?locality=${activeLocalityId}` : "";
+    fetch(`/api/directory${param}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        if (Array.isArray(data.announcements)) {
+          setAnnouncements(data.announcements);
+        }
+        if (Array.isArray(data.businesses)) {
+          setBusinesses(data.businesses);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [activeLocalityId]);
 
   useEffect(() => {
     setSourceKind(initialSourceKind);
@@ -456,7 +483,7 @@ function FeedContent() {
               <span>Civic Advisories</span>
             </div>
             <div className="mt-3 space-y-2.5">
-              {DEMO_ANNOUNCEMENTS.slice(0, 2).map((ann) => (
+              {announcements.slice(0, 2).map((ann) => (
                 <div
                   key={ann.id}
                   className={cn(
@@ -489,10 +516,18 @@ function FeedContent() {
               <Store className="h-4 w-4" />
               <span>Karavali Directory</span>
             </div>
-            <p className="mt-2 text-sm font-bold">{DEMO_BUSINESSES[0].name}</p>
-            <p className="mt-1 text-xs text-[#EEF2FF]/85">
-              {DEMO_BUSINESSES[0].description}
-            </p>
+            {businesses[0] ? (
+              <>
+                <p className="mt-2 text-sm font-bold">{businesses[0].name}</p>
+                <p className="mt-1 text-xs text-[#EEF2FF]/85">
+                  {businesses[0].description}
+                </p>
+              </>
+            ) : (
+              <p className="mt-2 text-xs text-[#EEF2FF]/85">
+                Explore verified local shops, clinics, cooperatives, and civic notices.
+              </p>
+            )}
             <Link
               href="/directory"
               className="mt-3 inline-block text-xs font-bold text-white underline hover:text-[#315CFF]"

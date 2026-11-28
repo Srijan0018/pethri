@@ -125,7 +125,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <ScrollProgressBar />
         <a
           href="#main-content"
-          className="sr-only z-[100] rounded bg-white px-4 py-2 font-bold text-[#111318] focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+          className="sr-only z-100 rounded bg-white px-4 py-2 font-bold text-[#111318] focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
         >
           Skip to content
         </a>
@@ -224,15 +224,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               transform: "scale(1.14) rotate(-2.5deg)",
             }}
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0B1120]/55 via-[#12224A]/35 to-[#173FBE]/45" />
+          <div className="absolute inset-0 bg-linear-to-r from-[#0B1120]/55 via-[#12224A]/35 to-[#173FBE]/45" />
         </div>
         {/* Deep soft bottom white feather for an invisible transition */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent via-white/70 to-white"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-b from-transparent via-white/70 to-white"
         />
 
-        <div className="relative z-10 mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 pt-5 pb-4 sm:pt-6 sm:pb-5">
+        <div className="relative z-10 mx-auto flex max-w-360 items-center justify-between gap-4 px-4 sm:px-6 pt-5 pb-4 sm:pt-6 sm:pb-5">
           {/* Left: Prominent Brand + Minimal Locality Pill */}
           <div className="flex items-center gap-3.5 min-w-0">
             <Link
@@ -487,7 +487,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </AnimatePresence>
 
         {/* Unified Interactive Locality & Channel Strip (Generous bottom breathing space before melt) */}
-        <div className="relative z-10 mx-auto flex max-w-[1440px] flex-col gap-2.5 px-4 pt-2 pb-12 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:pt-3 lg:pb-16">
+        <div className="relative z-10 mx-auto flex max-w-360 flex-col gap-2.5 px-4 pt-2 pb-12 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:pt-3 lg:pb-16">
           {/* Interactive Locality Switcher Rail */}
           <div
             role="group"
@@ -586,7 +586,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ type: "spring", stiffness: 340, damping: 34 }}
-              className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[340px] flex-col border-l border-[#E2E7F0] bg-white shadow-2xl"
+              className="fixed inset-y-0 right-0 z-50 flex w-full max-w-85 flex-col border-l border-[#E2E7F0] bg-white shadow-2xl"
             >
               <div className="flex items-center justify-between border-b border-[#E2E7F0] px-5 py-4">
                 <PethriLogo variant="light" size="sm" />
@@ -742,7 +742,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Civic Forest Footer (NO Studio link in public navigation) */}
       <footer className="border-t border-white/10 bg-[#111318] text-white">
-        <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-7 px-4 py-8 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:grid-cols-2 sm:gap-8 sm:px-6 sm:py-11 lg:grid-cols-4 lg:pb-11">
+        <div className="mx-auto grid max-w-360 grid-cols-1 gap-7 px-4 py-8 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:grid-cols-2 sm:gap-8 sm:px-6 sm:py-11 lg:grid-cols-4 lg:pb-11">
           <div className="space-y-3">
             <PethriLogo variant="dark" size="md" />
             <p className="text-xs leading-relaxed text-[#EEF2FF]/85">

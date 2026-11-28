@@ -15,6 +15,7 @@ import {
   createSupabaseServerClient,
   isServerSupabaseConfigured,
 } from "@/lib/supabase/server";
+import { mapSupabaseLocalityRow } from "@/lib/localities";
 import type {
   ChannelPlaylist,
   CommunityAnnouncement,
@@ -394,22 +395,7 @@ export async function listLocalities(): Promise<Locality[]> {
           .select("*")
           .order("name");
         if (data && data.length > 0) {
-          return data.map((row, idx) => ({
-            id: row.id,
-            slug: row.slug,
-            name: row.name,
-            taluk: row.taluk,
-            district: row.district,
-            pincode: row.pincode ?? "576213",
-            centerLat: row.center_lat,
-            centerLng: row.center_lng,
-            mapX: DEMO_LOCALITIES[idx % DEMO_LOCALITIES.length]?.mapX ?? 50,
-            mapY: DEMO_LOCALITIES[idx % DEMO_LOCALITIES.length]?.mapY ?? 50,
-            description: row.description ?? "",
-            activeReporters: row.active_reporters ?? 0,
-            followersCount: 500,
-            isPrimary: row.slug === "pethri",
-          }));
+          return data.map((row, idx) => mapSupabaseLocalityRow(row, idx));
         }
       }
     } catch {

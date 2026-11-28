@@ -66,9 +66,32 @@ function LiveContent() {
     });
     if (res.ok) {
       const data = await res.json();
-      setStreams((prev) =>
-        prev.map((s) => (s.id === activeStream.id ? data.stream : s))
-      );
+      if (data.stream) {
+        setStreams((prev) =>
+          prev.map((s) => (s.id === activeStream.id ? data.stream : s))
+        );
+      } else {
+        setStreams((prev) =>
+          prev.map((s) =>
+            s.id === activeStream.id
+              ? {
+                  ...s,
+                  chatMessages: [
+                    ...s.chatMessages,
+                    {
+                      id: `msg-${Date.now()}`,
+                      streamId: s.id,
+                      senderName: currentUser.fullName,
+                      senderHandle: currentUser.username,
+                      text: chatText.trim(),
+                      sentAt: new Date().toISOString(),
+                    },
+                  ],
+                }
+              : s
+          )
+        );
+      }
       setChatText("");
     }
   };
@@ -94,13 +117,17 @@ function LiveContent() {
     if (res.ok) {
       const data = await res.json();
       setStreams((prev) =>
-        prev.map((s) => (s.id === activeStream.id ? data.stream : s))
+        prev.map((s) =>
+          s.id === activeStream.id
+            ? data.stream ?? { ...s, reactionsCount: s.reactionsCount + 1 }
+            : s
+        )
       );
     }
   };
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 py-6 space-y-6">
+    <div className="mx-auto max-w-360 px-4 py-6 space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E2E7F0] pb-5">
         <div>
           <AnimatedLiveIndicator
@@ -120,17 +147,21 @@ function LiveContent() {
         </div>
       </div>
 
-      {activeStream && (
+      {streams.length === 0 ? (
+        <div className="rounded-3xl border border-[#E2E7F0] bg-white p-10 text-center text-sm text-[#5B6472]">
+          No live broadcasts or replays available for this locality right now.
+        </div>
+      ) : activeStream ? (
         <EditorialReveal>
           <div className="grid gap-6 lg:grid-cols-12 items-stretch">
             <div className="lg:col-span-8 overflow-hidden rounded-3xl border border-[#E2E7F0] pethri-box-gradient text-white flex flex-col shadow-sm">
-              <div className="relative h-[300px] sm:h-[440px] bg-[#111318] overflow-hidden">
+              <div className="relative h-75 sm:h-110 bg-[#111318] overflow-hidden">
                 <img
                   src={activeStream.posterUrl}
                   alt={activeStream.title}
                   className="h-full w-full object-cover opacity-90"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#173FBE] via-transparent to-black/35" />
+                <div className="absolute inset-0 bg-linear-to-t from-[#173FBE] via-transparent to-black/35" />
 
                 <div className="absolute top-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
@@ -215,7 +246,7 @@ function LiveContent() {
                 </span>
               </div>
 
-              <div className="flex-1 max-h-[380px] overflow-y-auto p-4 space-y-3">
+              <div className="flex-1 max-h-95 overflow-y-auto p-4 space-y-3">
                 {activeStream.chatMessages.map((msg) => (
                   <div
                     key={msg.id}
@@ -257,7 +288,7 @@ function LiveContent() {
             </div>
           </div>
         </EditorialReveal>
-      )}
+      ) : null}
 
       <section className="space-y-4 pt-2">
         <h2 className="font-display text-xl font-extrabold text-[#111318]">

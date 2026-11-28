@@ -104,7 +104,7 @@ export function MomentLightbox({
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.96 }}
-        className="relative flex w-full max-w-md flex-col overflow-hidden rounded-2xl bg-[#111318] text-white shadow-2xl ring-1 ring-white/15 h-[84vh] max-h-[760px]"
+        className="relative flex w-full max-w-md flex-col overflow-hidden rounded-2xl bg-[#111318] text-white shadow-2xl ring-1 ring-white/15 h-[84vh] max-h-190"
       >
         {/* Story Progress Bars */}
         <div className="flex gap-1.5 px-3 pt-3 z-10">
@@ -219,7 +219,7 @@ export function MomentLightbox({
           )}
 
           {/* Bottom Caption Overlay */}
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent p-4 pt-12">
+          <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/90 via-black/55 to-transparent p-4 pt-12">
             <h3 className="font-editorial text-xl leading-snug text-white">
               {current.headline}
             </h3>

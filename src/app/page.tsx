@@ -174,14 +174,23 @@ export default function PethriPulseHomePage() {
     });
     if (res.ok) {
       const data = await res.json();
-      setEvents((prev) =>
-        prev.map((e) => (e.id === eventId ? data.event : e))
-      );
+      if (data.event) {
+        setEvents((prev) =>
+          prev.map((e) => (e.id === eventId ? data.event : e))
+        );
+      }
+      const isGoing = Boolean(data.rsvped ?? data.event?.rsvpedByMe);
       showToast(
-        data.event.rsvpedByMe
+        isGoing
           ? "RSVP confirmed for Karavali event"
           : "RSVP removed",
         "info"
+      );
+    } else {
+      const data = await res.json().catch(() => ({}));
+      showToast(
+        (data as { error?: string }).error ?? "Unable to update RSVP.",
+        "error"
       );
     }
   };
@@ -189,7 +198,7 @@ export default function PethriPulseHomePage() {
   return (
     <div className="bg-white text-[#111318]">
       {loadError && (
-        <div role="alert" className="mx-auto max-w-[1440px] px-4 sm:px-6 pt-4">
+        <div role="alert" className="mx-auto max-w-360 px-4 sm:px-6 pt-4">
           <p className="rounded-2xl border border-[#D94E34]/30 bg-[#FFF9F7] px-4 py-3 text-sm text-[#B63D2B]">
             {loadError}
           </p>
@@ -197,14 +206,14 @@ export default function PethriPulseHomePage() {
       )}
 
       {/* 1. COMMANDING FULL-BLEED EDITORIAL COVER STAGE (Clean white canvas with breathing room) */}
-      <section className="mx-auto max-w-[1440px] px-4 sm:px-6 pt-8 sm:pt-12 pb-8">
+      <section className="mx-auto max-w-360 px-4 sm:px-6 pt-8 sm:pt-12 pb-8">
         {leadStory ? (
-          <div className="relative overflow-hidden rounded-2xl sm:rounded-[2rem] pethri-box-gradient text-white shadow-[0_24px_70px_-38px_rgba(16,43,35,0.65)]">
-            <div className="grid lg:grid-cols-12 lg:min-h-[540px]">
+          <div className="relative overflow-hidden rounded-2xl sm:rounded-4xl pethri-box-gradient text-white shadow-[0_24px_70px_-38px_rgba(16,43,35,0.65)]">
+            <div className="grid lg:grid-cols-12 lg:min-h-135">
               {/* Left 7 cols: Full-Bleed Hero Photography */}
               <Link
                 href={`/article/${leadStory.id}`}
-                className="relative lg:col-span-7 block min-h-[230px] sm:min-h-[340px] lg:min-h-[540px] overflow-hidden group"
+                className="relative lg:col-span-7 block min-h-57.5 sm:min-h-85 lg:min-h-135 overflow-hidden group"
               >
                 <GsapImageMask
                   immediate
@@ -214,9 +223,9 @@ export default function PethriPulseHomePage() {
                   }
                   alt={getTitle(leadStory)}
                   sizes="(min-width: 1440px) 840px, (min-width: 1024px) 58vw, calc(100vw - 32px)"
-                  className="h-full w-full min-h-[230px] sm:min-h-[340px] lg:min-h-[540px]"
+                  className="h-full w-full min-h-57.5 sm:min-h-85 lg:min-h-135"
                 />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1F66] via-[#0B1F66]/20 to-black/25 lg:bg-gradient-to-r lg:from-transparent lg:via-transparent lg:to-[#0B1F66]" />
+                <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#0B1F66] via-[#0B1F66]/20 to-black/25 lg:bg-linear-to-r lg:from-transparent lg:via-transparent lg:to-[#0B1F66]" />
                 <div className="absolute top-4 left-4 sm:top-5 sm:left-5 z-10 flex flex-wrap items-center gap-2">
                   {leadStory.isBreaking && (
                     <AnimatedLiveIndicator
@@ -300,10 +309,10 @@ export default function PethriPulseHomePage() {
           </div>
         ) : loading ? (
           <div
-            className="grid lg:grid-cols-12 overflow-hidden rounded-2xl sm:rounded-[2rem] pethri-box-gradient lg:min-h-[540px] animate-pulse"
+            className="grid lg:grid-cols-12 overflow-hidden rounded-2xl sm:rounded-4xl pethri-box-gradient lg:min-h-135 animate-pulse"
             aria-label="Loading verified local reporting"
           >
-            <div className="lg:col-span-7 h-[230px] sm:h-[340px] lg:h-full bg-white/10" />
+            <div className="lg:col-span-7 h-57.5 sm:h-85 lg:h-full bg-white/10" />
             <div className="lg:col-span-5 p-6 sm:p-10 space-y-4">
               <div className="h-3 w-36 rounded bg-white/15" />
               <div className="h-10 w-full rounded bg-white/15" />
@@ -313,7 +322,7 @@ export default function PethriPulseHomePage() {
           </div>
         ) : (
           <div
-            className="rounded-2xl sm:rounded-[2rem] border border-[#E2E7F0] bg-[#F8FAFC] p-10 text-center text-sm text-[#5B6472]"
+            className="rounded-2xl sm:rounded-4xl border border-[#E2E7F0] bg-[#F8FAFC] p-10 text-center text-sm text-[#5B6472]"
             aria-live="polite"
           >
             {dict.sections.noMatchingStories}
@@ -403,7 +412,7 @@ export default function PethriPulseHomePage() {
       </section>
 
       {/* 3. ASYMMETRIC EDITORIAL WIRE + CONFIDENTIAL DESK */}
-      <section className="mx-auto max-w-[1440px] px-4 sm:px-6 py-10 sm:py-14">
+      <section className="mx-auto max-w-360 px-4 sm:px-6 py-10 sm:py-14">
         <div className="grid gap-10 lg:grid-cols-12 items-start">
           {/* Left 8 cols: Numbered Architectural Wire (No heavy boxes) */}
           <div className="lg:col-span-8">
@@ -472,7 +481,7 @@ export default function PethriPulseHomePage() {
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111318]/90 via-[#111318]/45 to-[#111318]/15"
+                  className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#111318]/90 via-[#111318]/45 to-[#111318]/15"
                 />
                 <div className="relative z-10">
                   <div className="flex items-center justify-between gap-2">
@@ -514,7 +523,7 @@ export default function PethriPulseHomePage() {
 
       {/* 4. NEWSROOM DISPATCHES — CLEAN 3-COLUMN MAGAZINE SPREAD */}
       {secondaryNewsroom.length > 0 && (
-        <section className="mx-auto max-w-[1440px] px-4 sm:px-6 py-8 sm:py-12 border-t border-[#E2E7F0]">
+        <section className="mx-auto max-w-360 px-4 sm:px-6 py-8 sm:py-12 border-t border-[#E2E7F0]">
           <EditorialReveal>
             <div className="flex items-end justify-between gap-4 mb-7">
               <div>
@@ -540,7 +549,7 @@ export default function PethriPulseHomePage() {
                   href={`/article/${story.id}`}
                   className="group block"
                 >
-                  <div className="aspect-[16/10] overflow-hidden rounded-2xl bg-[#F3F4F6]">
+                  <div className="aspect-16/10 overflow-hidden rounded-2xl bg-[#F3F4F6]">
                     <img
                       src={
                         story.media[0]?.url ?? "/images/photos/paddy-harvest.jpg"
@@ -586,13 +595,13 @@ export default function PethriPulseHomePage() {
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#111318]/85 via-[#111318]/30 to-[#111318]/85"
+          className="pointer-events-none absolute inset-0 bg-linear-to-b from-[#111318]/85 via-[#111318]/30 to-[#111318]/85"
         />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-28 -top-40 h-96 w-96 rounded-full bg-[#315CFF]/15 blur-3xl"
         />
-        <div className="relative z-10 mx-auto max-w-[1440px] px-4 sm:px-6">
+        <div className="relative z-10 mx-auto max-w-360 px-4 sm:px-6">
           <ScrollParallaxLayer speed={12}>
             <div className="flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-white/15">
               <div>
@@ -629,7 +638,7 @@ export default function PethriPulseHomePage() {
                       {story.localityName}
                     </span>
                   </div>
-                  <div className="aspect-[16/10] overflow-hidden rounded-2xl bg-[#252A31]">
+                  <div className="aspect-16/10 overflow-hidden rounded-2xl bg-[#252A31]">
                     <img
                       src={
                         story.media[0]?.url ?? "/images/photos/pethri-town.jpg"
@@ -655,7 +664,7 @@ export default function PethriPulseHomePage() {
       </section>
 
       {/* 6. CLEAN 3-COLUMN COMMUNITY, EVENTS & CIVIC BAND */}
-      <section className="mx-auto max-w-[1440px] px-4 sm:px-6 py-12 sm:py-14">
+      <section className="mx-auto max-w-360 px-4 sm:px-6 py-12 sm:py-14">
         <div className="grid gap-10 lg:grid-cols-12 items-start">
           {/* Col 1 (5 cols): Reviewed Community Reports */}
           <div className="lg:col-span-5">

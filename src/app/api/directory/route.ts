@@ -11,7 +11,13 @@ import {
   isServerSupabaseConfigured,
 } from "@/lib/supabase/server";
 import { isDemoModeEnabled } from "@/lib/server-config";
-import { sanitizeText } from "@/lib/repositories/validation";
+import { isUuid, sanitizeText } from "@/lib/repositories/validation";
+import {
+  alignItemLocalityId,
+  getLocalitySlugFromId,
+  mapSupabaseLocalityRow,
+  resolveDemoLocalityFilter,
+} from "@/lib/localities";
 
 async function getDemoDirectoryResponse(locality?: string) {
   const localities = await listLocalities();
@@ -36,6 +42,22 @@ export async function GET(req: NextRequest) {
       .from("localities")
       .select("id, slug, name, name_kn, taluk, district, pincode, center_lat, center_lng, description, active_reporters, is_primary")
       .order("name");
+
+    let resolvedLocalityId: string | undefined = locality;
+    if (resolvedLocalityId && resolvedLocalityId !== "all" && !isUuid(resolvedLocalityId)) {
+      const slug = getLocalitySlugFromId(resolvedLocalityId);
+      if (slug) {
+        const { data: locMatch } = await supabase
+          .from("localities")
+          .select("id")
+          .eq("slug", slug)
+          .maybeSingle();
+        resolvedLocalityId = locMatch?.id;
+      } else {
+        resolvedLocalityId = undefined;
+      }
+    }
+
     let businessQuery = supabase
       .from("businesses")
       .select("id, locality_id, name, category, description, phone, address, hours, is_verified, featured_image_url, content_origin")
@@ -47,9 +69,9 @@ export async function GET(req: NextRequest) {
     announcementQuery = announcementQuery.or(
       `valid_until.is.null,valid_until.gte.${new Date().toISOString()}`
     );
-    if (locality && locality !== "all") {
-      businessQuery = businessQuery.eq("locality_id", locality);
-      announcementQuery = announcementQuery.eq("locality_id", locality);
+    if (resolvedLocalityId && resolvedLocalityId !== "all") {
+      businessQuery = businessQuery.eq("locality_id", resolvedLocalityId);
+      announcementQuery = announcementQuery.eq("locality_id", resolvedLocalityId);
     }
     const [localityResult, businessResult, announcementResult] =
       await Promise.all([localityQuery, businessQuery, announcementQuery]);
@@ -59,56 +81,76 @@ export async function GET(req: NextRequest) {
       if (isDemoModeEnabled()) return getDemoDirectoryResponse(locality);
       return NextResponse.json({ error: error.message }, { status: 503 });
     }
+    if ((localityResult.data ?? []).length === 0 && isDemoModeEnabled()) {
+      return getDemoDirectoryResponse(locality);
+    }
     const localityNames = new Map(
       (localityResult.data ?? []).map((item) => [item.id, item.name])
     );
+
+    let mappedBusinesses = (businessResult.data ?? []).map((item) => ({
+      id: item.id,
+      localityId: item.locality_id,
+      localityName: localityNames.get(item.locality_id) ?? "",
+      name: item.name,
+      category: item.category,
+      description: item.description,
+      phone: item.phone ?? "",
+      address: item.address,
+      hours: item.hours ?? "",
+      isVerified: item.is_verified,
+      imageUrl: item.featured_image_url,
+      contentOrigin: item.content_origin ?? "real",
+      isDemoData: item.content_origin === "sample",
+    }));
+
+    let mappedAnnouncements = (announcementResult.data ?? []).map((item) => ({
+      id: item.id,
+      localityId: item.locality_id ?? undefined,
+      localityName: item.locality_id
+        ? localityNames.get(item.locality_id) ?? "Karavali"
+        : "Karavali",
+      title: item.title,
+      summary: item.summary,
+      issuer: item.issuer,
+      urgency: item.urgency,
+      validUntil: item.valid_until ?? "",
+      createdAt: item.created_at,
+      isDemoData: item.content_origin === "sample",
+    }));
+
+    const mappedLocalities = (localityResult.data ?? []).map((item, idx) =>
+      mapSupabaseLocalityRow(item, idx)
+    );
+    if (isDemoModeEnabled()) {
+      const demoLocFilter = resolveDemoLocalityFilter(locality, mappedLocalities);
+      if (mappedBusinesses.length === 0) {
+        const { count: totalBusinesses } = await supabase
+          .from("businesses")
+          .select("id", { count: "exact", head: true });
+        if ((totalBusinesses ?? 0) === 0) {
+          mappedBusinesses = listBusinesses(demoLocFilter).map((item) =>
+            alignItemLocalityId(item, mappedLocalities)
+          );
+        }
+      }
+      if (mappedAnnouncements.length === 0) {
+        const { count: totalAnnouncements } = await supabase
+          .from("announcements")
+          .select("id", { count: "exact", head: true });
+        if ((totalAnnouncements ?? 0) === 0) {
+          mappedAnnouncements = listAnnouncements(demoLocFilter).map((item) =>
+            alignItemLocalityId(item, mappedLocalities)
+          );
+        }
+      }
+    }
+
     return NextResponse.json(
       {
-        localities: (localityResult.data ?? []).map((item) => ({
-          id: item.id,
-          slug: item.slug,
-          name: item.name,
-          nameKn: item.name_kn,
-          taluk: item.taluk,
-          district: item.district,
-          pincode: item.pincode ?? "",
-          centerLat: item.center_lat,
-          centerLng: item.center_lng,
-          mapX: 50,
-          mapY: 50,
-          description: item.description ?? "",
-          activeReporters: item.active_reporters,
-          isPrimary: item.is_primary,
-        })),
-        businesses: (businessResult.data ?? []).map((item) => ({
-          id: item.id,
-          localityId: item.locality_id,
-          localityName: localityNames.get(item.locality_id) ?? "",
-          name: item.name,
-          category: item.category,
-          description: item.description,
-          phone: item.phone ?? "",
-          address: item.address,
-          hours: item.hours ?? "",
-          isVerified: item.is_verified,
-          imageUrl: item.featured_image_url,
-          contentOrigin: item.content_origin ?? "real",
-          isDemoData: item.content_origin === "sample",
-        })),
-        announcements: (announcementResult.data ?? []).map((item) => ({
-          id: item.id,
-          localityId: item.locality_id ?? undefined,
-          localityName: item.locality_id
-            ? localityNames.get(item.locality_id) ?? "Karavali"
-            : "Karavali",
-          title: item.title,
-          summary: item.summary,
-          issuer: item.issuer,
-          urgency: item.urgency,
-          validUntil: item.valid_until ?? "",
-          createdAt: item.created_at,
-          isDemoData: item.content_origin === "sample",
-        })),
+        localities: mappedLocalities,
+        businesses: mappedBusinesses,
+        announcements: mappedAnnouncements,
       },
       {
         headers: {

@@ -1,7 +1,8 @@
 import { createSupabaseServerClient, isServerSupabaseConfigured } from "@/lib/supabase/server";
 import { isDemoModeEnabled } from "@/lib/server-config";
+import { getLocalitySlugFromId } from "@/lib/localities";
 import { createContentReport as createStoreReport, listReports as listStoreReports } from "@/lib/store";
-import { sanitizeText } from "@/lib/repositories/validation";
+import { isUuid, sanitizeText } from "@/lib/repositories/validation";
 
 export async function submitNewsTipRepository(params: {
   submitterId: string;
@@ -31,11 +32,23 @@ export async function submitNewsTipRepository(params: {
 
   if (supabaseClient) {
     try {
+      let resolvedLocalityId = params.localityId;
+      if (!isUuid(resolvedLocalityId)) {
+        const slug = getLocalitySlugFromId(resolvedLocalityId);
+        if (slug) {
+          const { data: locRow } = await supabaseClient
+            .from("localities")
+            .select("id")
+            .eq("slug", slug)
+            .maybeSingle();
+          if (locRow?.id) resolvedLocalityId = locRow.id;
+        }
+      }
       const { data: tip, error } = await supabaseClient
         .from("news_tips")
         .insert({
           submitter_id: params.submitterId,
-          locality_id: params.localityId,
+          locality_id: resolvedLocalityId,
           category_slug: params.category,
           headline: sanitizeText(params.headline, 300),
           details: sanitizeText(params.details, 10000),
@@ -124,11 +137,23 @@ export async function submitCivicReportRepository(params: {
 
   if (supabaseClient) {
     try {
+      let resolvedLocalityId = params.localityId;
+      if (!isUuid(resolvedLocalityId)) {
+        const slug = getLocalitySlugFromId(resolvedLocalityId);
+        if (slug) {
+          const { data: locRow } = await supabaseClient
+            .from("localities")
+            .select("id")
+            .eq("slug", slug)
+            .maybeSingle();
+          if (locRow?.id) resolvedLocalityId = locRow.id;
+        }
+      }
       const { data: report, error } = await supabaseClient
         .from("civic_reports")
         .insert({
           reporter_id: params.reporterId,
-          locality_id: params.localityId,
+          locality_id: resolvedLocalityId,
           category_slug: "civic",
           title: sanitizeText(params.title, 300),
           description: sanitizeText(params.description, 10000),
@@ -194,7 +219,7 @@ export async function submitContentFlagRepository(params: {
     }
   }
 
-  if (supabaseClient) {
+  if (supabaseClient && isUuid(params.postId)) {
     try {
       const { data, error } = await supabaseClient
         .from("content_reports")

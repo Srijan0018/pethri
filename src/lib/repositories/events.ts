@@ -1,6 +1,16 @@
 import { createSupabaseServerClient, isServerSupabaseConfigured } from "@/lib/supabase/server";
 import { isDemoModeEnabled } from "@/lib/server-config";
-import { listEvents as listStoreEvents, toggleEventRsvp as toggleStoreEventRsvp } from "@/lib/store";
+import {
+  alignItemLocalityId,
+  getLocalitySlugFromId,
+  resolveDemoLocalityFilter,
+} from "@/lib/localities";
+import { isUuid } from "@/lib/repositories/validation";
+import {
+  listEvents as listStoreEvents,
+  listLocalities,
+  toggleEventRsvp as toggleStoreEventRsvp,
+} from "@/lib/store";
 import type { LocalEvent, PostCategory } from "@/types/pethri";
 
 export async function getEventsRepository(query: {
@@ -22,8 +32,30 @@ export async function getEventsRepository(query: {
     }
   }
 
-  if (supabaseClient) {
+  const skipSupabaseForNonUuid =
+    Boolean(query.eventId) && !isUuid(query.eventId);
+
+  if (supabaseClient && !skipSupabaseForNonUuid) {
     try {
+      let resolvedLocalityId = query.locality;
+      if (
+        resolvedLocalityId &&
+        resolvedLocalityId !== "all" &&
+        !isUuid(resolvedLocalityId)
+      ) {
+        const slug = getLocalitySlugFromId(resolvedLocalityId);
+        if (slug) {
+          const { data: locRow } = await supabaseClient
+            .from("localities")
+            .select("id")
+            .eq("slug", slug)
+            .maybeSingle();
+          resolvedLocalityId = locRow?.id ?? undefined;
+        } else {
+          resolvedLocalityId = undefined;
+        }
+      }
+
       let req = supabaseClient
         .from("local_events")
         .select(
@@ -48,8 +80,8 @@ export async function getEventsRepository(query: {
         )
         .order("starts_at", { ascending: true });
 
-      if (query.locality && query.locality !== "all") {
-        req = req.eq("locality_id", query.locality);
+      if (resolvedLocalityId && resolvedLocalityId !== "all") {
+        req = req.eq("locality_id", resolvedLocalityId);
       }
       if (query.eventId) req = req.eq("id", query.eventId);
       if (query.category) req = req.eq("category", query.category);
@@ -66,6 +98,25 @@ export async function getEventsRepository(query: {
       if (error) throw new Error(error.message);
 
       if (Array.isArray(data)) {
+        if (data.length === 0 && isDemoModeEnabled()) {
+          if (query.eventId) {
+            if (listStoreEvents().some((evt) => evt.id === query.eventId)) {
+              throw new Error("Fallback to sample store event");
+            }
+          } else {
+            let countReq = supabaseClient
+              .from("local_events")
+              .select("id", { count: "exact", head: true });
+            if (!query.includeDrafts) {
+              countReq = countReq.eq("status", "published");
+            }
+            const { count: totalInDb } = await countReq;
+            if ((totalInDb ?? 0) === 0) {
+              throw new Error("Fallback to sample pre-launch events");
+            }
+          }
+        }
+
         const rsvpIds = new Set<string>();
         if (query.userId && data.length > 0) {
           const { data: rsvps, error: rsvpError } = await supabaseClient
@@ -109,7 +160,15 @@ export async function getEventsRepository(query: {
     );
   }
 
-  let all = listStoreEvents(query.locality);
+  const activeLocalities = await listLocalities();
+  const demoLocalityFilter = resolveDemoLocalityFilter(
+    query.locality,
+    activeLocalities
+  );
+  let all = listStoreEvents(demoLocalityFilter).map((evt) =>
+    alignItemLocalityId(evt, activeLocalities)
+  );
+  if (query.eventId) all = all.filter((event) => event.id === query.eventId);
   if (query.category) all = all.filter((event) => event.category === query.category);
   if (query.time === "upcoming") {
     all = all.filter((event) => new Date(event.startsAt).getTime() >= Date.now());
@@ -230,7 +289,7 @@ export async function toggleEventRsvpRepository(eventId: string, userId: string)
     }
   }
 
-  if (supabaseClient) {
+  if (supabaseClient && isUuid(eventId)) {
     const { data: existing, error: lookupError } = await supabaseClient
         .from("event_rsvps")
         .select("event_id")

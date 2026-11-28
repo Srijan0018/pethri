@@ -1,13 +1,15 @@
 "use client";
 
 import React, { useState } from "react";
-import { LocateFixed, MapPin, Navigation, Shield } from "lucide-react";
+import { LocateFixed, MapPin, Navigation, RotateCcw, Shield } from "lucide-react";
+import { usePethri } from "@/components/PethriProvider";
 import { CATEGORY_META, cn } from "@/lib/utils";
 import type { Locality, PostItem } from "@/types/pethri";
 
 interface LocalityMapProps {
   localities: Locality[];
   posts: PostItem[];
+  localityCounts?: Record<string, number>;
   selectedLocalityId: string;
   onSelectLocality: (id: string) => void;
 }
@@ -15,15 +17,37 @@ interface LocalityMapProps {
 export function LocalityMap({
   localities,
   posts,
+  localityCounts,
   selectedLocalityId,
   onSelectLocality,
 }: LocalityMapProps) {
+  const { language } = usePethri();
   const [gpsStatus, setGpsStatus] = useState<string | null>(null);
   const [locating, setLocating] = useState(false);
+
+  const getLocalityCount = (loc: Locality) => {
+    if (localityCounts && typeof localityCounts[loc.id] === "number") {
+      return localityCounts[loc.id];
+    }
+    return posts.filter(
+      (p) =>
+        p.localityId === loc.id ||
+        p.localityName.toLowerCase() === loc.name.toLowerCase()
+    ).length;
+  };
+
+  const totalPostsCount = localityCounts
+    ? Object.values(localityCounts).reduce((sum, count) => sum + count, 0) ||
+      posts.length
+    : posts.length;
 
   const handleUseMyLocation = () => {
     if (!navigator.geolocation) {
       setGpsStatus("Geolocation is not supported in this browser.");
+      return;
+    }
+    if (localities.length === 0) {
+      setGpsStatus("Locality pins are still loading.");
       return;
     }
     setLocating(true);
@@ -73,15 +97,27 @@ export function LocalityMap({
             stories.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={handleUseMyLocation}
-          disabled={locating}
-          className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-extrabold text-[#173FBE] hover:bg-[#315CFF] hover:text-white transition-colors disabled:opacity-60"
-        >
-          <LocateFixed className="h-3.5 w-3.5" />
-          <span>{locating ? "Locating..." : "Find Nearest Locality"}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {selectedLocalityId !== "all" && (
+            <button
+              type="button"
+              onClick={() => onSelectLocality("all")}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/20 transition-colors"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>All Karavali</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleUseMyLocation}
+            disabled={locating}
+            className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-extrabold text-[#173FBE] hover:bg-[#315CFF] hover:text-white transition-colors disabled:opacity-60"
+          >
+            <LocateFixed className="h-3.5 w-3.5" />
+            <span>{locating ? "Locating..." : "Find Nearest Locality"}</span>
+          </button>
+        </div>
       </div>
 
       {gpsStatus && (
@@ -91,7 +127,7 @@ export function LocalityMap({
         </div>
       )}
 
-      <div className="relative h-[400px] sm:h-[460px] w-full overflow-hidden bg-[#173FBE] bg-primary-grid">
+      <div className="relative h-100 sm:h-115 w-full overflow-hidden bg-[#173FBE] bg-primary-grid">
         <svg
           viewBox="0 0 1000 500"
           preserveAspectRatio="none"
@@ -132,9 +168,16 @@ export function LocalityMap({
         </div>
 
         {localities.map((loc) => {
-          const locPosts = posts.filter((p) => p.localityId === loc.id);
+          const count = getLocalityCount(loc);
           const isSelected = selectedLocalityId === loc.id;
-          const hasBreaking = locPosts.some((p) => p.isBreaking);
+          const hasBreaking = posts.some(
+            (p) =>
+              (p.localityId === loc.id ||
+                p.localityName.toLowerCase() === loc.name.toLowerCase()) &&
+              p.isBreaking
+          );
+          const label =
+            language === "kn" && loc.nameKn ? loc.nameKn : loc.name;
 
           return (
             <button
@@ -163,7 +206,7 @@ export function LocalityMap({
                 )}
               >
                 <MapPin className="h-3.5 w-3.5 shrink-0" />
-                <span>{loc.name}</span>
+                <span>{label}</span>
                 <span
                   className={cn(
                     "rounded-full px-1.5 py-0.5 text-[10px]",
@@ -172,7 +215,7 @@ export function LocalityMap({
                       : "bg-[#EEF2FF] text-[#173FBE]"
                   )}
                 >
-                  {locPosts.length}
+                  {count}
                 </span>
               </div>
             </button>
@@ -211,10 +254,12 @@ export function LocalityMap({
               : "bg-white/10 text-[#EEF2FF] hover:bg-white/20"
           )}
         >
-          All Karavali ({posts.length})
+          All Karavali ({totalPostsCount})
         </button>
         {localities.map((loc) => {
-          const count = posts.filter((p) => p.localityId === loc.id).length;
+          const count = getLocalityCount(loc);
+          const label =
+            language === "kn" && loc.nameKn ? loc.nameKn : loc.name;
           return (
             <button
               key={loc.id}
@@ -227,7 +272,7 @@ export function LocalityMap({
                   : "bg-white/10 text-[#EEF2FF] hover:bg-white/20"
               )}
             >
-              {loc.name} ({count})
+              {label} ({count})
             </button>
           );
         })}

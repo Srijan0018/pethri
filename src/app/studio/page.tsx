@@ -1675,7 +1675,7 @@ export default function PrivatePethriStudioPage() {
                   </div>
                 </div>
 
-                <div className="max-h-[420px] space-y-2.5 overflow-y-auto pr-1">
+                <div className="max-h-105 space-y-2.5 overflow-y-auto pr-1">
                   {posts
                     .filter((p) =>
                       artOriginFilter === "all"
@@ -2215,7 +2215,7 @@ export default function PrivatePethriStudioPage() {
                 <h3 className="font-display text-base font-extrabold text-[#111318]">
                   Business Directory ({businesses.length})
                 </h3>
-                <div className="max-h-[500px] space-y-2.5 overflow-y-auto pr-1">
+                <div className="max-h-125 space-y-2.5 overflow-y-auto pr-1">
                   {businesses.map((b) => (
                     <div
                       key={b.id}

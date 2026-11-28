@@ -8,6 +8,7 @@ import { isDemoModeEnabled } from "@/lib/server-config";
 import {
   getLiveBroadcast,
   listLiveStreams,
+  listLocalities,
   listPlaylists,
   listProfiles,
   postLiveChatMessage,
@@ -21,7 +22,12 @@ import {
   toggleFollowReporterRepository,
   toggleFollowTopicRepository,
 } from "@/lib/repositories/engagement";
-import { isValidCategory } from "@/lib/repositories/validation";
+import { isUuid, isValidCategory } from "@/lib/repositories/validation";
+import {
+  alignItemLocalityId,
+  getLocalitySlugFromId,
+  resolveDemoLocalityFilter,
+} from "@/lib/localities";
 
 export async function GET(req: NextRequest) {
   const locality = req.nextUrl.searchParams.get("locality") ?? undefined;
@@ -36,6 +42,21 @@ export async function GET(req: NextRequest) {
       );
     }
 
+    let resolvedLocalityId: string | undefined = locality;
+    if (resolvedLocalityId && resolvedLocalityId !== "all" && !isUuid(resolvedLocalityId)) {
+      const slug = getLocalitySlugFromId(resolvedLocalityId);
+      if (slug) {
+        const { data: locRow } = await supabase
+          .from("localities")
+          .select("id")
+          .eq("slug", slug)
+          .maybeSingle();
+        resolvedLocalityId = locRow?.id;
+      } else {
+        resolvedLocalityId = undefined;
+      }
+    }
+
     let broadcastQuery = supabase
       .from("live_broadcasts")
       .select(
@@ -43,8 +64,8 @@ export async function GET(req: NextRequest) {
       )
       .order("started_at", { ascending: false })
       .limit(10);
-    if (locality && locality !== "all") {
-      broadcastQuery = broadcastQuery.eq("locality_id", locality);
+    if (resolvedLocalityId && resolvedLocalityId !== "all") {
+      broadcastQuery = broadcastQuery.eq("locality_id", resolvedLocalityId);
     }
 
     const [broadcastRes, playlistRes, profileRes] = await Promise.all([
@@ -59,22 +80,50 @@ export async function GET(req: NextRequest) {
           "id, username, full_name, avatar_url, bio, role, home_locality_id, is_verified_reporter, is_suspended, followers_count, created_at"
         )
         .eq("is_verified_reporter", true)
+        .eq("is_suspended", false)
         .limit(50),
     ]);
 
     if (broadcastRes.error) {
+      if (isDemoModeEnabled()) {
+        return NextResponse.json({
+          broadcast: getLiveBroadcast(),
+          liveStreams: listLiveStreams(locality),
+          playlists: listPlaylists(),
+          events: eventsResult.events,
+          profiles: listProfiles(),
+        });
+      }
       return NextResponse.json(
         { error: broadcastRes.error.message },
         { status: 503 }
       );
     }
     if (playlistRes.error) {
+      if (isDemoModeEnabled()) {
+        return NextResponse.json({
+          broadcast: getLiveBroadcast(),
+          liveStreams: listLiveStreams(locality),
+          playlists: listPlaylists(),
+          events: eventsResult.events,
+          profiles: listProfiles(),
+        });
+      }
       return NextResponse.json(
         { error: playlistRes.error.message },
         { status: 503 }
       );
     }
     if (profileRes.error) {
+      if (isDemoModeEnabled()) {
+        return NextResponse.json({
+          broadcast: getLiveBroadcast(),
+          liveStreams: listLiveStreams(locality),
+          playlists: listPlaylists(),
+          events: eventsResult.events,
+          profiles: listProfiles(),
+        });
+      }
       return NextResponse.json(
         { error: profileRes.error.message },
         { status: 503 }
@@ -90,6 +139,10 @@ export async function GET(req: NextRequest) {
         channelName: b.channel_name,
         localityId: b.locality_id ?? "",
         localityName: (loc as { name?: string } | null)?.name ?? "Karavali",
+        category: "news" as const,
+        streamSourceKind: "official_newsroom" as const,
+        hostName: "Pethri Newsroom Desk",
+        hostUsername: "pethri_desk",
         isLive: b.is_live,
         viewerCount: b.viewer_count ?? 0,
         reactionsCount: b.reactions_count ?? 0,
@@ -99,34 +152,67 @@ export async function GET(req: NextRequest) {
       };
     });
 
+    const playlists = (playlistRes.data ?? []).map((pl) => ({
+      id: pl.id,
+      slug: pl.slug,
+      title: pl.title,
+      description: pl.description,
+      coverUrl: pl.cover_url ?? "/images/photos/pethri-town.jpg",
+      subscribersCount: pl.subscribers_count ?? 0,
+      subscribedByMe: false,
+    }));
+
+    const profiles = (profileRes.data ?? []).map((p) => ({
+      id: p.id,
+      username: p.username,
+      fullName: p.full_name,
+      avatarUrl: p.avatar_url ?? "/images/scenes/avatar-roshan.svg",
+      bio: p.bio ?? "",
+      role: p.role,
+      homeLocalityId: p.home_locality_id ?? "",
+      homeLocalityName: "",
+      isVerifiedReporter: p.is_verified_reporter,
+      isSuspended: p.is_suspended,
+      joinedAt: p.created_at,
+      contributionsCount: 0,
+      followersCount: p.followers_count ?? 0,
+    }));
+
+    const activeLocalities = await listLocalities();
+    const demoLocalityFilter = resolveDemoLocalityFilter(
+      locality,
+      activeLocalities
+    );
+    const finalStreams =
+      streams.length > 0
+        ? streams
+        : isDemoModeEnabled()
+          ? listLiveStreams(demoLocalityFilter).map((s) =>
+              alignItemLocalityId(s, activeLocalities)
+            )
+          : [];
+    const finalPlaylists =
+      playlists.length > 0
+        ? playlists
+        : isDemoModeEnabled()
+          ? listPlaylists()
+          : [];
+    const finalProfiles =
+      profiles.length > 0
+        ? profiles
+        : isDemoModeEnabled()
+          ? listProfiles()
+          : [];
+
     return NextResponse.json({
-      broadcast: streams.find((s) => s.isLive) ?? streams[0] ?? null,
-      liveStreams: streams,
-      playlists: (playlistRes.data ?? []).map((pl) => ({
-        id: pl.id,
-        slug: pl.slug,
-        title: pl.title,
-        description: pl.description,
-        coverUrl: pl.cover_url ?? "/images/photos/pethri-town.jpg",
-        subscribersCount: pl.subscribers_count ?? 0,
-        subscribedByMe: false,
-      })),
+      broadcast:
+        finalStreams.find((s) => s.isLive) ??
+        finalStreams[0] ??
+        (isDemoModeEnabled() ? getLiveBroadcast() : null),
+      liveStreams: finalStreams,
+      playlists: finalPlaylists,
       events: eventsResult.events,
-      profiles: (profileRes.data ?? []).map((p) => ({
-        id: p.id,
-        username: p.username,
-        fullName: p.full_name,
-        avatarUrl: p.avatar_url ?? "/images/photos/pethri-town.jpg",
-        bio: p.bio ?? "",
-        role: p.role,
-        homeLocalityId: p.home_locality_id ?? "",
-        homeLocalityName: "",
-        isVerifiedReporter: p.is_verified_reporter,
-        isSuspended: p.is_suspended,
-        joinedAt: p.created_at,
-        contributionsCount: 0,
-        followersCount: p.followers_count ?? 0,
-      })),
+      profiles: finalProfiles,
     });
   }
 
@@ -227,7 +313,7 @@ export async function POST(req: NextRequest) {
     }
 
     if (body.action === "send_live_chat") {
-      if (isServerSupabaseConfigured()) {
+      if (isServerSupabaseConfigured() && isUuid(body.streamId)) {
         const supabase = await createSupabaseServerClient();
         if (!supabase) {
           return NextResponse.json(
@@ -245,6 +331,9 @@ export async function POST(req: NextRequest) {
         }
         return NextResponse.json({ sent: true });
       }
+      if (!isDemoModeEnabled()) {
+        return NextResponse.json({ error: "Live chat unavailable." }, { status: 503 });
+      }
       const stream = postLiveChatMessage(body.streamId, {
         senderName: actor.profile.fullName,
         senderHandle: actor.profile.username,
@@ -257,8 +346,11 @@ export async function POST(req: NextRequest) {
     }
 
     if (body.action === "send_live_reaction") {
-      if (isServerSupabaseConfigured()) {
+      if (isServerSupabaseConfigured() && isUuid(body.streamId)) {
         return NextResponse.json({ reacted: true });
+      }
+      if (!isDemoModeEnabled()) {
+        return NextResponse.json({ error: "Live reactions unavailable." }, { status: 503 });
       }
       const stream = sendLiveReaction(body.streamId);
       if (!stream) {
@@ -272,8 +364,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(result);
     }
 
-    if (body.action === "toggle_playlist_subscription") {
-      if (isServerSupabaseConfigured()) {
+    if (
+      body.action === "toggle_playlist_subscription" ||
+      body.action === "toggle_playlist_subscribe"
+    ) {
+      if (isServerSupabaseConfigured() && isUuid(body.playlistId)) {
         const supabase = await createSupabaseServerClient();
         if (!supabase) {
           return NextResponse.json(
