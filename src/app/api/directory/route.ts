@@ -38,11 +38,11 @@ export async function GET(req: NextRequest) {
       .order("name");
     let businessQuery = supabase
       .from("businesses")
-      .select("id, locality_id, name, category, description, phone, address, hours, is_verified, featured_image_url")
+      .select("id, locality_id, name, category, description, phone, address, hours, is_verified, featured_image_url, content_origin")
       .order("name");
     let announcementQuery = supabase
       .from("announcements")
-      .select("id, locality_id, title, summary, issuer, urgency, valid_until, created_at")
+      .select("id, locality_id, title, summary, issuer, urgency, valid_until, content_origin, created_at")
       .order("created_at", { ascending: false });
     announcementQuery = announcementQuery.or(
       `valid_until.is.null,valid_until.gte.${new Date().toISOString()}`
@@ -62,50 +62,60 @@ export async function GET(req: NextRequest) {
     const localityNames = new Map(
       (localityResult.data ?? []).map((item) => [item.id, item.name])
     );
-    return NextResponse.json({
-      localities: (localityResult.data ?? []).map((item) => ({
-        id: item.id,
-        slug: item.slug,
-        name: item.name,
-        nameKn: item.name_kn,
-        taluk: item.taluk,
-        district: item.district,
-        pincode: item.pincode ?? "",
-        centerLat: item.center_lat,
-        centerLng: item.center_lng,
-        mapX: 50,
-        mapY: 50,
-        description: item.description ?? "",
-        activeReporters: item.active_reporters,
-        isPrimary: item.is_primary,
-      })),
-      businesses: (businessResult.data ?? []).map((item) => ({
-        id: item.id,
-        localityId: item.locality_id,
-        localityName: localityNames.get(item.locality_id) ?? "",
-        name: item.name,
-        category: item.category,
-        description: item.description,
-        phone: item.phone ?? "",
-        address: item.address,
-        hours: item.hours ?? "",
-        isVerified: item.is_verified,
-        imageUrl: item.featured_image_url,
-      })),
-      announcements: (announcementResult.data ?? []).map((item) => ({
-        id: item.id,
-        localityId: item.locality_id ?? undefined,
-        localityName: item.locality_id
-          ? localityNames.get(item.locality_id) ?? "Karavali"
-          : "Karavali",
-        title: item.title,
-        summary: item.summary,
-        issuer: item.issuer,
-        urgency: item.urgency,
-        validUntil: item.valid_until ?? "",
-        createdAt: item.created_at,
-      })),
-    });
+    return NextResponse.json(
+      {
+        localities: (localityResult.data ?? []).map((item) => ({
+          id: item.id,
+          slug: item.slug,
+          name: item.name,
+          nameKn: item.name_kn,
+          taluk: item.taluk,
+          district: item.district,
+          pincode: item.pincode ?? "",
+          centerLat: item.center_lat,
+          centerLng: item.center_lng,
+          mapX: 50,
+          mapY: 50,
+          description: item.description ?? "",
+          activeReporters: item.active_reporters,
+          isPrimary: item.is_primary,
+        })),
+        businesses: (businessResult.data ?? []).map((item) => ({
+          id: item.id,
+          localityId: item.locality_id,
+          localityName: localityNames.get(item.locality_id) ?? "",
+          name: item.name,
+          category: item.category,
+          description: item.description,
+          phone: item.phone ?? "",
+          address: item.address,
+          hours: item.hours ?? "",
+          isVerified: item.is_verified,
+          imageUrl: item.featured_image_url,
+          contentOrigin: item.content_origin ?? "real",
+          isDemoData: item.content_origin === "sample",
+        })),
+        announcements: (announcementResult.data ?? []).map((item) => ({
+          id: item.id,
+          localityId: item.locality_id ?? undefined,
+          localityName: item.locality_id
+            ? localityNames.get(item.locality_id) ?? "Karavali"
+            : "Karavali",
+          title: item.title,
+          summary: item.summary,
+          issuer: item.issuer,
+          urgency: item.urgency,
+          validUntil: item.valid_until ?? "",
+          createdAt: item.created_at,
+          isDemoData: item.content_origin === "sample",
+        })),
+      },
+      {
+        headers: {
+          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=120",
+        },
+      }
+    );
   }
   if (!isDemoModeEnabled()) {
     return NextResponse.json({ error: "Directory service unavailable." }, { status: 503 });
@@ -178,6 +188,135 @@ export async function POST(req: NextRequest) {
       });
       return NextResponse.json({ announcement }, { status: 201 });
     }
+
+    if (
+      body.action === "create_business" ||
+      body.action === "update_business" ||
+      body.action === "delete_business" ||
+      body.action === "sample_cleanup"
+    ) {
+      if (actor.profile.role === "citizen" || actor.profile.isSuspended) {
+        return NextResponse.json(
+          { error: "Forbidden: authorised Pethri staff access required." },
+          { status: 403 }
+        );
+      }
+      if (!isServerSupabaseConfigured()) {
+        return NextResponse.json(
+          { error: "Directory & sample management requires Supabase." },
+          { status: 503 }
+        );
+      }
+      const supabase = await createSupabaseServerClient();
+      if (!supabase) {
+        return NextResponse.json(
+          { error: "Directory service unavailable." },
+          { status: 503 }
+        );
+      }
+
+      if (body.action === "create_business") {
+        const name = sanitizeText(body.name, 200);
+        const category = sanitizeText(body.category, 100);
+        const description = sanitizeText(body.description, 2000);
+        const address = sanitizeText(body.address, 300);
+        if (!name || !category || !description || !address || !body.localityId) {
+          return NextResponse.json(
+            { error: "Name, category, locality, description, and address are required." },
+            { status: 400 }
+          );
+        }
+        const { data, error } = await supabase
+          .from("businesses")
+          .insert({
+            locality_id: body.localityId,
+            name,
+            category,
+            description,
+            phone: sanitizeText(body.phone, 40) || null,
+            address,
+            hours: sanitizeText(body.hours, 120) || null,
+            is_verified: Boolean(body.isVerified),
+            featured_image_url: sanitizeText(body.imageUrl, 500) || null,
+            content_origin: "real",
+          })
+          .select()
+          .single();
+        if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+        return NextResponse.json({ business: data }, { status: 201 });
+      }
+
+      if (body.action === "update_business") {
+        if (!body.id) {
+          return NextResponse.json({ error: "Business ID is required." }, { status: 400 });
+        }
+        const updates: Record<string, unknown> = {};
+        if (typeof body.name === "string" && body.name.trim()) updates.name = sanitizeText(body.name, 200);
+        if (typeof body.category === "string" && body.category.trim()) updates.category = sanitizeText(body.category, 100);
+        if (typeof body.description === "string" && body.description.trim()) updates.description = sanitizeText(body.description, 2000);
+        if (typeof body.address === "string" && body.address.trim()) updates.address = sanitizeText(body.address, 300);
+        if (typeof body.phone === "string") updates.phone = sanitizeText(body.phone, 40) || null;
+        if (typeof body.hours === "string") updates.hours = sanitizeText(body.hours, 120) || null;
+        if (typeof body.localityId === "string" && body.localityId) updates.locality_id = body.localityId;
+        if (typeof body.isVerified === "boolean") updates.is_verified = body.isVerified;
+        if (typeof body.imageUrl === "string") updates.featured_image_url = sanitizeText(body.imageUrl, 500) || null;
+
+        const { data, error } = await supabase
+          .from("businesses")
+          .update(updates)
+          .eq("id", body.id)
+          .select()
+          .single();
+        if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+        return NextResponse.json({ business: data });
+      }
+
+      if (body.action === "delete_business") {
+        if (!body.id) {
+          return NextResponse.json({ error: "Business ID is required." }, { status: 400 });
+        }
+        const { error } = await supabase.from("businesses").delete().eq("id", body.id);
+        if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+        return NextResponse.json({ deleted: true });
+      }
+
+      if (body.action === "sample_cleanup") {
+        if (actor.profile.role !== "editor" && actor.profile.role !== "admin") {
+          return NextResponse.json(
+            { error: "Only Editors or Website Managers can run sample content cleanup." },
+            { status: 403 }
+          );
+        }
+        const mode = body.mode === "delete" ? "delete" : "unpublish";
+        if (mode === "unpublish") {
+          const [pRes, eRes] = await Promise.all([
+            supabase
+              .from("posts")
+              .update({ moderation_status: "archived", archived_at: new Date().toISOString() })
+              .eq("content_origin", "sample"),
+            supabase
+              .from("local_events")
+              .update({ status: "draft" })
+              .eq("content_origin", "sample"),
+          ]);
+          if (pRes.error) return NextResponse.json({ error: pRes.error.message }, { status: 400 });
+          if (eRes.error) return NextResponse.json({ error: eRes.error.message }, { status: 400 });
+          return NextResponse.json({ mode: "unpublish", ok: true });
+        } else {
+          // Strictly delete ONLY records marked content_origin = 'sample'; real content & users untouched
+          const [pRes, eRes, bRes, aRes] = await Promise.all([
+            supabase.from("posts").delete().eq("content_origin", "sample"),
+            supabase.from("local_events").delete().eq("content_origin", "sample"),
+            supabase.from("businesses").delete().eq("content_origin", "sample"),
+            supabase.from("announcements").delete().eq("content_origin", "sample"),
+          ]);
+          const err = pRes.error ?? eRes.error ?? bRes.error ?? aRes.error;
+          if (err) return NextResponse.json({ error: err.message }, { status: 400 });
+          return NextResponse.json({ mode: "delete", ok: true });
+        }
+      }
+    }
+
     return NextResponse.json({ error: "Unsupported action" }, { status: 400 });
   } catch {
     return NextResponse.json({ error: "Malformed request" }, { status: 400 });

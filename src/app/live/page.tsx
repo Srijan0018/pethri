@@ -123,7 +123,7 @@ function LiveContent() {
       {activeStream && (
         <EditorialReveal>
           <div className="grid gap-6 lg:grid-cols-12 items-stretch">
-            <div className="lg:col-span-8 overflow-hidden rounded-3xl border border-[#E2E7F0] bg-[#173FBE] text-white flex flex-col shadow-sm">
+            <div className="lg:col-span-8 overflow-hidden rounded-3xl border border-[#E2E7F0] pethri-box-gradient text-white flex flex-col shadow-sm">
               <div className="relative h-[300px] sm:h-[440px] bg-[#111318] overflow-hidden">
                 <img
                   src={activeStream.posterUrl}

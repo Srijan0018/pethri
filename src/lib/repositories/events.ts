@@ -40,6 +40,7 @@ export async function getEventsRepository(query: {
           image_url,
           status,
           rsvp_count,
+          content_origin,
           created_at,
           locality:localities(name)
         `,
@@ -91,7 +92,8 @@ export async function getEventsRepository(query: {
           status: row.status,
           rsvpCount: row.rsvp_count ?? 0,
           rsvpedByMe: rsvpIds.has(row.id),
-          isDemoData: false,
+          contentOrigin: row.content_origin ?? "real",
+          isDemoData: row.content_origin === "sample",
         }));
 
         return { events, total: count ?? events.length, isDatabaseConnected: true };

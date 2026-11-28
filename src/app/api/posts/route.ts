@@ -130,7 +130,9 @@ export async function POST(req: NextRequest) {
       format,
       sourceKind: body.publishMode === "sponsored" ? "sponsored" : body.publishMode === "newsroom" ? "newsroom" : "citizen",
       headline: sanitizeText(body.headline, 300),
+      headlineKn: body.headlineKn ? sanitizeText(body.headlineKn, 300) : undefined,
       body: sanitizeText(body.body, 10000),
+      bodyKn: body.bodyKn ? sanitizeText(body.bodyKn, 10000) : undefined,
       isBreaking: Boolean(body.isBreaking),
       isMoment: Boolean(body.isMoment),
       media,
@@ -138,6 +140,20 @@ export async function POST(req: NextRequest) {
       sharePreciseLocation: Boolean(body.sharePreciseLocation),
       preciseLat: body.sharePreciseLocation ? body.preciseLat : null,
       preciseLng: body.sharePreciseLocation ? body.preciseLng : null,
+      sourceAttribution: body.sourceAttribution
+        ? sanitizeText(body.sourceAttribution, 200)
+        : undefined,
+      tags: Array.isArray(body.tags) ? body.tags : undefined,
+      moderationStatus:
+        body.moderationStatus === "draft" || body.moderationStatus === "approved"
+          ? body.moderationStatus
+          : undefined,
+      verificationTier:
+        body.verificationTier === "community" ||
+        body.verificationTier === "reviewed" ||
+        body.verificationTier === "verified"
+          ? body.verificationTier
+          : undefined,
       publishMode: body.publishMode,
     });
 

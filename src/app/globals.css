@@ -62,6 +62,12 @@ body {
   border-color: var(--pethri-blue);
 }
 
+.pethri-box-gradient {
+  background:
+    radial-gradient(circle at 85% 90%, rgba(49, 92, 255, 0.55) 0%, transparent 55%),
+    linear-gradient(180deg, #0b1f66 0%, #173fbe 54%, #2b56eb 100%);
+}
+
 .editorial-dropcap::first-letter {
   float: left;
   font-family: var(--font-editorial);

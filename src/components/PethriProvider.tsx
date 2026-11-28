@@ -324,10 +324,10 @@ export function PethriProvider({ children }: { children: React.ReactNode }) {
   };
 
   useEffect(() => {
-    setNowMs(Date.now());
     let unsubscribe: (() => void) | undefined;
 
     const hydrateAuth = async () => {
+      setNowMs(Date.now());
       setAuthLoading(true);
       setAuthConnectionError(null);
       const applyVerifiedUser = async (user: User) => {
@@ -394,23 +394,25 @@ export function PethriProvider({ children }: { children: React.ReactNode }) {
         }
       };
 
-      // 1. Check real Supabase session first if configured
+      // 1. Check real Supabase session first if configured (avoid network round-trip when no local session)
       if (supabaseReady) {
         const client = getSupabaseBrowserClient();
         if (client) {
           try {
-            const { data, error } = await client.auth.getUser();
-            if (error) {
-              // AuthSessionMissingError simply means visitor (not logged in)
-              if (
-                error.name !== "AuthSessionMissingError" &&
-                !error.message.toLowerCase().includes("auth session missing")
-              ) {
-                setAuthConnectionError(error.message);
+            const { data: sessionData } = await client.auth.getSession();
+            if (sessionData?.session) {
+              const { data, error } = await client.auth.getUser();
+              if (error) {
+                if (
+                  error.name !== "AuthSessionMissingError" &&
+                  !error.message.toLowerCase().includes("auth session missing")
+                ) {
+                  setAuthConnectionError(error.message);
+                }
+              } else if (data?.user) {
+                await applyVerifiedUser(data.user);
+                setAuthLoading(false);
               }
-            } else if (data?.user) {
-              await applyVerifiedUser(data.user);
-              setAuthLoading(false);
             }
 
             const { data: listener } = client.auth.onAuthStateChange(
@@ -478,11 +480,15 @@ export function PethriProvider({ children }: { children: React.ReactNode }) {
   }, [supabaseReady]);
 
   useEffect(() => {
-    if (authMode !== "supabase") {
-      setNotifications([]);
-      return;
-    }
     let active = true;
+    if (authMode !== "supabase") {
+      Promise.resolve().then(() => {
+        if (active) setNotifications([]);
+      });
+      return () => {
+        active = false;
+      };
+    }
     const loadPersonalData = async () => {
       try {
         const [preferencesResponse, notificationsResponse] = await Promise.all([
@@ -531,8 +537,19 @@ export function PethriProvider({ children }: { children: React.ReactNode }) {
   }, [authMode, currentUser.id, localities]);
 
   useEffect(() => {
-    void refreshNotifications();
-  }, [authMode]);
+    let active = true;
+    fetch("/api/directory")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && Array.isArray(data?.localities) && data.localities.length > 0) {
+          setLocalities(data.localities);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const signInDemoUser = (userId: string) => {
     if (process.env.NODE_ENV === "production") return;

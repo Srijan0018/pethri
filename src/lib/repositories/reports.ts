@@ -60,13 +60,23 @@ export async function submitNewsTipRepository(params: {
             is_confidential: true,
           }));
 
-          await supabaseClient.from("news_tip_attachments").insert(attachmentRows);
+          const { error: attError } = await supabaseClient
+            .from("news_tip_attachments")
+            .insert(attachmentRows);
+          if (attError) throw new Error(attError.message);
         }
 
         return { tip, isDatabaseConnected: true };
       }
-    } catch {
-      // Supabase insert failed
+      if (error && !isDemoModeEnabled()) {
+        throw new Error(error.message);
+      }
+    } catch (error) {
+      if (!isDemoModeEnabled()) {
+        throw error instanceof Error
+          ? error
+          : new Error("Unable to submit news tip.");
+      }
     }
   }
 
@@ -133,19 +143,17 @@ export async function submitCivicReportRepository(params: {
         .single();
 
       if (!error && report) {
-        // Record initial history
-        await supabaseClient.from("civic_report_history").insert({
-          report_id: report.id,
-          changed_by: params.reporterId,
-          previous_status: null,
-          new_status: report.status ?? "submitted",
-          resolution_notes: "Report submitted by citizen.",
-        });
-
         return { report, isDatabaseConnected: true };
       }
-    } catch {
-      // Supabase insert failed
+      if (error && !isDemoModeEnabled()) {
+        throw new Error(error.message);
+      }
+    } catch (error) {
+      if (!isDemoModeEnabled()) {
+        throw error instanceof Error
+          ? error
+          : new Error("Unable to submit civic report.");
+      }
     }
   }
 
@@ -174,6 +182,7 @@ export async function submitContentFlagRepository(params: {
   postId: string;
   reason: string;
   details?: string;
+  reporterId?: string;
   reporterUsername: string;
 }) {
   let supabaseClient = null;
@@ -191,6 +200,7 @@ export async function submitContentFlagRepository(params: {
         .from("content_reports")
         .insert({
           post_id: params.postId,
+          ...(params.reporterId ? { reporter_id: params.reporterId } : {}),
           reason: sanitizeText(params.reason, 200),
           details: sanitizeText(params.details, 2000),
           status: "open",
@@ -201,8 +211,15 @@ export async function submitContentFlagRepository(params: {
       if (!error && data) {
         return { report: data, isDatabaseConnected: true };
       }
-    } catch {
-      // Supabase insert failed
+      if (error && !isDemoModeEnabled()) {
+        throw new Error(error.message);
+      }
+    } catch (error) {
+      if (!isDemoModeEnabled()) {
+        throw error instanceof Error
+          ? error
+          : new Error("Unable to submit report.");
+      }
     }
   }
 
@@ -240,16 +257,21 @@ export async function listReportsRepository() {
         .order("created_at", { ascending: false });
 
       if (!error && Array.isArray(data)) {
-        const reports = data.map((r: any) => ({
-          id: r.id,
-          postId: r.post_id,
-          postHeadline: r.post?.headline ?? "Unknown Article",
-          reporterUsername: "Reporter",
-          reason: r.reason,
-          details: r.details,
-          status: r.status,
-          createdAt: r.created_at,
-        }));
+        const reports = data.map((r) => {
+          const post = Array.isArray(r.post) ? r.post[0] : r.post;
+          return {
+            id: r.id,
+            postId: r.post_id,
+            postHeadline:
+              (post as { headline?: string } | null)?.headline ??
+              "Unknown Article",
+            reporterUsername: "Reporter",
+            reason: r.reason,
+            details: r.details,
+            status: r.status,
+            createdAt: r.created_at,
+          };
+        });
         return { reports, isDatabaseConnected: true };
       }
     } catch {

@@ -484,7 +484,7 @@ function FeedContent() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#E2E7F0] bg-[#173FBE] p-4 text-white">
+          <div className="rounded-2xl border border-[#E2E7F0] pethri-box-gradient p-4 text-white">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#EEF2FF]">
               <Store className="h-4 w-4" />
               <span>Karavali Directory</span>

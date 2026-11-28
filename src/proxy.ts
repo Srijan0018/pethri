@@ -25,6 +25,18 @@ export async function proxy(request: NextRequest) {
     request: { headers: request.headers },
   });
 
+  // Public routes and API routes handle their own auth/caching without blocking navigation.
+  if (!isPrivateRoute(request)) {
+    return response;
+  }
+
+  const hasDemoSession =
+    isDemoModeEnabled() && Boolean(request.cookies.get(DEMO_COOKIE_NAME)?.value);
+
+  const hasSupabaseCookie = request.cookies
+    .getAll()
+    .some((cookie) => cookie.name.startsWith("sb-") && cookie.name.includes("-auth-token"));
+
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const key = (
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
@@ -40,7 +52,7 @@ export async function proxy(request: NextRequest) {
 
   let isSupabaseUser = false;
 
-  if (hasValidEnv && url && key) {
+  if (hasSupabaseCookie && hasValidEnv && url && key) {
     try {
       const supabase = createServerClient(url, key, {
         cookies: {
@@ -69,10 +81,7 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  const hasDemoSession =
-    isDemoModeEnabled() && Boolean(request.cookies.get(DEMO_COOKIE_NAME)?.value);
-
-  if (isPrivateRoute(request) && !isSupabaseUser && !hasDemoSession) {
+  if (!isSupabaseUser && !hasDemoSession) {
     const loginUrl = new URL("/auth", request.url);
     const nextPath = `${request.nextUrl.pathname}${request.nextUrl.search}`;
     loginUrl.searchParams.set("next", nextPath);
@@ -84,6 +93,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|images/|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!api/|_next/static|_next/image|favicon.ico|images/|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

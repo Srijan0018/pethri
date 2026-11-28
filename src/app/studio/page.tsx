@@ -18,6 +18,7 @@ import {
   Radio,
   ShieldAlert,
   ShieldCheck,
+  Store,
   Upload,
   Users,
   XCircle,
@@ -33,6 +34,7 @@ import type {
   CommunityAnnouncement,
   ContentReport,
   LiveBroadcast,
+  LocalBusiness,
   LocalEvent,
   ModerationStatus,
   PostCategory,
@@ -48,6 +50,7 @@ type StudioTab =
   | "tips"
   | "media"
   | "events"
+  | "directory"
   | "civic"
   | "comments"
   | "staff"
@@ -140,6 +143,7 @@ export default function PrivatePethriStudioPage() {
   const [reports, setReports] = useState<ContentReport[]>([]);
   const [profiles, setProfiles] = useState<UserProfile[]>([]);
   const [events, setEvents] = useState<LocalEvent[]>([]);
+  const [businesses, setBusinesses] = useState<LocalBusiness[]>([]);
   const [civicReports, setCivicReports] = useState<StudioCivicReport[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [announcements, setAnnouncements] = useState<CommunityAnnouncement[]>(
@@ -153,23 +157,62 @@ export default function PrivatePethriStudioPage() {
     useState<Record<string, StaffPermissions>>({});
 
   // Audit and Governance logs state
-  const [auditLogs, setAuditLogs] = useState<any[]>([]);
-  const [permissionHistory, setPermissionHistory] = useState<any[]>([]);
-  const [articleRevisions, setArticleRevisions] = useState<any[]>([]);
-  const [moderationLogs, setModerationLogs] = useState<any[]>([]);
+  const [auditLogs, setAuditLogs] = useState<Array<{
+    id: string;
+    action: string;
+    entityTable: string;
+    entityId: string;
+    summary?: string;
+    metadata?: Record<string, unknown>;
+    createdAt: string;
+  }>>([]);
+  const [permissionHistory, setPermissionHistory] = useState<Array<{
+    id: string;
+    summary: string;
+    createdAt: string;
+  }>>([]);
+  const [articleRevisions, setArticleRevisions] = useState<Array<{
+    id: string;
+    headline: string;
+    revisionNumber: number;
+    moderationStatus: string;
+    verificationTier: string;
+    createdAt: string;
+  }>>([]);
+  const [moderationLogs, setModerationLogs] = useState<Array<Record<string, unknown>>>([]);
 
   // Article drafting & publishing state
+  const [editingPostId, setEditingPostId] = useState<string | null>(null);
   const [artHeadline, setArtHeadline] = useState("");
   const [artBody, setArtBody] = useState("");
   const [artCategory, setArtCategory] = useState<PostCategory>("news");
   const [artLocalityId, setArtLocalityId] = useState("loc-pethri");
   const [artImageUrl, setArtImageUrl] = useState("/images/photos/pethri-town.jpg");
+  const [artSourceAttribution, setArtSourceAttribution] = useState("");
+  const [artTags, setArtTags] = useState("");
+  const [artVerificationTier, setArtVerificationTier] =
+    useState<VerificationTier>("verified");
+  const [artOriginFilter, setArtOriginFilter] = useState<"all" | "real" | "sample">("all");
+  const [artPreviewOpen, setArtPreviewOpen] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [artBreaking, setArtBreaking] = useState(false);
   const [artMode, setArtMode] = useState<"newsroom" | "sponsored">("newsroom");
   const [sponsorName, setSponsorName] = useState("");
   const [localDrafts, setLocalDrafts] = useState<
     { id: string; headline: string; localityId: string; category: PostCategory; body: string }[]
   >([]);
+
+  // Business Directory state
+  const [bizEditingId, setBizEditingId] = useState<string | null>(null);
+  const [bizName, setBizName] = useState("");
+  const [bizCategory, setBizCategory] = useState("Food & Bakery");
+  const [bizLocalityId, setBizLocalityId] = useState("");
+  const [bizDescription, setBizDescription] = useState("");
+  const [bizPhone, setBizPhone] = useState("");
+  const [bizAddress, setBizAddress] = useState("");
+  const [bizHours, setBizHours] = useState("");
+  const [bizVerified, setBizVerified] = useState(false);
+  const [bizImageUrl, setBizImageUrl] = useState("/images/photos/pethri-town.jpg");
 
   // Tip review & correction notes
   const [notesByPost, setNotesByPost] = useState<Record<string, string>>({});
@@ -291,6 +334,7 @@ export default function PrivatePethriStudioPage() {
       if (dirRes.ok) {
         const dd = await dirRes.json();
         setAnnouncements(dd.announcements ?? []);
+        setBusinesses(dd.businesses ?? []);
       } else {
         const data = await dirRes.json();
         throw new Error(data.error ?? "Unable to load bulletins.");
@@ -442,15 +486,116 @@ export default function PrivatePethriStudioPage() {
     showToast("Saved to Reporter Drafts");
   };
 
-  const handlePublishArticle = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!myPerms.canPublishArticles) {
+  const resetArticleComposer = () => {
+    setEditingPostId(null);
+    setArtHeadline("");
+    setArtBody("");
+    setArtSourceAttribution("");
+    setArtTags("");
+    setArtVerificationTier("verified");
+    setArtBreaking(false);
+    setArtPreviewOpen(false);
+  };
+
+  const handleLoadPostIntoEditor = (post: PostItem) => {
+    setEditingPostId(post.id);
+    setArtHeadline(post.headline);
+    setArtBody(post.body);
+    setArtCategory(post.category);
+    setArtLocalityId(post.localityId);
+    setArtImageUrl(post.media[0]?.url ?? "/images/photos/pethri-town.jpg");
+    setArtSourceAttribution(post.sourceAttribution ?? "");
+    setArtTags((post.tags ?? []).join(", "));
+    setArtVerificationTier(post.verificationTier);
+    setArtBreaking(post.isBreaking);
+    setArtMode(post.sourceKind === "sponsored" ? "sponsored" : "newsroom");
+    setSponsorName(post.sponsorInfo?.advertiserName ?? "");
+    setActiveTab("articles");
+  };
+
+  const handleUploadArticleImage = async (file: File) => {
+    setUploadingImage(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("caption", artHeadline.trim() || file.name);
+      formData.append("localityId", artLocalityId);
+      const res = await fetch("/api/media/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error ?? "Unable to upload image", "error");
+        return;
+      }
+      setArtImageUrl(data.url);
+      setMediaLibrary((prev) => [
+        {
+          id: `up-${Date.now()}`,
+          label: data.label ?? file.name,
+          url: data.url,
+          tag: "Uploaded",
+        },
+        ...prev,
+      ]);
+      showToast("Image uploaded to official editorial storage");
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
+  const handleSaveOrPublishArticle = async (
+    targetStatus: "approved" | "draft"
+  ) => {
+    if (targetStatus === "approved" && !myPerms.canPublishArticles) {
       showToast(
         "Website Manager permission required to publish articles directly",
         "error"
       );
       return;
     }
+    const parsedTags = artTags
+      .split(",")
+      .map((t) => t.trim())
+      .filter(Boolean);
+
+    if (editingPostId) {
+      const res = await fetch(`/api/posts/${editingPostId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          headline: artHeadline,
+          body: artBody,
+          localityId: artLocalityId,
+          category: artCategory,
+          sourceAttribution: artSourceAttribution,
+          tags: parsedTags,
+          verificationTier: artVerificationTier,
+          moderationStatus: targetStatus,
+          isBreaking: artMode === "newsroom" ? artBreaking : false,
+          imageUrl: artImageUrl,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error ?? "Unable to update article", "error");
+        return;
+      }
+      if (data.post) {
+        setPosts((prev) =>
+          prev.map((p) => (p.id === editingPostId ? data.post : p))
+        );
+      }
+      resetArticleComposer();
+      showToast(
+        targetStatus === "approved"
+          ? "Article updated and published"
+          : "Article saved as unpublished draft"
+      );
+      return;
+    }
+
     const res = await fetch("/api/posts", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -461,6 +606,10 @@ export default function PrivatePethriStudioPage() {
         category: artCategory,
         headline: artHeadline,
         body: artBody,
+        sourceAttribution: artSourceAttribution,
+        tags: parsedTags,
+        moderationStatus: targetStatus,
+        verificationTier: artVerificationTier,
         isBreaking: artMode === "newsroom" ? artBreaking : false,
         isMoment: false,
         sponsorInfo:
@@ -483,15 +632,113 @@ export default function PrivatePethriStudioPage() {
 
     if (res.ok) {
       const data = await res.json();
-      setPosts((prev) => [data.post, ...prev]);
-      setArtHeadline("");
-      setArtBody("");
-      setArtBreaking(false);
-      showToast("Article published to live Pethri network");
+      await loadStudioData();
+      if (data.post?.id) {
+        resetArticleComposer();
+      }
+      showToast(
+        targetStatus === "approved"
+          ? "Article published to live Pethri network"
+          : "Article saved as draft in database"
+      );
     } else {
       const err = await res.json();
-      showToast(err.error ?? "Unable to publish article", "error");
+      showToast(err.error ?? "Unable to save article", "error");
     }
+  };
+
+  const handlePublishArticle = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await handleSaveOrPublishArticle("approved");
+  };
+
+  const handleQuickPostStatus = async (
+    postId: string,
+    moderationStatus: "approved" | "draft" | "archived"
+  ) => {
+    const res = await fetch(`/api/posts/${postId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ moderationStatus }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast(data.error ?? "Unable to update status", "error");
+      return;
+    }
+    if (data.post) {
+      setPosts((prev) => prev.map((p) => (p.id === postId ? data.post : p)));
+    }
+    showToast(`Article status set to ${moderationStatus}`);
+  };
+
+  const handleSaveBusiness = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const res = await fetch("/api/directory", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: bizEditingId ? "update_business" : "create_business",
+        ...(bizEditingId ? { id: bizEditingId } : {}),
+        localityId: bizLocalityId || localities[0]?.id,
+        name: bizName,
+        category: bizCategory,
+        description: bizDescription,
+        phone: bizPhone,
+        address: bizAddress,
+        hours: bizHours,
+        isVerified: bizVerified,
+        imageUrl: bizImageUrl,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast(data.error ?? "Unable to save directory entry", "error");
+      return;
+    }
+    setBizEditingId(null);
+    setBizName("");
+    setBizDescription("");
+    setBizPhone("");
+    setBizAddress("");
+    setBizHours("");
+    setBizVerified(false);
+    await loadStudioData();
+    showToast(bizEditingId ? "Directory entry updated" : "Directory entry added");
+  };
+
+  const handleDeleteBusiness = async (id: string) => {
+    const res = await fetch("/api/directory", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "delete_business", id }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast(data.error ?? "Unable to remove directory entry", "error");
+      return;
+    }
+    setBusinesses((prev) => prev.filter((b) => b.id !== id));
+    showToast("Directory entry removed");
+  };
+
+  const handleSampleCleanup = async (mode: "unpublish" | "delete") => {
+    const res = await fetch("/api/directory", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "sample_cleanup", mode }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast(data.error ?? "Sample cleanup failed", "error");
+      return;
+    }
+    await loadStudioData();
+    showToast(
+      mode === "unpublish"
+        ? "All sample articles & events unpublished (real content untouched)"
+        : "All sample-only records removed (real content & users preserved)"
+    );
   };
 
   const handleReviewTip = async (
@@ -897,6 +1144,7 @@ export default function PrivatePethriStudioPage() {
     },
     { id: "media", label: "Official Media Library", icon: ImageIcon },
     { id: "events", label: "Event Management", icon: Calendar },
+    { id: "directory", label: "Directory & Sample Data", icon: Store },
     {
       id: "civic",
       label: "Civic Reports",
@@ -1093,7 +1341,7 @@ export default function PrivatePethriStudioPage() {
                   {openReports.length}
                 </p>
               </div>
-              <div className="rounded-2xl border border-[#E2E7F0] bg-[#173FBE] p-5 text-white">
+              <div className="rounded-2xl border border-[#E2E7F0] pethri-box-gradient p-5 text-white">
                 <p className="text-xs font-bold text-[#EEF2FF]">
                   Live Broadcast Viewers
                 </p>
@@ -1173,16 +1421,27 @@ export default function PrivatePethriStudioPage() {
               onSubmit={handlePublishArticle}
               className="lg:col-span-7 rounded-2xl border border-[#E2E7F0] bg-white p-6 space-y-4"
             >
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-display text-lg font-extrabold text-[#111318]">
-                  Article Composer
+                  {editingPostId ? "Edit Article" : "Article Composer"}
                 </h2>
-                {!myPerms.canPublishArticles && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#FFFFFF] px-3 py-1 text-[10px] font-bold text-[#111318]">
-                    <Lock className="h-3 w-3" />
-                    Draft Only (Manager approval needed to publish)
-                  </span>
-                )}
+                <div className="flex items-center gap-2">
+                  {editingPostId && (
+                    <button
+                      type="button"
+                      onClick={resetArticleComposer}
+                      className="rounded-full border border-[#E2E7F0] px-3 py-1 text-[11px] font-bold text-[#5B6472] hover:text-[#111318]"
+                    >
+                      Cancel Edit
+                    </button>
+                  )}
+                  {!myPerms.canPublishArticles && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#FFFFFF] px-3 py-1 text-[10px] font-bold text-[#111318]">
+                      <Lock className="h-3 w-3" />
+                      Draft Only
+                    </span>
+                  )}
+                </div>
               </div>
 
               <div className="flex gap-2">
@@ -1193,7 +1452,7 @@ export default function PrivatePethriStudioPage() {
                     "rounded-full px-4 py-1.5 text-xs font-bold",
                     artMode === "newsroom"
                       ? "bg-[#173FBE] text-white"
-                      : "bg-[#FFFFFF] text-[#111318]"
+                      : "bg-[#FFFFFF] text-[#111318] border border-[#E2E7F0]"
                   )}
                 >
                   Verified Newsroom Article
@@ -1204,8 +1463,8 @@ export default function PrivatePethriStudioPage() {
                   className={cn(
                     "rounded-full px-4 py-1.5 text-xs font-bold",
                     artMode === "sponsored"
-                      ? "bg-[#FFFFFF] text-[#111318]"
-                      : "bg-[#FFFFFF] text-[#5B6472]"
+                      ? "bg-[#111318] text-white"
+                      : "bg-[#FFFFFF] text-[#5B6472] border border-[#E2E7F0]"
                   )}
                 >
                   Sponsored Partner Notice
@@ -1233,13 +1492,30 @@ export default function PrivatePethriStudioPage() {
               />
 
               <textarea
-                rows={5}
+                rows={6}
                 required
                 value={artBody}
                 onChange={(e) => setArtBody(e.target.value)}
                 placeholder="Write verified journalism copy..."
                 className="w-full rounded-xl border border-[#E2E7F0] px-3.5 py-2.5 text-sm outline-none focus:border-[#315CFF]"
               />
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <input
+                  type="text"
+                  value={artSourceAttribution}
+                  onChange={(e) => setArtSourceAttribution(e.target.value)}
+                  placeholder="Source attribution (e.g. Pethri Staff Reporter)"
+                  className="rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none focus:border-[#315CFF]"
+                />
+                <input
+                  type="text"
+                  value={artTags}
+                  onChange={(e) => setArtTags(e.target.value)}
+                  placeholder="Tags (comma-separated, e.g. transit, pethri)"
+                  className="rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none focus:border-[#315CFF]"
+                />
+              </div>
 
               <div className="grid gap-3 sm:grid-cols-3">
                 <select
@@ -1267,6 +1543,20 @@ export default function PrivatePethriStudioPage() {
                   ))}
                 </select>
                 <select
+                  value={artVerificationTier}
+                  onChange={(e) =>
+                    setArtVerificationTier(e.target.value as VerificationTier)
+                  }
+                  className="rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs font-semibold outline-none"
+                >
+                  <option value="verified">Verified Journalism</option>
+                  <option value="reviewed">Reviewed Report</option>
+                  <option value="community">Community / Sample</option>
+                </select>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2 items-center">
+                <select
                   value={artImageUrl}
                   onChange={(e) => setArtImageUrl(e.target.value)}
                   className="rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs font-semibold outline-none"
@@ -1277,6 +1567,21 @@ export default function PrivatePethriStudioPage() {
                     </option>
                   ))}
                 </select>
+
+                <label className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#315CFF]/50 bg-[#EEF2FF]/60 px-3 py-2 text-xs font-bold text-[#173FBE] hover:bg-[#EEF2FF]">
+                  <Upload className="h-3.5 w-3.5" />
+                  <span>{uploadingImage ? "Uploading..." : "Upload Image"}</span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    disabled={uploadingImage}
+                    className="sr-only"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) void handleUploadArticleImage(file);
+                    }}
+                  />
+                </label>
               </div>
 
               {artMode === "newsroom" && (
@@ -1294,55 +1599,151 @@ export default function PrivatePethriStudioPage() {
               <div className="flex flex-wrap gap-2 pt-2">
                 <button
                   type="button"
-                  onClick={handleSaveDraft}
-                  className="rounded-full border border-[#E2E7F0] bg-[#FFFFFF] px-5 py-2.5 text-xs font-bold text-[#111318]"
+                  onClick={() => setArtPreviewOpen((v) => !v)}
+                  className="rounded-full border border-[#E2E7F0] bg-[#FFFFFF] px-4 py-2 text-xs font-bold text-[#111318] hover:border-[#315CFF]"
                 >
-                  Save Draft
+                  {artPreviewOpen ? "Hide Preview" : "Preview"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleSaveOrPublishArticle("draft")}
+                  className="rounded-full border border-[#E2E7F0] bg-[#FFFFFF] px-4 py-2 text-xs font-bold text-[#111318] hover:border-[#111318]"
+                >
+                  Save as Draft / Unpublish
                 </button>
                 <button
                   type="submit"
                   disabled={!myPerms.canPublishArticles}
-                  className="rounded-full bg-[#173FBE] px-6 py-2.5 text-xs font-extrabold text-white disabled:opacity-40"
+                  className="rounded-full bg-[#173FBE] px-6 py-2 text-xs font-extrabold text-white disabled:opacity-40"
                 >
-                  {myPerms.canPublishArticles
-                    ? "Publish to Live Site"
-                    : "Publish Locked (Reporter Draft Mode)"}
+                  {editingPostId
+                    ? "Save & Publish"
+                    : myPerms.canPublishArticles
+                      ? "Publish to Live Site"
+                      : "Publish Locked"}
                 </button>
               </div>
+
+              {artPreviewOpen && (
+                <div className="mt-4 rounded-2xl border border-[#E2E7F0] bg-[#F8FAFC] p-4 space-y-2">
+                  <p className="font-mono text-[10px] font-bold uppercase text-[#173FBE]">
+                    Article Preview · {artVerificationTier}
+                  </p>
+                  <img
+                    src={artImageUrl}
+                    alt={artHeadline || "Preview"}
+                    className="h-44 w-full rounded-xl object-cover"
+                  />
+                  <h3 className="font-editorial text-2xl text-[#111318]">
+                    {artHeadline || "Headline preview"}
+                  </h3>
+                  <p className="text-xs leading-relaxed text-[#5B6472] whitespace-pre-line">
+                    {artBody || "Article body preview..."}
+                  </p>
+                  {artSourceAttribution && (
+                    <p className="text-[11px] font-semibold text-[#173FBE]">
+                      Source: {artSourceAttribution}
+                    </p>
+                  )}
+                </div>
+              )}
             </form>
 
-            {/* Drafts & Corrections */}
+            {/* Manage Articles (Sample vs Real, Edit, Unpublish, Archive) */}
             <div className="lg:col-span-5 space-y-4">
               <div className="rounded-2xl border border-[#E2E7F0] bg-white p-5 space-y-3">
-                <h3 className="font-display text-sm font-extrabold text-[#111318]">
-                  Reporter Drafts ({localDrafts.length})
-                </h3>
-                {localDrafts.length === 0 ? (
-                  <p className="text-xs text-[#5B6472]">
-                    Saved article drafts appear here for editor review.
-                  </p>
-                ) : (
-                  localDrafts.map((d) => (
-                    <div
-                      key={d.id}
-                      className="rounded-xl bg-[#FFFFFF] p-3 text-xs space-y-1"
-                    >
-                      <p className="font-bold text-[#111318]">{d.headline}</p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-display text-sm font-extrabold text-[#111318]">
+                    Manage Articles ({posts.length})
+                  </h3>
+                  <div className="flex gap-1 text-[10px] font-bold">
+                    {(["all", "real", "sample"] as const).map((f) => (
                       <button
+                        key={f}
                         type="button"
-                        onClick={() => {
-                          setArtHeadline(d.headline);
-                          setArtBody(d.body);
-                          setArtCategory(d.category);
-                          setArtLocalityId(d.localityId);
-                        }}
-                        className="text-[11px] font-bold underline"
+                        onClick={() => setArtOriginFilter(f)}
+                        className={cn(
+                          "rounded-full px-2.5 py-1 uppercase border",
+                          artOriginFilter === f
+                            ? "bg-[#111318] border-[#111318] text-white"
+                            : "bg-white border-[#E2E7F0] text-[#5B6472]"
+                        )}
                       >
-                        Load into editor
+                        {f}
                       </button>
-                    </div>
-                  ))
-                )}
+                    ))}
+                  </div>
+                </div>
+
+                <div className="max-h-[420px] space-y-2.5 overflow-y-auto pr-1">
+                  {posts
+                    .filter((p) =>
+                      artOriginFilter === "all"
+                        ? true
+                        : (p.contentOrigin ?? "real") === artOriginFilter
+                    )
+                    .slice(0, 30)
+                    .map((p) => (
+                      <div
+                        key={p.id}
+                        className="rounded-xl border border-[#E2E7F0] p-3 text-xs space-y-2"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-1.5">
+                          <span
+                            className={cn(
+                              "rounded-full px-2 py-0.5 font-mono text-[9px] font-bold uppercase",
+                              p.contentOrigin === "sample"
+                                ? "bg-amber-100 text-amber-800"
+                                : "bg-[#EEF2FF] text-[#173FBE]"
+                            )}
+                          >
+                            {p.contentOrigin === "sample" ? "SAMPLE" : "REAL"}
+                          </span>
+                          <span className="font-mono text-[10px] uppercase text-[#5B6472]">
+                            {p.moderationStatus} · {p.verificationTier}
+                          </span>
+                        </div>
+                        <p className="font-bold text-[#111318] line-clamp-2">
+                          {p.headline}
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleLoadPostIntoEditor(p)}
+                            className="rounded-full border border-[#E2E7F0] px-2.5 py-1 text-[10px] font-bold text-[#111318] hover:border-[#315CFF]"
+                          >
+                            Edit
+                          </button>
+                          {p.moderationStatus === "approved" ? (
+                            <button
+                              type="button"
+                              onClick={() => void handleQuickPostStatus(p.id, "draft")}
+                              className="rounded-full border border-[#E2E7F0] px-2.5 py-1 text-[10px] font-bold text-[#5B6472] hover:text-[#111318]"
+                            >
+                              Unpublish
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => void handleQuickPostStatus(p.id, "approved")}
+                              className="rounded-full bg-[#173FBE] px-2.5 py-1 text-[10px] font-bold text-white"
+                            >
+                              Publish
+                            </button>
+                          )}
+                          {p.moderationStatus !== "archived" && (
+                            <button
+                              type="button"
+                              onClick={() => void handleQuickPostStatus(p.id, "archived")}
+                              className="rounded-full border border-[#D94E34]/30 px-2.5 py-1 text-[10px] font-bold text-[#D94E34]"
+                            >
+                              Archive
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                </div>
               </div>
 
               <div className="rounded-2xl border border-[#E2E7F0] bg-white p-5 space-y-3">
@@ -1680,6 +2081,199 @@ export default function PrivatePethriStudioPage() {
               </form>
             </div>
           </div>
+        ) : activeTab === "directory" ? (
+          <div className="space-y-6">
+            {/* Safe Sample-to-Real Content Transition Panel */}
+            <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-5 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-amber-800">
+                  Pre-Launch Sample Transition
+                </p>
+                <h2 className="font-display text-base font-extrabold text-[#111318]">
+                  Manage Sample Content Safely
+                </h2>
+                <p className="mt-1 text-xs text-[#5B6472]">
+                  Unpublish or remove only records marked <span className="font-mono font-bold">SAMPLE</span>. Real articles, real users, comments, and bookmarks are never modified.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => void handleSampleCleanup("unpublish")}
+                  className="rounded-full border border-[#111318] bg-white px-4 py-2 text-xs font-bold text-[#111318] hover:bg-[#111318] hover:text-white transition-colors"
+                >
+                  Unpublish All Sample Content
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleSampleCleanup("delete")}
+                  className="rounded-full bg-[#D94E34] px-4 py-2 text-xs font-bold text-white hover:bg-[#b83b24] transition-colors"
+                >
+                  Delete Sample-Only Records
+                </button>
+              </div>
+            </div>
+
+            <div className="grid gap-6 lg:grid-cols-12 items-start">
+              <form
+                onSubmit={handleSaveBusiness}
+                className="lg:col-span-5 rounded-2xl border border-[#E2E7F0] bg-white p-6 space-y-3"
+              >
+                <div className="flex items-center justify-between">
+                  <h3 className="font-display text-base font-extrabold text-[#111318]">
+                    {bizEditingId ? "Edit Business Listing" : "Add Directory Listing"}
+                  </h3>
+                  {bizEditingId && (
+                    <button
+                      type="button"
+                      onClick={() => setBizEditingId(null)}
+                      className="text-xs font-bold text-[#5B6472] underline"
+                    >
+                      Cancel
+                    </button>
+                  )}
+                </div>
+                <input
+                  type="text"
+                  required
+                  value={bizName}
+                  onChange={(e) => setBizName(e.target.value)}
+                  placeholder="Business Name *"
+                  className="w-full rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none"
+                />
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <input
+                    type="text"
+                    required
+                    value={bizCategory}
+                    onChange={(e) => setBizCategory(e.target.value)}
+                    placeholder="Category *"
+                    className="rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none"
+                  />
+                  <select
+                    value={bizLocalityId || localities[0]?.id || ""}
+                    onChange={(e) => setBizLocalityId(e.target.value)}
+                    className="rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none"
+                  >
+                    {localities.map((l) => (
+                      <option key={l.id} value={l.id}>
+                        {l.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <textarea
+                  rows={3}
+                  required
+                  value={bizDescription}
+                  onChange={(e) => setBizDescription(e.target.value)}
+                  placeholder="Description *"
+                  className="w-full rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none"
+                />
+                <input
+                  type="text"
+                  required
+                  value={bizAddress}
+                  onChange={(e) => setBizAddress(e.target.value)}
+                  placeholder="Address *"
+                  className="w-full rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none"
+                />
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <input
+                    type="text"
+                    value={bizPhone}
+                    onChange={(e) => setBizPhone(e.target.value)}
+                    placeholder="Phone"
+                    className="rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none"
+                  />
+                  <input
+                    type="text"
+                    value={bizHours}
+                    onChange={(e) => setBizHours(e.target.value)}
+                    placeholder="Hours (e.g. 9 AM – 8 PM)"
+                    className="rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none"
+                  />
+                </div>
+                <label className="flex items-center gap-2 text-xs font-bold text-[#111318]">
+                  <input
+                    type="checkbox"
+                    checked={bizVerified}
+                    onChange={(e) => setBizVerified(e.target.checked)}
+                    className="accent-[#173FBE]"
+                  />
+                  Verified Local Business
+                </label>
+                <button
+                  type="submit"
+                  className="w-full rounded-full bg-[#173FBE] py-2.5 text-xs font-extrabold text-white hover:bg-[#315CFF]"
+                >
+                  {bizEditingId ? "Update Listing" : "Add Business"}
+                </button>
+              </form>
+
+              <div className="lg:col-span-7 rounded-2xl border border-[#E2E7F0] bg-white p-5 space-y-3">
+                <h3 className="font-display text-base font-extrabold text-[#111318]">
+                  Business Directory ({businesses.length})
+                </h3>
+                <div className="max-h-[500px] space-y-2.5 overflow-y-auto pr-1">
+                  {businesses.map((b) => (
+                    <div
+                      key={b.id}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E2E7F0] p-3 text-xs"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={cn(
+                              "rounded-full px-2 py-0.5 font-mono text-[9px] font-bold uppercase",
+                              b.contentOrigin === "sample"
+                                ? "bg-amber-100 text-amber-800"
+                                : "bg-[#EEF2FF] text-[#173FBE]"
+                            )}
+                          >
+                            {b.contentOrigin === "sample" ? "SAMPLE" : "REAL"}
+                          </span>
+                          <span className="font-bold text-[#111318] truncate">
+                            {b.name}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-[11px] text-[#5B6472]">
+                          {b.localityName} · {b.category} · {b.address}
+                        </p>
+                      </div>
+                      <div className="flex gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setBizEditingId(b.id);
+                            setBizName(b.name);
+                            setBizCategory(b.category);
+                            setBizLocalityId(b.localityId);
+                            setBizDescription(b.description);
+                            setBizPhone(b.phone);
+                            setBizAddress(b.address);
+                            setBizHours(b.hours);
+                            setBizVerified(b.isVerified);
+                            setBizImageUrl(b.imageUrl ?? "/images/photos/pethri-town.jpg");
+                          }}
+                          className="rounded-full border border-[#E2E7F0] px-3 py-1 text-[10px] font-bold text-[#111318]"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleDeleteBusiness(b.id)}
+                          className="rounded-full border border-[#D94E34]/30 px-3 py-1 text-[10px] font-bold text-[#D94E34]"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
         ) : activeTab === "audit" ? (
           <div className="space-y-6">
             <div className="rounded-2xl border border-[#E2E7F0] bg-white p-6">
@@ -1703,7 +2297,7 @@ export default function PrivatePethriStudioPage() {
                 </p>
               ) : (
                 <div className="mt-4 divide-y divide-[#E2E7F0]">
-                  {auditLogs.map((log: any) => (
+                  {auditLogs.map((log) => (
                     <div
                       key={log.id}
                       className="py-3 first:pt-0 last:pb-0 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2"
@@ -1741,7 +2335,7 @@ export default function PrivatePethriStudioPage() {
                   <p className="text-xs text-[#5B6472]">No permission changes recorded.</p>
                 ) : (
                   <div className="space-y-2 max-h-72 overflow-y-auto">
-                    {permissionHistory.map((ph: any) => (
+                    {permissionHistory.map((ph) => (
                       <div
                         key={ph.id}
                         className="rounded-xl bg-[#FFFFFF] p-3 border border-[#E2E7F0] text-xs space-y-1"
@@ -1764,7 +2358,7 @@ export default function PrivatePethriStudioPage() {
                   <p className="text-xs text-[#5B6472]">No article revisions recorded yet.</p>
                 ) : (
                   <div className="space-y-2 max-h-72 overflow-y-auto">
-                    {articleRevisions.map((rev: any) => (
+                    {articleRevisions.map((rev) => (
                       <div
                         key={rev.id}
                         className="rounded-xl bg-[#FFFFFF] p-3 border border-[#E2E7F0] text-xs space-y-1"

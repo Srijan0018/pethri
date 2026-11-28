@@ -393,7 +393,7 @@ function AuthPageContent() {
         </div>
 
         {process.env.NODE_ENV !== "production" && (
-        <div className="rounded-3xl bg-[#173FBE] p-6 sm:p-8 text-white flex flex-col justify-between">
+        <div className="rounded-3xl pethri-box-gradient p-6 sm:p-8 text-white flex flex-col justify-between shadow-sm">
           <div>
             <div className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11px] font-extrabold text-[#173FBE]">
               <UserCheck className="h-3.5 w-3.5" />

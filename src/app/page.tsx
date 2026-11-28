@@ -199,7 +199,7 @@ export default function PethriPulseHomePage() {
       {/* 1. COMMANDING FULL-BLEED EDITORIAL COVER STAGE (Clean white canvas with breathing room) */}
       <section className="mx-auto max-w-[1440px] px-4 sm:px-6 pt-8 sm:pt-12 pb-8">
         {leadStory ? (
-          <div className="relative overflow-hidden rounded-2xl sm:rounded-[2rem] bg-[#111318] text-white shadow-[0_24px_70px_-38px_rgba(17,19,24,0.72)]">
+          <div className="relative overflow-hidden rounded-2xl sm:rounded-[2rem] pethri-box-gradient text-white shadow-[0_24px_70px_-38px_rgba(16,43,35,0.65)]">
             <div className="grid lg:grid-cols-12 lg:min-h-[540px]">
               {/* Left 7 cols: Full-Bleed Hero Photography */}
               <Link
@@ -216,7 +216,7 @@ export default function PethriPulseHomePage() {
                   sizes="(min-width: 1440px) 840px, (min-width: 1024px) 58vw, calc(100vw - 32px)"
                   className="h-full w-full min-h-[230px] sm:min-h-[340px] lg:min-h-[540px]"
                 />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111318] via-[#111318]/20 to-black/25 lg:bg-gradient-to-r lg:from-transparent lg:via-transparent lg:to-[#111318]" />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1F66] via-[#0B1F66]/20 to-black/25 lg:bg-gradient-to-r lg:from-transparent lg:via-transparent lg:to-[#0B1F66]" />
                 <div className="absolute top-4 left-4 sm:top-5 sm:left-5 z-10 flex flex-wrap items-center gap-2">
                   {leadStory.isBreaking && (
                     <AnimatedLiveIndicator
@@ -231,7 +231,7 @@ export default function PethriPulseHomePage() {
               </Link>
 
               {/* Right 5 cols: Commanding Typography & Editorial Context */}
-              <div className="lg:col-span-5 flex flex-col justify-between p-5 sm:p-8 lg:p-11 bg-[#111318]">
+              <div className="lg:col-span-5 flex flex-col justify-between p-5 sm:p-8 lg:p-11 pethri-box-gradient">
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.16em] text-[#C5A572]">
@@ -300,7 +300,7 @@ export default function PethriPulseHomePage() {
           </div>
         ) : loading ? (
           <div
-            className="grid lg:grid-cols-12 overflow-hidden rounded-2xl sm:rounded-[2rem] bg-[#111318] lg:min-h-[540px] animate-pulse"
+            className="grid lg:grid-cols-12 overflow-hidden rounded-2xl sm:rounded-[2rem] pethri-box-gradient lg:min-h-[540px] animate-pulse"
             aria-label="Loading verified local reporting"
           >
             <div className="lg:col-span-7 h-[230px] sm:h-[340px] lg:h-full bg-white/10" />

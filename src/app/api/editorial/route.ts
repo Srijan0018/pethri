@@ -7,6 +7,7 @@ import {
   createSupabaseServerClient,
   isServerSupabaseConfigured,
 } from "@/lib/supabase/server";
+import { getPostsRepository } from "@/lib/repositories/posts";
 import { listReportsRepository } from "@/lib/repositories/reports";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import {
@@ -148,6 +149,40 @@ export async function PATCH(req: NextRequest) {
       if (!hasActorPermission(actor, "tip_review")) {
         return NextResponse.json({ error: "Editorial review permission required." }, { status: 403 });
       }
+      if (isServerSupabaseConfigured()) {
+        const supabase = await createSupabaseServerClient();
+        if (!supabase) {
+          return NextResponse.json({ error: "Editorial service unavailable." }, { status: 503 });
+        }
+        const { error: updateError } = await supabase
+          .from("posts")
+          .update({
+            moderation_status: body.moderationStatus,
+            verification_tier: body.verificationTier,
+            ...(body.isBreaking !== undefined
+              ? { is_breaking: Boolean(body.isBreaking) }
+              : {}),
+            ...(body.moderationNotes !== undefined
+              ? { moderation_notes: body.moderationNotes }
+              : {}),
+            reviewed_by: actorId,
+            reviewed_at: new Date().toISOString(),
+          })
+          .eq("id", body.postId);
+        if (updateError) {
+          return NextResponse.json({ error: updateError.message }, { status: 400 });
+        }
+        const refreshed = await getPostsRepository({
+          postId: body.postId,
+          includePending: true,
+          viewerId: actorId,
+          limit: 1,
+        });
+        if (!refreshed.posts[0]) {
+          return NextResponse.json({ error: "Post not found" }, { status: 404 });
+        }
+        return NextResponse.json({ post: refreshed.posts[0] });
+      }
       const updated = reviewRuntimePost(body.postId, {
         moderationStatus: body.moderationStatus,
         verificationTier: body.verificationTier,
@@ -171,6 +206,32 @@ export async function PATCH(req: NextRequest) {
           { status: 400 }
         );
       }
+      if (isServerSupabaseConfigured()) {
+        const supabase = await createSupabaseServerClient();
+        if (!supabase) {
+          return NextResponse.json({ error: "Editorial service unavailable." }, { status: 503 });
+        }
+        const { error: corrError } = await supabase
+          .from("post_corrections")
+          .insert({
+            post_id: body.postId,
+            summary: String(body.summary).trim(),
+            corrected_by: actorId,
+          });
+        if (corrError) {
+          return NextResponse.json({ error: corrError.message }, { status: 400 });
+        }
+        const refreshed = await getPostsRepository({
+          postId: body.postId,
+          includePending: true,
+          viewerId: actorId,
+          limit: 1,
+        });
+        if (!refreshed.posts[0]) {
+          return NextResponse.json({ error: "Post not found" }, { status: 404 });
+        }
+        return NextResponse.json({ post: refreshed.posts[0] });
+      }
       const updated = addPostCorrection(body.postId, {
         summary: body.summary,
         correctedBy: actor.profile.fullName,
@@ -184,6 +245,38 @@ export async function PATCH(req: NextRequest) {
     if (body.type === "report_resolve") {
       if (!hasActorPermission(actor, "moderate_comments")) {
         return NextResponse.json({ error: "Moderation permission required." }, { status: 403 });
+      }
+      if (isServerSupabaseConfigured()) {
+        const supabase = await createSupabaseServerClient();
+        if (!supabase) {
+          return NextResponse.json({ error: "Moderation service unavailable." }, { status: 503 });
+        }
+        const { data: updated, error: repError } = await supabase
+          .from("content_reports")
+          .update({
+            status: body.status,
+            resolved_by: actorId,
+            resolved_at: new Date().toISOString(),
+          })
+          .eq("id", body.reportId)
+          .select("id, post_id, reason, details, status, created_at")
+          .maybeSingle();
+        if (repError) {
+          return NextResponse.json({ error: repError.message }, { status: 400 });
+        }
+        if (!updated) {
+          return NextResponse.json({ error: "Report not found" }, { status: 404 });
+        }
+        return NextResponse.json({
+          report: {
+            id: updated.id,
+            postId: updated.post_id,
+            reason: updated.reason,
+            details: updated.details ?? "",
+            status: updated.status,
+            createdAt: updated.created_at,
+          },
+        });
       }
       const updated = resolveContentReport(body.reportId, body.status);
       if (!updated) {

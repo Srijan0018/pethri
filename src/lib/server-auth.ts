@@ -68,7 +68,11 @@ export function hasActorPermission(
 export async function resolveRequestActor(
   req: NextRequest
 ): Promise<ResolvedActor | null> {
-  if (isServerSupabaseConfigured()) {
+  const hasSupabaseCookie = req.cookies
+    .getAll()
+    .some((cookie) => cookie.name.startsWith("sb-"));
+
+  if (isServerSupabaseConfigured() && hasSupabaseCookie) {
     try {
       const supabase = await createSupabaseServerClient();
       if (supabase) {

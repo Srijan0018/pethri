@@ -97,7 +97,12 @@ export async function GET(req: NextRequest) {
       offset,
       userId: actor?.profile.id,
     });
-    return NextResponse.json(result);
+    return NextResponse.json(result, {
+      headers:
+        actor || includeDrafts
+          ? { "Cache-Control": "private, no-store" }
+          : { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60" },
+    });
   } catch (error) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Unable to load events." },

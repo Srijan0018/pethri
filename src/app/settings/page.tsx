@@ -194,7 +194,7 @@ export default function SettingsPage() {
 
       {/* 4. Public Member Session */}
       <EditorialReveal delay={0.1}>
-        <section className="rounded-3xl border border-[#E2E7F0] bg-[#173FBE] p-6 text-white flex flex-wrap items-center justify-between gap-4">
+        <section className="rounded-3xl border border-[#E2E7F0] pethri-box-gradient p-6 text-white flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white text-[#173FBE]">
               <UserCheck className="h-5 w-5" />

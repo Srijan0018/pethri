@@ -1,12 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resolveRequestActor } from "@/lib/server-auth";
-import { isActorEditorialStaff } from "@/lib/store";
 import { listReportsRepository, submitContentFlagRepository } from "@/lib/repositories/reports";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 export async function GET(req: NextRequest) {
   const actor = await resolveRequestActor(req);
-  if (!actor || !isActorEditorialStaff(actor.profile.id)) {
+  const isStaff = Boolean(
+    actor && !actor.profile.isSuspended && actor.profile.role !== "citizen"
+  );
+  if (!isStaff) {
     return NextResponse.json(
       { error: "Forbidden: only editorial staff can view moderation reports." },
       { status: actor ? 403 : 401 }
@@ -15,9 +17,9 @@ export async function GET(req: NextRequest) {
   try {
     const result = await listReportsRepository();
     return NextResponse.json(result);
-  } catch (err: any) {
+  } catch (err: unknown) {
     return NextResponse.json(
-      { error: err?.message || "Failed to list reports." },
+      { error: err instanceof Error ? err.message : "Failed to list reports." },
       { status: 503 }
     );
   }
@@ -60,13 +62,14 @@ export async function POST(req: NextRequest) {
       postId: body.postId,
       reason: body.reason,
       details: body.details ?? "",
+      reporterId: actor.profile.id,
       reporterUsername: actor.profile.username,
     });
 
     return NextResponse.json(result, { status: 201 });
-  } catch (err: any) {
+  } catch (err: unknown) {
     return NextResponse.json(
-      { error: err?.message || "Malformed request" },
+      { error: err instanceof Error ? err.message : "Malformed request" },
       { status: 400 }
     );
   }

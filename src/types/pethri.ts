@@ -23,7 +23,15 @@ export type PostFormat =
 
 export type VerificationTier = "community" | "reviewed" | "verified";
 
-export type ModerationStatus = "pending" | "approved" | "rejected" | "flagged";
+export type ModerationStatus =
+  | "pending"
+  | "approved"
+  | "rejected"
+  | "flagged"
+  | "draft"
+  | "archived";
+
+export type ContentOrigin = "sample" | "real";
 
 export type PostSourceKind = "newsroom" | "citizen" | "sponsored";
 
@@ -133,6 +141,10 @@ export interface PostItem {
   likedByMe?: boolean;
   bookmarkedByMe?: boolean;
   comments: CommentItem[];
+  contentOrigin?: ContentOrigin;
+  sourceAttribution?: string;
+  tags?: string[];
+  archivedAt?: string | null;
   isDemoData?: boolean;
   createdAt: string;
 }
@@ -192,6 +204,7 @@ export interface LocalEvent {
   status?: "draft" | "published" | "cancelled";
   rsvpCount: number;
   rsvpedByMe?: boolean;
+  contentOrigin?: ContentOrigin;
   isDemoData?: boolean;
 }
 
@@ -218,6 +231,7 @@ export interface LocalBusiness {
   hours: string;
   isVerified: boolean;
   imageUrl?: string;
+  contentOrigin?: ContentOrigin;
   isDemoData?: boolean;
 }
 

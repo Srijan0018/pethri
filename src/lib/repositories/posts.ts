@@ -85,6 +85,10 @@ export async function getPostsRepository(query: ListPostsQuery) {
           likes_count,
           comments_count,
           shares_count,
+          content_origin,
+          source_attribution,
+          tags,
+          archived_at,
           created_at,
           author:profiles!posts_author_id_fkey(id, username, full_name, avatar_url, role, is_verified_reporter),
           locality:localities!posts_locality_id_fkey(id, name),
@@ -160,11 +164,17 @@ export async function getPostsRepository(query: ListPostsQuery) {
         }
         const posts: PostItem[] = data.map((row: any) => ({
           id: row.id,
-          authorId: row.author_id,
+          authorId: row.author_id ?? "sample-desk",
           author: {
-            id: row.author?.id ?? row.author_id,
-            username: row.author?.username ?? "reporter",
-            fullName: row.author?.full_name ?? "Pethri Reporter",
+            id: row.author?.id ?? row.author_id ?? "sample-desk",
+            username:
+              row.author?.username ??
+              (row.content_origin === "sample" ? "pethri_sample" : "reporter"),
+            fullName:
+              row.author?.full_name ??
+              (row.content_origin === "sample"
+                ? "Pethri Sample Desk"
+                : "Pethri Reporter"),
             avatarUrl: row.author?.avatar_url ?? "/images/photos/pethri-town.jpg",
             role: row.author?.role ?? "citizen",
             isVerifiedReporter: Boolean(row.author?.is_verified_reporter),
@@ -221,7 +231,11 @@ export async function getPostsRepository(query: ListPostsQuery) {
           })),
           likedByMe: likedPostIds.has(row.id),
           bookmarkedByMe: bookmarkedPostIds.has(row.id),
-          isDemoData: false,
+          contentOrigin: row.content_origin ?? "real",
+          sourceAttribution: row.source_attribution ?? undefined,
+          tags: Array.isArray(row.tags) ? row.tags : [],
+          archivedAt: row.archived_at ?? null,
+          isDemoData: row.content_origin === "sample",
           createdAt: row.created_at,
         }));
 
@@ -278,7 +292,9 @@ export async function createPostRepository(params: {
   localityId: string;
   category: PostCategory;
   headline: string;
+  headlineKn?: string;
   body: string;
+  bodyKn?: string;
   format?: PostFormat;
   sourceKind?: PostSourceKind;
   isBreaking?: boolean;
@@ -288,6 +304,10 @@ export async function createPostRepository(params: {
   sharePreciseLocation?: boolean;
   preciseLat?: number;
   preciseLng?: number;
+  sourceAttribution?: string;
+  tags?: string[];
+  moderationStatus?: "pending" | "approved" | "draft";
+  verificationTier?: VerificationTier;
   publishMode?: "newsroom" | "citizen" | "sponsored";
 }) {
   let supabaseClient = null;
@@ -302,6 +322,10 @@ export async function createPostRepository(params: {
   if (supabaseClient) {
     try {
       const isNewsroom = params.publishMode === "newsroom" || params.publishMode === "sponsored";
+      const targetStatus =
+        params.moderationStatus ?? (isNewsroom ? "approved" : "pending");
+      const targetTier: VerificationTier =
+        params.verificationTier ?? (isNewsroom ? "verified" : "community");
       const { data, error } = await supabaseClient
         .from("posts")
         .insert({
@@ -311,11 +335,20 @@ export async function createPostRepository(params: {
           format: params.format ?? "photo",
           source_kind: isNewsroom ? (params.publishMode === "sponsored" ? "sponsored" : "newsroom") : "citizen",
           headline: sanitizeText(params.headline, 300),
+          ...(params.headlineKn ? { headline_kn: sanitizeText(params.headlineKn, 300) } : {}),
           body: sanitizeText(params.body, 10000),
+          ...(params.bodyKn ? { body_kn: sanitizeText(params.bodyKn, 10000) } : {}),
           is_breaking: Boolean(params.isBreaking),
           is_moment: Boolean(params.isMoment),
-          verification_tier: isNewsroom ? "verified" : "community",
-          moderation_status: isNewsroom ? "approved" : "pending",
+          verification_tier: targetTier,
+          moderation_status: targetStatus,
+          content_origin: "real",
+          source_attribution: params.sourceAttribution
+            ? sanitizeText(params.sourceAttribution, 200)
+            : null,
+          tags: Array.isArray(params.tags)
+            ? params.tags.slice(0, 10).map((t) => sanitizeText(t, 40)).filter(Boolean)
+            : [],
           approx_landmark: sanitizeText(params.approxLandmark, 200),
           share_precise_location: Boolean(params.sharePreciseLocation),
           precise_lat: params.sharePreciseLocation ? params.preciseLat : null,
@@ -325,10 +358,43 @@ export async function createPostRepository(params: {
         .single();
 
       if (!error && data) {
+        if (Array.isArray(params.media) && params.media.length > 0) {
+          const mediaRows = params.media
+            .filter((item) => item && typeof item.url === "string" && item.url.trim())
+            .map((item, idx) => ({
+              post_id: data.id,
+              media_type: item.mediaType === "video" ? "video" : "image",
+              storage_path:
+                typeof item.storagePath === "string" && item.storagePath
+                  ? item.storagePath
+                  : item.url,
+              public_url: item.url,
+              poster_url: item.posterUrl ?? null,
+              aspect_ratio: item.aspectRatio ?? "4:5",
+              duration_seconds:
+                typeof item.durationSeconds === "number"
+                  ? item.durationSeconds
+                  : null,
+              sort_order: idx,
+            }));
+          if (mediaRows.length > 0) {
+            const { error: mediaError } = await supabaseClient
+              .from("post_media")
+              .insert(mediaRows);
+            if (mediaError) throw new Error(mediaError.message);
+          }
+        }
         return { post: data, isDatabaseConnected: true };
       }
-    } catch {
-      // Supabase insert failed
+      if (error && !isDemoModeEnabled()) {
+        throw new Error(error.message);
+      }
+    } catch (error) {
+      if (!isDemoModeEnabled()) {
+        throw error instanceof Error
+          ? error
+          : new Error("Unable to save post to database.");
+      }
     }
   }
 
