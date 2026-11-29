@@ -72,3 +72,27 @@ const UUID_REGEX =
 export function isUuid(value: unknown): value is string {
   return typeof value === "string" && UUID_REGEX.test(value.trim());
 }
+
+export function sanitizeHttpUrl(val: unknown, maxLength = 500): string | null {
+  if (typeof val !== "string") return null;
+  const trimmed = val.trim().slice(0, maxLength);
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return parsed.toString();
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function isMissingColumnError(
+  err: { code?: string; message?: string } | null | undefined
+): boolean {
+  if (!err) return false;
+  return /does not exist|PGRST204|42703/i.test(
+    `${err.code ?? ""} ${err.message ?? ""}`
+  );
+}

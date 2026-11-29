@@ -11,14 +11,13 @@ import React, {
 } from "react";
 import Link from "next/link";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { AlertCircle, Lock, ShieldCheck, X } from "lucide-react";
+import { AlertCircle, Lock, X } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
 import {
   getDictionary,
   type LanguageCode,
   type TranslationDictionary,
 } from "@/lib/i18n";
-import { DEMO_PROFILES } from "@/lib/seed-data";
 import {
   getSupabaseBrowserClient,
   getSupabaseConfigError,
@@ -33,7 +32,7 @@ import type {
   UserRole,
 } from "@/types/pethri";
 
-export type AuthMode = "visitor" | "supabase" | "demo";
+export type AuthMode = "visitor" | "supabase";
 
 interface ToastMessage {
   id: string;
@@ -67,10 +66,8 @@ interface PethriContextValue {
   authEmail: string | null;
   supabaseConfigError: string | null;
   authConnectionError: string | null;
-  signInDemoUser: (userId: string) => void;
   signOut: () => Promise<void>;
   requireAuth: (actionLabel?: string) => boolean;
-  switchDemoUser: (userId: string) => void;
   notifications: NotificationItem[];
   unreadCount: number;
   markNotificationsRead: () => Promise<void>;
@@ -88,7 +85,6 @@ interface PethriContextValue {
 
 const PethriContext = createContext<PethriContextValue | null>(null);
 
-const AUTH_STORAGE_KEY = "pethri_demo_uid";
 const LANGUAGE_STORAGE_KEY = "pethri-language";
 const LANGUAGE_CHANGE_EVENT = "pethri-language-change";
 const PRIVACY_PREFERENCE_KEY = "pethri-locality-only-default";
@@ -138,17 +134,20 @@ function getServerPrivacyPreferenceSnapshot() {
   return true;
 }
 
-const DEFAULT_VISITOR_PROFILE: UserProfile =
-  DEMO_PROFILES.find((p) => p.id === "user-kavitha") ?? DEMO_PROFILES[0];
-
-function setDemoCookie(uid: string | null) {
-  if (typeof document === "undefined") return;
-  if (uid) {
-    document.cookie = `${AUTH_STORAGE_KEY}=${encodeURIComponent(uid)}; path=/; SameSite=Lax`;
-  } else {
-    document.cookie = `${AUTH_STORAGE_KEY}=; path=/; max-age=0; SameSite=Lax`;
-  }
-}
+const DEFAULT_VISITOR_PROFILE: UserProfile = {
+  id: "visitor",
+  username: "visitor",
+  fullName: "Visitor",
+  avatarUrl: "",
+  bio: "",
+  role: "citizen",
+  homeLocalityId: "all",
+  homeLocalityName: "All Karavali",
+  isVerifiedReporter: false,
+  joinedAt: "",
+  contributionsCount: 0,
+  followersCount: 0,
+};
 
 function mapSupabaseUserToProfile(
   user: User,
@@ -450,10 +449,7 @@ export function PethriProvider({ children }: { children: React.ReactNode }) {
         setAuthEmail(user.email ?? null);
         setAuthMode("supabase");
         setAuthModalReason(null);
-        if (typeof window !== "undefined") {
-          window.sessionStorage.removeItem(AUTH_STORAGE_KEY);
-          setDemoCookie(null);
-        }
+        // Real Supabase sessions are the only supported account state.
       };
 
       // 1. Check real Supabase session first if configured (avoid network round-trip when no local session)
@@ -497,10 +493,7 @@ export function PethriProvider({ children }: { children: React.ReactNode }) {
                     events: false,
                     tip_review: false,
                   });
-                  if (typeof window !== "undefined") {
-                    window.sessionStorage.removeItem(AUTH_STORAGE_KEY);
-                    setDemoCookie(null);
-                  }
+                  // Real Supabase sessions are the only supported account state.
                 }
                 setAuthLoading(false);
               }
@@ -512,21 +505,6 @@ export function PethriProvider({ children }: { children: React.ReactNode }) {
                 ? err.message
                 : "Unable to connect to Supabase authentication service."
             );
-          }
-        }
-      }
-
-      // 2. Separately check explicit local Demo preview session ONLY if no Supabase session exists
-      if (typeof window !== "undefined") {
-        const savedUid = window.sessionStorage.getItem(AUTH_STORAGE_KEY);
-        if (savedUid && process.env.NODE_ENV !== "production") {
-          const found = DEMO_PROFILES.find((p) => p.id === savedUid);
-          if (found) {
-            setAuthMode((prev) => (prev === "supabase" ? prev : "demo"));
-            setCurrentUser((prev) =>
-              prev.id !== DEFAULT_VISITOR_PROFILE.id ? prev : found
-            );
-            setDemoCookie(found.id);
           }
         }
       }
@@ -595,44 +573,29 @@ export function PethriProvider({ children }: { children: React.ReactNode }) {
     };
   }, [authMode, currentUser.id]);
 
-  useEffect(() => {
-    if (!preferredLocalityId || localities.length === 0) return;
-    if (localities.some((loc) => loc.id === preferredLocalityId)) {
-      setActiveLocalityState((prev) =>
-        prev === "all" ? preferredLocalityId : prev
-      );
-      setPreferredLocalityId(null);
-    }
-  }, [localities, preferredLocalityId]);
+  if (
+    preferredLocalityId &&
+    localities.some((loc) => loc.id === preferredLocalityId)
+  ) {
+    setActiveLocalityState((prev) =>
+      prev === "all" ? preferredLocalityId : prev
+    );
+    setPreferredLocalityId(null);
+  }
 
   useEffect(() => {
     directoryAbortRef.current?.abort();
     const controller = new AbortController();
     directoryAbortRef.current = controller;
-    void fetchDirectory(activeLocalityId, controller.signal);
+    queueMicrotask(() => {
+      if (!controller.signal.aborted) {
+        void fetchDirectory(activeLocalityId, controller.signal);
+      }
+    });
     return () => {
       controller.abort();
     };
   }, [activeLocalityId, fetchDirectory]);
-
-  const signInDemoUser = (userId: string) => {
-    if (process.env.NODE_ENV === "production") return;
-    const found = DEMO_PROFILES.find((p) => p.id === userId);
-    if (!found) return;
-    setCurrentUser(found);
-    setAuthEmail(null);
-    setAuthMode("demo");
-    setAuthModalReason(null);
-    if (typeof window !== "undefined") {
-      window.sessionStorage.setItem(AUTH_STORAGE_KEY, found.id);
-      setDemoCookie(found.id);
-    }
-    showToast(`Demo Preview signed in as ${found.fullName}`, "info");
-  };
-
-  const switchDemoUser = (userId: string) => {
-    signInDemoUser(userId);
-  };
 
   const signOut = async () => {
     if (authMode === "supabase" || supabaseReady) {
@@ -650,10 +613,6 @@ export function PethriProvider({ children }: { children: React.ReactNode }) {
     setAuthMode("visitor");
     setAuthEmail(null);
     setCurrentUser(DEFAULT_VISITOR_PROFILE);
-    if (typeof window !== "undefined") {
-      window.sessionStorage.removeItem(AUTH_STORAGE_KEY);
-      setDemoCookie(null);
-    }
     showToast("Signed out — browsing in visitor mode", "info");
   };
 
@@ -707,10 +666,8 @@ export function PethriProvider({ children }: { children: React.ReactNode }) {
           authEmail,
           supabaseConfigError,
           authConnectionError,
-          signInDemoUser,
           signOut,
           requireAuth,
-          switchDemoUser,
           notifications,
           unreadCount,
           markNotificationsRead,
@@ -781,16 +738,6 @@ export function PethriProvider({ children }: { children: React.ReactNode }) {
                   >
                     Sign In / Create Account
                   </Link>
-                  {!supabaseReady && (
-                    <button
-                      type="button"
-                      onClick={() => signInDemoUser("user-kavitha")}
-                      className="flex w-full items-center justify-center gap-1.5 rounded-full border border-[#E2E7F0] bg-[#EEF2FF] py-2.5 text-xs font-extrabold text-[#173FBE] transition-colors hover:border-[#315CFF] hover:text-[#315CFF]"
-                    >
-                      <ShieldCheck className="h-4 w-4" />
-                      Demo Preview Sign-In (Offline Mode)
-                    </button>
-                  )}
                 </div>
               </motion.div>
             </div>

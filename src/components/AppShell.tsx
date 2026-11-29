@@ -703,7 +703,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         <p className="text-[11px] text-[#5B6472] truncate">
                           {authMode === "supabase" && authEmail
                             ? `${authEmail} • Supabase`
-                            : `@${currentUser.username} • Demo`}
+                            : `@${currentUser.username}`}
                         </p>
                       </div>
                     </Link>

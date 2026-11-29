@@ -10,6 +10,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  ExternalLink,
   FileEdit,
   Flag,
   Heart,
@@ -265,11 +266,6 @@ export function ArticleReaderClient() {
       </div>
 
       <header className="mx-auto max-w-4xl px-4 pt-8 pb-6">
-        {post.isDemoData && (
-          <p className="mb-4 text-xs font-semibold text-[#5B6472]">
-            Development preview: sample content, not live local reporting.
-          </p>
-        )}
         <div className="flex flex-wrap items-center gap-2.5 mb-4">
           {post.isBreaking && isNewsroom && (
             <span className="rounded-full bg-[#D94E34] px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-white">
@@ -453,6 +449,74 @@ export function ArticleReaderClient() {
 
       <div className="mx-auto max-w-5xl px-4 py-10 grid gap-10 lg:grid-cols-12 items-start">
         <div className="lg:col-span-8 space-y-6">
+          {(post.publisherName ||
+            post.sourceUrl ||
+            post.sourceAttribution ||
+            post.editorialClassification) && (
+            <div className="rounded-2xl border border-[#E2E7F0] bg-[#F8FAFC] p-4 text-xs space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={cn(
+                      "rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider",
+                      post.editorialClassification === "SAMPLE" ||
+                        post.contentOrigin === "sample"
+                        ? "bg-amber-100 text-amber-900"
+                        : post.editorialClassification === "UNVERIFIED"
+                          ? "bg-orange-100 text-orange-900"
+                          : "bg-[#EEF2FF] text-[#173FBE]"
+                    )}
+                  >
+                    {post.editorialClassification ??
+                      (post.contentOrigin === "sample" ? "SAMPLE" : "REAL")}
+                  </span>
+                  <span className="font-bold text-[#111318]">
+                    Pethri Editorial Summary
+                  </span>
+                  {post.headlineKn && post.bodyKn && (
+                    <span className="rounded-full border border-[#E2E7F0] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#5B6472]">
+                      EN / ಕನ್ನಡ Bilingual
+                    </span>
+                  )}
+                </div>
+                {post.originalPublishedAt && (
+                  <span className="font-mono text-[11px] text-[#5B6472]">
+                    Source date:{" "}
+                    {new Intl.DateTimeFormat("en-IN", {
+                      dateStyle: "medium",
+                    }).format(new Date(post.originalPublishedAt))}
+                  </span>
+                )}
+              </div>
+
+              {(post.publisherName || post.sourceAttribution) && (
+                <p className="text-[#5B6472]">
+                  Original publisher:{" "}
+                  <span className="font-semibold text-[#111318]">
+                    {post.publisherName ?? post.sourceAttribution}
+                  </span>
+                  {post.needsUrlVerification && (
+                    <span className="ml-2 text-amber-700 font-semibold">
+                      • Direct article link pending editorial confirmation
+                    </span>
+                  )}
+                </p>
+              )}
+
+              {post.sourceUrl && (
+                <a
+                  href={post.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-bold text-[#173FBE] hover:underline break-all"
+                >
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                  <span>Inspect source portal ({post.sourceUrl})</span>
+                </a>
+              )}
+            </div>
+          )}
+
           <EditorialReveal>
             <p className="editorial-dropcap text-base sm:text-lg leading-[1.82] text-[#111318] whitespace-pre-line">
               {bodyText}

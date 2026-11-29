@@ -64,6 +64,7 @@ create policy "News tips private read"
   );
 
 drop policy if exists "News tips editorial update" on public.news_tips;
+drop policy if exists "News tips authorised review" on public.news_tips;
 create policy "News tips authorised review"
   on public.news_tips for update
   using (public.has_reporter_permission(auth.uid(), 'tip_review'))
@@ -78,6 +79,7 @@ create policy "News tip attachments private access"
   );
 
 drop policy if exists "Civic reports read" on public.civic_reports;
+drop policy if exists "Civic reports private read" on public.civic_reports;
 create policy "Civic reports private read"
   on public.civic_reports for select
   using (
@@ -87,6 +89,7 @@ create policy "Civic reports private read"
   );
 
 drop policy if exists "Events public read" on public.local_events;
+drop policy if exists "Events published read" on public.local_events;
 create policy "Events published read"
   on public.local_events for select
   using (
@@ -95,6 +98,7 @@ create policy "Events published read"
   );
 
 drop policy if exists "Events editorial write" on public.local_events;
+drop policy if exists "Events authorised manage" on public.local_events;
 create policy "Events authorised manage"
   on public.local_events for all
   using (
@@ -107,6 +111,7 @@ create policy "Events authorised manage"
   );
 
 drop policy if exists "Event media public read" on public.event_media;
+drop policy if exists "Event media published read" on public.event_media;
 create policy "Event media published read"
   on public.event_media for select
   using (
@@ -118,6 +123,7 @@ create policy "Event media published read"
   );
 
 drop policy if exists "Event media staff manage" on public.event_media;
+drop policy if exists "Event media authorised manage" on public.event_media;
 create policy "Event media authorised manage"
   on public.event_media for all
   using (
@@ -160,6 +166,7 @@ create policy "Civic report attachments owner or manager delete"
   );
 
 drop policy if exists "Civic reports editorial update" on public.civic_reports;
+drop policy if exists "Civic reports authorised review" on public.civic_reports;
 create policy "Civic reports authorised review"
   on public.civic_reports for update
   using (public.has_reporter_permission(auth.uid(), 'tip_review'))

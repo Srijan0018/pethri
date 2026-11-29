@@ -32,7 +32,7 @@ import type {
 } from "@/types/pethri";
 
 export default function EditorialDashboardPage() {
-  const { currentUser, switchDemoUser, localities, supabaseReady, showToast } =
+  const { currentUser, localities, showToast } =
     usePethri();
   const [posts, setPosts] = useState<PostItem[]>([]);
   const [reports, setReports] = useState<ContentReport[]>([]);
@@ -57,18 +57,14 @@ export default function EditorialDashboardPage() {
   const [pubCategory, setPubCategory] = useState<PostCategory>("news");
   const [pubLocalityId, setPubLocalityId] = useState("");
   const [pubMode, setPubMode] = useState<"newsroom" | "sponsored">("newsroom");
-
-  useEffect(() => {
-    if (localities.length === 0) return;
-    if (pubLocalityId && localities.some((loc) => loc.id === pubLocalityId)) {
-      return;
-    }
-    const defaultLoc =
-      localities.find((loc) => loc.isPrimary) ?? localities[0];
-    if (defaultLoc) {
-      setPubLocalityId(defaultLoc.id);
-    }
-  }, [localities, pubLocalityId]);
+  const defaultPubLocalityId =
+    localities.find((loc) => loc.isPrimary)?.id ?? localities[0]?.id ?? "";
+  if (
+    defaultPubLocalityId &&
+    (!pubLocalityId || !localities.some((loc) => loc.id === pubLocalityId))
+  ) {
+    setPubLocalityId(defaultPubLocalityId);
+  }
   const [pubBreaking, setPubBreaking] = useState(false);
   const [pubSponsorName, setPubSponsorName] = useState("");
 
@@ -345,29 +341,6 @@ export default function EditorialDashboardPage() {
             </Link>
           </div>
 
-          {!supabaseReady && (
-            <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-              <p className="text-xs font-bold text-[#111318]">
-                Demo Newsroom Switch
-              </p>
-              <div className="mt-3 flex flex-wrap justify-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => switchDemoUser("user-editor")}
-                  className="rounded-full bg-[#173FBE] px-5 py-2 text-xs font-bold text-white hover:bg-[#08245B]"
-                >
-                  Sign in as Newsroom Editor
-                </button>
-                <button
-                  type="button"
-                  onClick={() => switchDemoUser("user-ananya")}
-                  className="rounded-full border border-[#173FBE] px-5 py-2 text-xs font-bold text-[#111318] hover:bg-slate-100"
-                >
-                  Sign in as Staff Journalist
-                </button>
-              </div>
-            </div>
-          )}
         </div>
       </div>
     );

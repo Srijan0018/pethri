@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -55,9 +55,15 @@ function FeedContent() {
   const [category, setCategory] = useState<PostCategory | "all">(
     initialCategory
   );
+  const [prevInitialSourceKind, setPrevInitialSourceKind] =
+    useState<PostSourceKind | "all">(initialSourceKind);
   const [sourceKind, setSourceKind] = useState<PostSourceKind | "all">(
     initialSourceKind
   );
+  if (initialSourceKind !== prevInitialSourceKind) {
+    setPrevInitialSourceKind(initialSourceKind);
+    setSourceKind(initialSourceKind);
+  }
   const [verification, setVerification] = useState<VerificationTier | "all">(
     "all"
   );
@@ -66,9 +72,12 @@ function FeedContent() {
     Record<string, boolean>
   >({});
 
-  useEffect(() => {
-    setSourceKind(initialSourceKind);
-  }, [initialSourceKind]);
+  const filterKey = `${activeLocalityId}|${category}|${sourceKind}|${verification}|${search}`;
+  const [prevFilterKey, setPrevFilterKey] = useState(filterKey);
+  if (filterKey !== prevFilterKey) {
+    setPrevFilterKey(filterKey);
+    setOffset(0);
+  }
 
   useEffect(() => {
     if (initialLocality) {
@@ -77,15 +86,15 @@ function FeedContent() {
   }, [initialLocality, setActiveLocalityId]);
 
   useEffect(() => {
-    setOffset(0);
-  }, [activeLocalityId, category, sourceKind, verification, search]);
-
-  useEffect(() => {
-    if (!isAuthenticated) {
-      setFollowedLocalities({});
-      return;
-    }
     let active = true;
+    if (!isAuthenticated) {
+      queueMicrotask(() => {
+        if (active) setFollowedLocalities({});
+      });
+      return () => {
+        active = false;
+      };
+    }
     fetch("/api/preferences")
       .then(async (response) => {
         const data = await response.json();
@@ -139,7 +148,13 @@ function FeedContent() {
   }, [activeLocalityId, category, sourceKind, verification, search, offset]);
 
   useEffect(() => {
-    fetchFeed();
+    let active = true;
+    queueMicrotask(() => {
+      if (active) void fetchFeed();
+    });
+    return () => {
+      active = false;
+    };
   }, [fetchFeed]);
 
   const handlePostUpdated = (updated: PostItem) => {

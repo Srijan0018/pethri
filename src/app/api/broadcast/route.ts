@@ -75,25 +75,15 @@ export async function GET(req: NextRequest) {
         .select("id, slug, title, description, cover_url, subscribers_count")
         .order("subscribers_count", { ascending: false }),
       supabase
-        .from("profiles")
+        .from("public_reporter_profiles")
         .select(
-          "id, username, full_name, avatar_url, bio, role, home_locality_id, is_verified_reporter, is_suspended, followers_count, created_at"
+          "id, username, full_name, avatar_url, bio, role, home_locality_id, is_verified_reporter, followers_count, created_at"
         )
         .eq("is_verified_reporter", true)
-        .eq("is_suspended", false)
         .limit(50),
     ]);
 
     if (broadcastRes.error) {
-      if (isDemoModeEnabled()) {
-        return NextResponse.json({
-          broadcast: getLiveBroadcast(),
-          liveStreams: listLiveStreams(locality),
-          playlists: listPlaylists(),
-          events: eventsResult.events,
-          profiles: listProfiles(),
-        });
-      }
       return NextResponse.json(
         { error: broadcastRes.error.message },
         { status: 503 }
@@ -115,15 +105,6 @@ export async function GET(req: NextRequest) {
       );
     }
     if (profileRes.error) {
-      if (isDemoModeEnabled()) {
-        return NextResponse.json({
-          broadcast: getLiveBroadcast(),
-          liveStreams: listLiveStreams(locality),
-          playlists: listPlaylists(),
-          events: eventsResult.events,
-          profiles: listProfiles(),
-        });
-      }
       return NextResponse.json(
         { error: profileRes.error.message },
         { status: 503 }
@@ -172,7 +153,6 @@ export async function GET(req: NextRequest) {
       homeLocalityId: p.home_locality_id ?? "",
       homeLocalityName: "",
       isVerifiedReporter: p.is_verified_reporter,
-      isSuspended: p.is_suspended,
       joinedAt: p.created_at,
       contributionsCount: 0,
       followersCount: p.followers_count ?? 0,

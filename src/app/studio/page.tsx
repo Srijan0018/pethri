@@ -9,15 +9,14 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
+  ExternalLink,
   FileEdit,
   Image as ImageIcon,
   Inbox,
   Lock,
   MessageSquare,
   Newspaper,
-  Radio,
   ShieldAlert,
-  ShieldCheck,
   Store,
   Upload,
   Users,
@@ -28,11 +27,15 @@ import { PethriLogo } from "@/components/PethriLogo";
 import { usePethri } from "@/components/PethriProvider";
 import { RelativeTime } from "@/components/RelativeTime";
 import { VerificationBadge } from "@/components/VerificationBadge";
-import { DEMO_PROFILES } from "@/lib/seed-data";
+import {
+  getPublishingBlockReason,
+  isDirectSourceArticleUrl,
+} from "@/lib/editorial-verification";
 import { CATEGORY_META, cn } from "@/lib/utils";
 import type {
   CommunityAnnouncement,
   ContentReport,
+  EditorialClassification,
   LiveBroadcast,
   LocalBusiness,
   LocalEvent,
@@ -128,11 +131,55 @@ function getStudioRoleLabel(role: UserRole): "Website Manager" | "Editor" | "Rep
   return "Public";
 }
 
+async function fetchAllStudioPosts(): Promise<PostItem[]> {
+  const posts: PostItem[] = [];
+  const seenIds = new Set<string>();
+  let offset = 0;
+  let total = Number.POSITIVE_INFINITY;
+
+  while (posts.length < total) {
+    const response = await fetch(
+      `/api/posts?includePending=true&limit=50&offset=${offset}`
+    );
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error ?? "Unable to load editorial articles.");
+    }
+
+    const batch = Array.isArray(data.posts) ? (data.posts as PostItem[]) : [];
+    const newPosts = batch.filter((post) => !seenIds.has(post.id));
+    if (newPosts.length === 0) break;
+
+    newPosts.forEach((post) => seenIds.add(post.id));
+    posts.push(...newPosts);
+    offset += batch.length;
+    total =
+      typeof data.total === "number" && Number.isFinite(data.total)
+        ? data.total
+        : posts.length;
+  }
+
+  return posts;
+}
+
+function getStudioPostPublishBlockReason(post: PostItem): string | null {
+  if (post.contentOrigin === "sample") {
+    return "Sample articles cannot be published.";
+  }
+  return getPublishingBlockReason({
+    editorialClassification: post.editorialClassification,
+    needsUrlVerification: post.needsUrlVerification,
+    sourceUrl: post.sourceUrl,
+    sourceEvidenceNote: post.sourceEvidenceNote,
+    verifiedBy: post.verifiedBy,
+    verifiedAt: post.verifiedAt,
+  });
+}
+
 export default function PrivatePethriStudioPage() {
   const {
     currentUser,
     isAuthenticated,
-    signInDemoUser,
     localities,
     showToast,
     staffPermissions,
@@ -184,23 +231,29 @@ export default function PrivatePethriStudioPage() {
   // Article drafting & publishing state
   const [editingPostId, setEditingPostId] = useState<string | null>(null);
   const [artHeadline, setArtHeadline] = useState("");
+  const [artHeadlineKn, setArtHeadlineKn] = useState("");
   const [artBody, setArtBody] = useState("");
+  const [artBodyKn, setArtBodyKn] = useState("");
   const [artCategory, setArtCategory] = useState<PostCategory>("news");
   const [artLocalityId, setArtLocalityId] = useState("");
   const [artImageUrl, setArtImageUrl] = useState("/images/photos/pethri-town.jpg");
   const [artSourceAttribution, setArtSourceAttribution] = useState("");
+  const [artPublisherName, setArtPublisherName] = useState("");
+  const [artSourceUrl, setArtSourceUrl] = useState("");
+  const [artOriginalPublishedAt, setArtOriginalPublishedAt] = useState("");
+  const [artEditorialClassification, setArtEditorialClassification] =
+    useState<EditorialClassification>("UNVERIFIED");
   const [artTags, setArtTags] = useState("");
   const [artVerificationTier, setArtVerificationTier] =
-    useState<VerificationTier>("verified");
-  const [artOriginFilter, setArtOriginFilter] = useState<"all" | "real" | "sample">("all");
+    useState<VerificationTier>("reviewed");
+  const [artOriginFilter, setArtOriginFilter] = useState<
+    "all" | "real" | "unverified" | "sample"
+  >("all");
   const [artPreviewOpen, setArtPreviewOpen] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [artBreaking, setArtBreaking] = useState(false);
   const [artMode, setArtMode] = useState<"newsroom" | "sponsored">("newsroom");
   const [sponsorName, setSponsorName] = useState("");
-  const [localDrafts, setLocalDrafts] = useState<
-    { id: string; headline: string; localityId: string; category: PostCategory; body: string }[]
-  >([]);
 
   // Business Directory state
   const [bizEditingId, setBizEditingId] = useState<string | null>(null);
@@ -216,6 +269,10 @@ export default function PrivatePethriStudioPage() {
 
   // Tip review & correction notes
   const [notesByPost, setNotesByPost] = useState<Record<string, string>>({});
+  const [sourceUrlByPost, setSourceUrlByPost] = useState<Record<string, string>>({});
+  const [sourceEvidenceByPost, setSourceEvidenceByPost] = useState<Record<string, string>>({});
+  const [sourceReviewConfirmedByPost, setSourceReviewConfirmedByPost] =
+    useState<Record<string, boolean>>({});
   const [correctionByPost, setCorrectionByPost] = useState<
     Record<string, string>
   >({});
@@ -249,31 +306,22 @@ export default function PrivatePethriStudioPage() {
   const [liveTitle, setLiveTitle] = useState("");
   const [liveSummary, setLiveSummary] = useState("");
   const [liveLocalityId, setLiveLocalityId] = useState("");
-
-  useEffect(() => {
-    if (localities.length === 0) return;
-    const defaultLoc =
-      localities.find((loc) => loc.isPrimary) ?? localities[0];
-    if (!defaultLoc) return;
+  const defaultStudioLocId =
+    localities.find((loc) => loc.isPrimary)?.id ?? localities[0]?.id ?? "";
+  if (defaultStudioLocId) {
     if (!artLocalityId || !localities.some((loc) => loc.id === artLocalityId)) {
-      setArtLocalityId(defaultLoc.id);
+      setArtLocalityId(defaultStudioLocId);
     }
     if (!liveLocalityId || !localities.some((loc) => loc.id === liveLocalityId)) {
-      setLiveLocalityId(defaultLoc.id);
+      setLiveLocalityId(defaultStudioLocId);
     }
     if (!bizLocalityId || !localities.some((loc) => loc.id === bizLocalityId)) {
-      setBizLocalityId(defaultLoc.id);
+      setBizLocalityId(defaultStudioLocId);
     }
     if (!eventLocalityId || !localities.some((loc) => loc.id === eventLocalityId)) {
-      setEventLocalityId(defaultLoc.id);
+      setEventLocalityId(defaultStudioLocId);
     }
-  }, [
-    localities,
-    artLocalityId,
-    liveLocalityId,
-    bizLocalityId,
-    eventLocalityId,
-  ]);
+  }
 
   // Comment moderation state
   const [hiddenCommentIds, setHiddenCommentIds] = useState<
@@ -308,27 +356,24 @@ export default function PrivatePethriStudioPage() {
           canManageEvents: staffPermissions.events,
           canReviewTips: staffPermissions.tip_review,
         };
+  const canVerifySources =
+    (currentUser.role === "editor" || currentUser.role === "admin") &&
+    currentUser.isSuspended !== true;
 
   const loadStudioData = useCallback(async () => {
     try {
       const eventQuery = new URLSearchParams({ time: "all", limit: "50" });
       if (myPerms.canManageEvents) eventQuery.set("includeDrafts", "true");
-      const [postsRes, edRes, brRes, dirRes, eventsRes, civicRes] =
+      const [loadedPosts, edRes, brRes, dirRes, eventsRes, civicRes] =
         await Promise.all([
-        fetch("/api/posts?includePending=true"),
+        fetchAllStudioPosts(),
         fetch("/api/editorial"),
         fetch("/api/broadcast"),
         fetch("/api/directory"),
         fetch(`/api/events?${eventQuery.toString()}`),
         fetch("/api/civic-reports"),
       ]);
-      if (postsRes.ok) {
-        const pd = await postsRes.json();
-        setPosts(pd.posts ?? []);
-      } else {
-        const data = await postsRes.json();
-        throw new Error(data.error ?? "Unable to load editorial articles.");
-      }
+      setPosts(loadedPosts);
       if (edRes.ok) {
         const ed = await edRes.json();
         setReports(ed.reports ?? []);
@@ -429,57 +474,10 @@ export default function PrivatePethriStudioPage() {
             </p>
           </div>
 
-          {process.env.NODE_ENV !== "production" ? (
-          <div className="space-y-2.5">
-            {DEMO_PROFILES.filter((p) => p.role !== "citizen").map((prof) => {
-              const roleName =
-                prof.role === "editor"
-                  ? "Editor"
-                  : prof.role === "admin"
-                    ? "Website Manager"
-                    : "Reporter";
-              return (
-                <button
-                  key={prof.id}
-                  type="button"
-                  onClick={() => signInDemoUser(prof.id)}
-                  className="flex w-full items-center justify-between rounded-2xl border border-white/15 bg-white/5 p-3.5 text-left hover:border-[#315CFF] hover:bg-white/10 transition-all"
-                >
-                  <div className="flex items-center gap-3">
-                    <img
-                      src={prof.avatarUrl}
-                      alt={prof.fullName}
-                      className="h-10 w-10 rounded-full object-cover"
-                    />
-                    <div>
-                      <p className="text-sm font-bold text-white">
-                        {prof.fullName}
-                      </p>
-                      <p className="text-[11px] text-[#EEF2FF]">
-                        {prof.homeLocalityName} • @{prof.username}
-                      </p>
-                    </div>
-                  </div>
-                  <span className="rounded-full bg-[#315CFF] px-3 py-1 text-[10px] font-extrabold uppercase text-[#111318]">
-                    {roleName}
-                  </span>
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              onClick={() => signInDemoUser("user-editor")}
-              className="w-full rounded-full border border-[#315CFF]/50 py-2.5 text-xs font-bold text-[#315CFF] hover:bg-[#315CFF]/15"
-            >
-              Sign in as Editor / Newsroom Lead
-            </button>
-          </div>
-          ) : (
-            <p className="rounded-2xl border border-white/15 bg-white/5 p-4 text-xs text-[#EEF2FF]">
-              Access is granted by a Pethri Manager. If you have a staff account,
-              sign in through the secure account page.
-            </p>
-          )}
+          <p className="rounded-2xl border border-white/15 bg-white/5 p-4 text-xs text-[#EEF2FF]">
+            Access is granted by a Pethri Manager. If you have a staff account,
+            sign in through the secure account page.
+          </p>
         </div>
       </div>
     );
@@ -494,30 +492,19 @@ export default function PrivatePethriStudioPage() {
     p.comments.map((c) => ({ ...c, postHeadline: p.headline }))
   );
 
-  const handleSaveDraft = () => {
-    if (!artHeadline.trim()) return;
-    setLocalDrafts((prev) => [
-      {
-        id: `draft-${Date.now()}`,
-        headline: artHeadline.trim(),
-        localityId: artLocalityId,
-        category: artCategory,
-        body: artBody.trim(),
-      },
-      ...prev,
-    ]);
-    setArtHeadline("");
-    setArtBody("");
-    showToast("Saved to Reporter Drafts");
-  };
-
   const resetArticleComposer = () => {
     setEditingPostId(null);
     setArtHeadline("");
+    setArtHeadlineKn("");
     setArtBody("");
+    setArtBodyKn("");
     setArtSourceAttribution("");
+    setArtPublisherName("");
+    setArtSourceUrl("");
+    setArtOriginalPublishedAt("");
+    setArtEditorialClassification("UNVERIFIED");
     setArtTags("");
-    setArtVerificationTier("verified");
+    setArtVerificationTier("reviewed");
     setArtBreaking(false);
     setArtPreviewOpen(false);
   };
@@ -525,11 +512,22 @@ export default function PrivatePethriStudioPage() {
   const handleLoadPostIntoEditor = (post: PostItem) => {
     setEditingPostId(post.id);
     setArtHeadline(post.headline);
+    setArtHeadlineKn(post.headlineKn ?? "");
     setArtBody(post.body);
+    setArtBodyKn(post.bodyKn ?? "");
     setArtCategory(post.category);
     setArtLocalityId(post.localityId);
     setArtImageUrl(post.media[0]?.url ?? "/images/photos/pethri-town.jpg");
     setArtSourceAttribution(post.sourceAttribution ?? "");
+    setArtPublisherName(post.publisherName ?? "");
+    setArtSourceUrl(post.sourceUrl ?? "");
+    setArtOriginalPublishedAt(
+      post.originalPublishedAt ? post.originalPublishedAt.slice(0, 10) : ""
+    );
+    setArtEditorialClassification(
+      post.editorialClassification ??
+        (post.contentOrigin === "sample" ? "SAMPLE" : "REAL")
+    );
     setArtTags((post.tags ?? []).join(", "));
     setArtVerificationTier(post.verificationTier);
     setArtBreaking(post.isBreaking);
@@ -570,16 +568,7 @@ export default function PrivatePethriStudioPage() {
     }
   };
 
-  const handleSaveOrPublishArticle = async (
-    targetStatus: "approved" | "draft"
-  ) => {
-    if (targetStatus === "approved" && !myPerms.canPublishArticles) {
-      showToast(
-        "Website Manager permission required to publish articles directly",
-        "error"
-      );
-      return;
-    }
+  const handleSaveArticleDraft = async () => {
     const parsedTags = artTags
       .split(",")
       .map((t) => t.trim())
@@ -591,13 +580,21 @@ export default function PrivatePethriStudioPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           headline: artHeadline,
+          headlineKn: artHeadlineKn,
           body: artBody,
+          bodyKn: artBodyKn,
           localityId: artLocalityId,
           category: artCategory,
           sourceAttribution: artSourceAttribution,
+          publisherName: artPublisherName,
+          originalPublishedAt: artOriginalPublishedAt
+            ? new Date(`${artOriginalPublishedAt}T10:00:00+05:30`).toISOString()
+            : "",
+          editorialClassification: artEditorialClassification,
+          contentLanguage:
+            artHeadlineKn.trim() || artBodyKn.trim() ? "bilingual" : "en",
           tags: parsedTags,
-          verificationTier: artVerificationTier,
-          moderationStatus: targetStatus,
+          moderationStatus: "draft",
           isBreaking: artMode === "newsroom" ? artBreaking : false,
           imageUrl: artImageUrl,
         }),
@@ -613,11 +610,7 @@ export default function PrivatePethriStudioPage() {
         );
       }
       resetArticleComposer();
-      showToast(
-        targetStatus === "approved"
-          ? "Article updated and published"
-          : "Article saved as unpublished draft"
-      );
+      showToast("Article saved as an unpublished draft");
       return;
     }
 
@@ -630,10 +623,20 @@ export default function PrivatePethriStudioPage() {
         localityId: artLocalityId,
         category: artCategory,
         headline: artHeadline,
+        headlineKn: artHeadlineKn,
         body: artBody,
+        bodyKn: artBodyKn,
         sourceAttribution: artSourceAttribution,
+        publisherName: artPublisherName,
+        sourceUrl: artSourceUrl,
+        originalPublishedAt: artOriginalPublishedAt
+          ? new Date(`${artOriginalPublishedAt}T10:00:00+05:30`).toISOString()
+          : undefined,
+        editorialClassification: artEditorialClassification,
+        contentLanguage:
+          artHeadlineKn.trim() || artBodyKn.trim() ? "bilingual" : "en",
         tags: parsedTags,
-        moderationStatus: targetStatus,
+        moderationStatus: "draft",
         verificationTier: artVerificationTier,
         isBreaking: artMode === "newsroom" ? artBreaking : false,
         isMoment: false,
@@ -661,25 +664,21 @@ export default function PrivatePethriStudioPage() {
       if (data.post?.id) {
         resetArticleComposer();
       }
-      showToast(
-        targetStatus === "approved"
-          ? "Article published to live Pethri network"
-          : "Article saved as draft in database"
-      );
+      showToast("Article saved as an unpublished draft");
     } else {
       const err = await res.json();
       showToast(err.error ?? "Unable to save article", "error");
     }
   };
 
-  const handlePublishArticle = async (e: React.FormEvent) => {
+  const handleSaveArticle = async (e: React.FormEvent) => {
     e.preventDefault();
-    await handleSaveOrPublishArticle("approved");
+    await handleSaveArticleDraft();
   };
 
   const handleQuickPostStatus = async (
     postId: string,
-    moderationStatus: "approved" | "draft" | "archived"
+    moderationStatus: "draft" | "rejected" | "archived"
   ) => {
     const res = await fetch(`/api/posts/${postId}`, {
       method: "PATCH",
@@ -694,7 +693,47 @@ export default function PrivatePethriStudioPage() {
     if (data.post) {
       setPosts((prev) => prev.map((p) => (p.id === postId ? data.post : p)));
     }
+    void loadStudioData();
     showToast(`Article status set to ${moderationStatus}`);
+  };
+
+  const handleVerifyPostSource = async (postId: string) => {
+    const post = posts.find((item) => item.id === postId);
+    const res = await fetch(`/api/posts/${postId}/verify-source`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        sourceUrl: sourceUrlByPost[postId] ?? post?.sourceUrl ?? "",
+        evidenceNote:
+          sourceEvidenceByPost[postId] ?? post?.sourceEvidenceNote ?? "",
+        confirmed: sourceReviewConfirmedByPost[postId] === true,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast(data.error ?? "Unable to verify article source", "error");
+      return;
+    }
+    if (data.post) {
+      setPosts((prev) => prev.map((post) => (post.id === postId ? data.post : post)));
+    }
+    setSourceReviewConfirmedByPost((prev) => ({ ...prev, [postId]: false }));
+    void loadStudioData();
+    showToast("Source verification saved; the article remains unpublished.");
+  };
+
+  const handlePublishPost = async (postId: string) => {
+    const res = await fetch(`/api/posts/${postId}/publish`, { method: "POST" });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast(data.error ?? "Unable to publish article", "error");
+      return;
+    }
+    if (data.post) {
+      setPosts((prev) => prev.map((post) => (post.id === postId ? data.post : post)));
+    }
+    void loadStudioData();
+    showToast("Article published after separate source verification.");
   };
 
   const handleSaveBusiness = async (e: React.FormEvent) => {
@@ -768,28 +807,26 @@ export default function PrivatePethriStudioPage() {
 
   const handleReviewTip = async (
     postId: string,
-    moderationStatus: ModerationStatus,
-    verificationTier: VerificationTier
+    moderationStatus: ModerationStatus
   ) => {
     const res = await fetch("/api/editorial", {
       method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        "x-pethri-actor-id": currentUser.id,
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         type: "post_review",
         postId,
         moderationStatus,
-        verificationTier,
         moderationNotes: notesByPost[postId] ?? undefined,
-        reviewerId: currentUser.id,
       }),
     });
     if (res.ok) {
       const data = await res.json();
       setPosts((prev) => prev.map((p) => (p.id === postId ? data.post : p)));
-      showToast(`Tip updated: ${moderationStatus} (${verificationTier})`);
+      void loadStudioData();
+      showToast(`Tip updated: ${moderationStatus}`);
+    } else {
+      const data = await res.json();
+      showToast(data.error ?? "Unable to update tip", "error");
     }
   };
 
@@ -798,10 +835,7 @@ export default function PrivatePethriStudioPage() {
     if (!summary) return;
     const res = await fetch("/api/editorial", {
       method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        "x-pethri-actor-id": currentUser.id,
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         type: "post_correction",
         postId,
@@ -1285,42 +1319,6 @@ export default function PrivatePethriStudioPage() {
           })}
         </nav>
 
-        {/* Demo Staff Switcher (Test Reporter vs Editor vs Website Manager) */}
-        <div className="border-t border-white/10 p-4 space-y-2">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-[#EEF2FF]/75">
-            Test Staff Role
-          </p>
-          <div className="grid grid-cols-3 gap-1.5 text-[10px] font-bold">
-            <button
-              type="button"
-              onClick={() => signInDemoUser("user-roshan")}
-              className="rounded-lg bg-white/10 py-1.5 hover:bg-[#315CFF] hover:text-white"
-            >
-              Reporter
-            </button>
-            <button
-              type="button"
-              onClick={() => signInDemoUser("user-ananya")}
-              className="rounded-lg bg-white/10 py-1.5 hover:bg-[#315CFF] hover:text-white"
-            >
-              Journalist
-            </button>
-            <button
-              type="button"
-              onClick={() => signInDemoUser("user-editor")}
-              className="rounded-lg bg-white/10 py-1.5 hover:bg-[#315CFF] hover:text-white"
-            >
-              Editor
-            </button>
-          </div>
-          <button
-            type="button"
-            onClick={() => signInDemoUser("user-editor")}
-            className="w-full rounded-lg bg-white/15 py-1.5 text-[10px] font-bold text-white hover:bg-[#315CFF]"
-          >
-            Switch to Website Manager Demo
-          </button>
-        </div>
       </aside>
 
       {/* Studio Main Workspace */}
@@ -1443,7 +1441,7 @@ export default function PrivatePethriStudioPage() {
         ) : activeTab === "articles" ? (
           <div className="grid gap-6 lg:grid-cols-12 items-start">
             <form
-              onSubmit={handlePublishArticle}
+              onSubmit={handleSaveArticle}
               className="lg:col-span-7 rounded-2xl border border-[#E2E7F0] bg-white p-6 space-y-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1480,7 +1478,7 @@ export default function PrivatePethriStudioPage() {
                       : "bg-[#FFFFFF] text-[#111318] border border-[#E2E7F0]"
                   )}
                 >
-                  Verified Newsroom Article
+                  Newsroom Article (saved as draft)
                 </button>
                 <button
                   type="button"
@@ -1512,35 +1510,95 @@ export default function PrivatePethriStudioPage() {
                 required
                 value={artHeadline}
                 onChange={(e) => setArtHeadline(e.target.value)}
-                placeholder="Article Headline *"
+                placeholder="Article Headline (English) *"
+                className="w-full rounded-xl border border-[#E2E7F0] px-3.5 py-2.5 text-sm outline-none focus:border-[#315CFF]"
+              />
+
+              <input
+                type="text"
+                value={artHeadlineKn}
+                onChange={(e) => setArtHeadlineKn(e.target.value)}
+                placeholder="ಶೀರ್ಷಿಕೆ — Article Headline (Kannada, optional)"
+                className="w-full rounded-xl border border-[#E2E7F0] px-3.5 py-2 text-sm outline-none focus:border-[#315CFF]"
+              />
+
+              <textarea
+                rows={5}
+                required
+                value={artBody}
+                onChange={(e) => setArtBody(e.target.value)}
+                placeholder="Write verified journalism copy (English summary)..."
                 className="w-full rounded-xl border border-[#E2E7F0] px-3.5 py-2.5 text-sm outline-none focus:border-[#315CFF]"
               />
 
               <textarea
-                rows={6}
-                required
-                value={artBody}
-                onChange={(e) => setArtBody(e.target.value)}
-                placeholder="Write verified journalism copy..."
-                className="w-full rounded-xl border border-[#E2E7F0] px-3.5 py-2.5 text-sm outline-none focus:border-[#315CFF]"
+                rows={4}
+                value={artBodyKn}
+                onChange={(e) => setArtBodyKn(e.target.value)}
+                placeholder="ಕನ್ನಡ ಸಾರಾಂಶ — Kannada summary translation (optional)..."
+                className="w-full rounded-xl border border-[#E2E7F0] px-3.5 py-2 text-sm outline-none focus:border-[#315CFF]"
               />
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <input
                   type="text"
-                  value={artSourceAttribution}
-                  onChange={(e) => setArtSourceAttribution(e.target.value)}
-                  placeholder="Source attribution (e.g. Pethri Staff Reporter)"
+                  value={artPublisherName}
+                  onChange={(e) => setArtPublisherName(e.target.value)}
+                  placeholder="Original publisher (e.g. The Hindu, NMPA, IMD)"
                   className="rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none focus:border-[#315CFF]"
                 />
                 <input
-                  type="text"
-                  value={artTags}
-                  onChange={(e) => setArtTags(e.target.value)}
-                  placeholder="Tags (comma-separated, e.g. transit, pethri)"
+                  type="url"
+                  value={artSourceUrl}
+                  onChange={(e) => setArtSourceUrl(e.target.value)}
+                  placeholder="Direct source article URL (verification required)"
+                  disabled={Boolean(editingPostId)}
                   className="rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none focus:border-[#315CFF]"
                 />
               </div>
+              {editingPostId && (
+                <p className="text-[11px] text-[#5B6472]">
+                  Change or verify this source in the Review Queue; saving edits never verifies it.
+                </p>
+              )}
+
+              <div className="grid gap-3 sm:grid-cols-3">
+                <input
+                  type="text"
+                  value={artSourceAttribution}
+                  onChange={(e) => setArtSourceAttribution(e.target.value)}
+                  placeholder="Byline / attribution note"
+                  className="rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none focus:border-[#315CFF]"
+                />
+                <input
+                  type="date"
+                  aria-label="Original source publication date"
+                  value={artOriginalPublishedAt}
+                  onChange={(e) => setArtOriginalPublishedAt(e.target.value)}
+                  className="rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none focus:border-[#315CFF]"
+                />
+                <select
+                  aria-label="Editorial classification"
+                  value={artEditorialClassification}
+                  onChange={(e) =>
+                    setArtEditorialClassification(
+                      e.target.value as EditorialClassification
+                    )
+                  }
+                  className="rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs font-semibold outline-none"
+                >
+                  <option value="REAL">REAL classification (source verification still required)</option>
+                  <option value="UNVERIFIED">UNVERIFIED (needs source review)</option>
+                </select>
+              </div>
+
+              <input
+                type="text"
+                value={artTags}
+                onChange={(e) => setArtTags(e.target.value)}
+                placeholder="Tags (comma-separated, e.g. mangaluru, port, civic)"
+                className="w-full rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none focus:border-[#315CFF]"
+              />
 
               <div className="grid gap-3 sm:grid-cols-3">
                 <select
@@ -1569,12 +1627,10 @@ export default function PrivatePethriStudioPage() {
                 </select>
                 <select
                   value={artVerificationTier}
-                  onChange={(e) =>
-                    setArtVerificationTier(e.target.value as VerificationTier)
-                  }
+                  disabled
                   className="rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs font-semibold outline-none"
                 >
-                  <option value="verified">Verified Journalism</option>
+                  <option value="verified" disabled>Verified — set only by Verify Source</option>
                   <option value="reviewed">Reviewed Report</option>
                   <option value="community">Community / Sample</option>
                 </select>
@@ -1631,7 +1687,7 @@ export default function PrivatePethriStudioPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => void handleSaveOrPublishArticle("draft")}
+                  onClick={() => void handleSaveArticleDraft()}
                   className="rounded-full border border-[#E2E7F0] bg-[#FFFFFF] px-4 py-2 text-xs font-bold text-[#111318] hover:border-[#111318]"
                 >
                   Save as Draft / Unpublish
@@ -1641,18 +1697,14 @@ export default function PrivatePethriStudioPage() {
                   disabled={!myPerms.canPublishArticles}
                   className="rounded-full bg-[#173FBE] px-6 py-2 text-xs font-extrabold text-white disabled:opacity-40"
                 >
-                  {editingPostId
-                    ? "Save & Publish"
-                    : myPerms.canPublishArticles
-                      ? "Publish to Live Site"
-                      : "Publish Locked"}
+                    {myPerms.canPublishArticles ? "Save as Draft" : "Draft Saving Locked"}
                 </button>
               </div>
 
               {artPreviewOpen && (
-                <div className="mt-4 rounded-2xl border border-[#E2E7F0] bg-[#F8FAFC] p-4 space-y-2">
+                <div className="mt-4 rounded-2xl border border-[#E2E7F0] bg-[#F8FAFC] p-4 space-y-2.5">
                   <p className="font-mono text-[10px] font-bold uppercase text-[#173FBE]">
-                    Article Preview · {artVerificationTier}
+                    Article Preview · {artEditorialClassification} · {artVerificationTier}
                   </p>
                   <img
                     src={artImageUrl}
@@ -1662,27 +1714,53 @@ export default function PrivatePethriStudioPage() {
                   <h3 className="font-editorial text-2xl text-[#111318]">
                     {artHeadline || "Headline preview"}
                   </h3>
+                  {artHeadlineKn && (
+                    <h4 className="font-display text-base font-bold text-[#173FBE]">
+                      {artHeadlineKn}
+                    </h4>
+                  )}
                   <p className="text-xs leading-relaxed text-[#5B6472] whitespace-pre-line">
                     {artBody || "Article body preview..."}
                   </p>
-                  {artSourceAttribution && (
-                    <p className="text-[11px] font-semibold text-[#173FBE]">
-                      Source: {artSourceAttribution}
+                  {artBodyKn && (
+                    <p className="text-xs leading-relaxed text-[#5B6472] border-t border-[#E2E7F0] pt-2 whitespace-pre-line">
+                      {artBodyKn}
                     </p>
+                  )}
+                  {(artPublisherName || artSourceAttribution || artSourceUrl) && (
+                    <div className="text-[11px] font-semibold text-[#173FBE] space-y-1">
+                      {(artPublisherName || artSourceAttribution) && (
+                        <p>
+                          Publisher / Attribution:{" "}
+                          {artPublisherName || artSourceAttribution}
+                        </p>
+                      )}
+                      {artSourceUrl && (
+                        <a
+                          href={artSourceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 underline"
+                        >
+                          <ExternalLink className="h-3 w-3" />
+                          {artSourceUrl}
+                        </a>
+                      )}
+                    </div>
                   )}
                 </div>
               )}
             </form>
 
-            {/* Manage Articles (Sample vs Real, Edit, Unpublish, Archive) */}
+            {/* Manage Articles (Real vs Unverified vs Sample, Edit, Publish/Unpublish, Reject, Archive) */}
             <div className="lg:col-span-5 space-y-4">
               <div className="rounded-2xl border border-[#E2E7F0] bg-white p-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="font-display text-sm font-extrabold text-[#111318]">
                     Manage Articles ({posts.length})
                   </h3>
-                  <div className="flex gap-1 text-[10px] font-bold">
-                    {(["all", "real", "sample"] as const).map((f) => (
+                  <div className="flex flex-wrap gap-1 text-[10px] font-bold">
+                    {(["all", "real", "unverified", "sample"] as const).map((f) => (
                       <button
                         key={f}
                         type="button"
@@ -1700,74 +1778,145 @@ export default function PrivatePethriStudioPage() {
                   </div>
                 </div>
 
-                <div className="max-h-105 space-y-2.5 overflow-y-auto pr-1">
+                <div className="max-h-120 space-y-2.5 overflow-y-auto pr-1">
                   {posts
-                    .filter((p) =>
-                      artOriginFilter === "all"
-                        ? true
-                        : (p.contentOrigin ?? "real") === artOriginFilter
-                    )
-                    .slice(0, 30)
-                    .map((p) => (
-                      <div
-                        key={p.id}
-                        className="rounded-xl border border-[#E2E7F0] p-3 text-xs space-y-2"
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-1.5">
-                          <span
-                            className={cn(
-                              "rounded-full px-2 py-0.5 font-mono text-[9px] font-bold uppercase",
-                              p.contentOrigin === "sample"
-                                ? "bg-amber-100 text-amber-800"
-                                : "bg-[#EEF2FF] text-[#173FBE]"
+                    .filter((p) => {
+                      const classification =
+                        p.editorialClassification ??
+                        (p.contentOrigin === "sample" ? "SAMPLE" : "REAL");
+                      if (artOriginFilter === "all") return true;
+                      if (artOriginFilter === "sample") {
+                        return (
+                          classification === "SAMPLE" ||
+                          p.contentOrigin === "sample"
+                        );
+                      }
+                      if (artOriginFilter === "unverified") {
+                        return classification === "UNVERIFIED";
+                      }
+                      return (
+                        classification === "REAL" &&
+                        p.contentOrigin !== "sample"
+                      );
+                    })
+                    .map((p) => {
+                      const classification =
+                        p.editorialClassification ??
+                        (p.contentOrigin === "sample" ? "SAMPLE" : "REAL");
+                      const publishBlockReason =
+                        getStudioPostPublishBlockReason(p);
+                      return (
+                        <div
+                          key={p.id}
+                          className="rounded-xl border border-[#E2E7F0] p-3 text-xs space-y-2"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-1.5">
+                            <div className="flex items-center gap-1.5">
+                              <span
+                                className={cn(
+                                  "rounded-full px-2 py-0.5 font-mono text-[9px] font-bold uppercase",
+                                  classification === "SAMPLE"
+                                    ? "bg-amber-100 text-amber-800"
+                                    : classification === "UNVERIFIED"
+                                      ? "bg-orange-100 text-orange-800"
+                                      : "bg-[#EEF2FF] text-[#173FBE]"
+                                )}
+                              >
+                                {classification}
+                              </span>
+                              {p.headlineKn && p.bodyKn && (
+                                <span className="rounded-full bg-[#F8FAFC] border border-[#E2E7F0] px-1.5 py-0.5 text-[9px] font-bold text-[#5B6472]">
+                                  EN+KN
+                                </span>
+                              )}
+                            </div>
+                            <span className="font-mono text-[10px] uppercase text-[#5B6472]">
+                              {p.moderationStatus} · {p.verificationTier}
+                            </span>
+                          </div>
+                          <p className="font-bold text-[#111318] line-clamp-2">
+                            {p.headline}
+                          </p>
+                          {(p.publisherName || p.sourceUrl) && (
+                            <div className="flex flex-wrap items-center gap-2 text-[10px] text-[#5B6472]">
+                              {p.publisherName && (
+                                <span className="font-semibold text-[#111318]">
+                                  {p.publisherName}
+                                </span>
+                              )}
+                              {p.sourceUrl && (
+                                <a
+                                  href={p.sourceUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 font-bold text-[#315CFF] hover:underline"
+                                >
+                                  <ExternalLink className="h-3 w-3" />
+                                  Source
+                                </a>
+                              )}
+                            </div>
+                          )}
+                          <div className="flex flex-wrap gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => handleLoadPostIntoEditor(p)}
+                              className="rounded-full border border-[#E2E7F0] px-2.5 py-1 text-[10px] font-bold text-[#111318] hover:border-[#315CFF]"
+                            >
+                              Edit
+                            </button>
+                            {p.moderationStatus === "approved" ? (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void handleQuickPostStatus(p.id, "draft")
+                                }
+                                className="rounded-full border border-[#E2E7F0] px-2.5 py-1 text-[10px] font-bold text-[#5B6472] hover:text-[#111318]"
+                              >
+                                Unpublish
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                disabled={
+                                  !myPerms.canPublishArticles ||
+                                  Boolean(publishBlockReason) ||
+                                  !["draft", "pending"].includes(p.moderationStatus) ||
+                                  p.contentOrigin === "sample"
+                                }
+                                title={publishBlockReason ?? undefined}
+                                onClick={() => void handlePublishPost(p.id)}
+                                className="rounded-full bg-[#173FBE] px-2.5 py-1 text-[10px] font-bold text-white disabled:opacity-40"
+                              >
+                                Approve &amp; Publish
+                              </button>
                             )}
-                          >
-                            {p.contentOrigin === "sample" ? "SAMPLE" : "REAL"}
-                          </span>
-                          <span className="font-mono text-[10px] uppercase text-[#5B6472]">
-                            {p.moderationStatus} · {p.verificationTier}
-                          </span>
+                            {p.moderationStatus !== "rejected" && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void handleQuickPostStatus(p.id, "rejected")
+                                }
+                                className="rounded-full border border-red-200 bg-red-50 px-2.5 py-1 text-[10px] font-bold text-red-700"
+                              >
+                                Reject
+                              </button>
+                            )}
+                            {p.moderationStatus !== "archived" && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void handleQuickPostStatus(p.id, "archived")
+                                }
+                                className="rounded-full border border-[#D94E34]/30 px-2.5 py-1 text-[10px] font-bold text-[#D94E34]"
+                              >
+                                Archive
+                              </button>
+                            )}
+                          </div>
                         </div>
-                        <p className="font-bold text-[#111318] line-clamp-2">
-                          {p.headline}
-                        </p>
-                        <div className="flex flex-wrap gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => handleLoadPostIntoEditor(p)}
-                            className="rounded-full border border-[#E2E7F0] px-2.5 py-1 text-[10px] font-bold text-[#111318] hover:border-[#315CFF]"
-                          >
-                            Edit
-                          </button>
-                          {p.moderationStatus === "approved" ? (
-                            <button
-                              type="button"
-                              onClick={() => void handleQuickPostStatus(p.id, "draft")}
-                              className="rounded-full border border-[#E2E7F0] px-2.5 py-1 text-[10px] font-bold text-[#5B6472] hover:text-[#111318]"
-                            >
-                              Unpublish
-                            </button>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => void handleQuickPostStatus(p.id, "approved")}
-                              className="rounded-full bg-[#173FBE] px-2.5 py-1 text-[10px] font-bold text-white"
-                            >
-                              Publish
-                            </button>
-                          )}
-                          {p.moderationStatus !== "archived" && (
-                            <button
-                              type="button"
-                              onClick={() => void handleQuickPostStatus(p.id, "archived")}
-                              className="rounded-full border border-[#D94E34]/30 px-2.5 py-1 text-[10px] font-bold text-[#D94E34]"
-                            >
-                              Archive
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                 </div>
               </div>
 
@@ -1812,7 +1961,10 @@ export default function PrivatePethriStudioPage() {
           </div>
         ) : activeTab === "tips" ? (
           <div className="space-y-4">
-            {posts.map((post) => (
+            {posts.map((post) => {
+              const publishBlockReason =
+                getStudioPostPublishBlockReason(post);
+              return (
               <div
                 key={post.id}
                 className="rounded-2xl border border-[#E2E7F0] bg-white p-5"
@@ -1865,38 +2017,114 @@ export default function PrivatePethriStudioPage() {
                           [post.id]: e.target.value,
                         }))
                       }
-                      placeholder="Verification source or editorial review note..."
+                      placeholder="Editorial note (used for rejection or review)..."
                       className="w-full rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none"
                     />
+
+                    <div className="space-y-2 rounded-xl border border-[#E2E7F0] bg-[#F8FAFC] p-3">
+                      <p className="text-xs font-extrabold text-[#111318]">
+                        Stage 1 · Verify the source
+                      </p>
+                      <input
+                        type="url"
+                        value={sourceUrlByPost[post.id] ?? post.sourceUrl ?? ""}
+                        onChange={(e) =>
+                          setSourceUrlByPost((prev) => ({
+                            ...prev,
+                            [post.id]: e.target.value,
+                          }))
+                        }
+                        placeholder="Direct HTTPS article permalink (not a homepage)"
+                        className="w-full rounded-lg border border-[#E2E7F0] bg-white px-3 py-2 text-xs outline-none"
+                      />
+                      {isDirectSourceArticleUrl(
+                        sourceUrlByPost[post.id] ?? post.sourceUrl
+                      ) && (
+                        <a
+                          href={
+                            sourceUrlByPost[post.id] ?? post.sourceUrl ?? ""
+                          }
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 break-all text-[11px] font-semibold text-[#315CFF] underline"
+                        >
+                          <ExternalLink className="h-3 w-3 shrink-0" />
+                          Open direct source article
+                        </a>
+                      )}
+                      <textarea
+                        rows={3}
+                        value={
+                          sourceEvidenceByPost[post.id] ??
+                          post.sourceEvidenceNote ??
+                          ""
+                        }
+                        onChange={(e) =>
+                          setSourceEvidenceByPost((prev) => ({
+                            ...prev,
+                            [post.id]: e.target.value,
+                          }))
+                        }
+                        placeholder="Explain which key claims the source supports (at least 20 characters)."
+                        className="w-full rounded-lg border border-[#E2E7F0] bg-white px-3 py-2 text-xs outline-none"
+                      />
+                      <label className="flex items-start gap-2 text-[11px] leading-relaxed text-[#5B6472]">
+                        <input
+                          type="checkbox"
+                          checked={sourceReviewConfirmedByPost[post.id] === true}
+                          onChange={(e) =>
+                            setSourceReviewConfirmedByPost((prev) => ({
+                              ...prev,
+                              [post.id]: e.target.checked,
+                            }))
+                          }
+                          className="mt-0.5 accent-[#173FBE]"
+                        />
+                        I opened the direct article and confirmed it supports the article’s key claims.
+                      </label>
+                      <button
+                        type="button"
+                        disabled={
+                          !canVerifySources ||
+                          post.moderationStatus === "approved" ||
+                          !["draft", "pending"].includes(post.moderationStatus) ||
+                          post.contentOrigin === "sample"
+                        }
+                        onClick={() => void handleVerifyPostSource(post.id)}
+                        className="rounded-full border border-[#173FBE] px-3.5 py-1.5 text-xs font-bold text-[#173FBE] disabled:opacity-40"
+                      >
+                        Verify Source · Keep Unpublished
+                      </button>
+                      {post.verifiedBy && post.verifiedAt && (
+                        <p className="text-[10px] font-semibold text-emerald-700">
+                          Source verified at{" "}
+                          {new Date(post.verifiedAt).toLocaleString()}
+                        </p>
+                      )}
+                    </div>
 
                     <div className="flex flex-wrap gap-2">
                       <button
                         type="button"
-                        disabled={!myPerms.canPublishArticles}
-                        onClick={() =>
-                          handleReviewTip(post.id, "approved", "reviewed")
+                        disabled={
+                          !myPerms.canPublishArticles ||
+                          post.moderationStatus === "approved" ||
+                          !["draft", "pending"].includes(post.moderationStatus) ||
+                          Boolean(publishBlockReason)
                         }
-                        className="inline-flex items-center gap-1 rounded-full bg-[#EEF2FF] px-3.5 py-1.5 text-xs font-bold text-[#111318] disabled:opacity-40"
-                      >
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        Approve (Reviewed)
-                      </button>
-                      <button
-                        type="button"
-                        disabled={!myPerms.canPublishArticles}
-                        onClick={() =>
-                          handleReviewTip(post.id, "approved", "verified")
-                        }
+                        title={publishBlockReason ?? undefined}
+                        onClick={() => void handlePublishPost(post.id)}
                         className="inline-flex items-center gap-1 rounded-full bg-[#173FBE] px-3.5 py-1.5 text-xs font-extrabold text-white disabled:opacity-40"
                       >
-                        <ShieldCheck className="h-3.5 w-3.5" />
-                        Officially Verify
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        Approve &amp; Publish
                       </button>
                       <button
                         type="button"
                         onClick={() =>
-                          handleReviewTip(post.id, "rejected", "community")
+                          handleReviewTip(post.id, "rejected")
                         }
+                        disabled={post.moderationStatus === "rejected"}
                         className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-3.5 py-1.5 text-xs font-bold text-red-700"
                       >
                         <XCircle className="h-3.5 w-3.5" />
@@ -1906,7 +2134,8 @@ export default function PrivatePethriStudioPage() {
                   </div>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         ) : activeTab === "media" ? (
           <div className="space-y-5">
@@ -2345,6 +2574,56 @@ export default function PrivatePethriStudioPage() {
                           <RelativeTime iso={log.createdAt} />
                         </span>
                       </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="rounded-2xl border border-[#E2E7F0] bg-white p-5 space-y-3">
+              <h3 className="font-display text-sm font-extrabold text-[#111318]">
+                Editorial Verification &amp; Status History ({moderationLogs.length})
+              </h3>
+              {moderationLogs.length === 0 ? (
+                <p className="text-xs text-[#5B6472]">
+                  No source verification or publication actions recorded.
+                </p>
+              ) : (
+                <div className="space-y-2 max-h-96 overflow-y-auto">
+                  {moderationLogs.map((entry) => (
+                    <div
+                      key={String(entry.id)}
+                      className="rounded-xl border border-[#E2E7F0] p-3 text-xs space-y-1"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-bold uppercase text-[#173FBE]">
+                          {String(entry.action ?? "editorial action")}
+                        </span>
+                        <span className="font-mono text-[10px] text-[#5B6472]">
+                          {entry.createdAt ? (
+                            <RelativeTime iso={String(entry.createdAt)} />
+                          ) : null}
+                        </span>
+                      </div>
+                      <p className="text-[#5B6472]">
+                        Post {String(entry.targetId ?? "")} · actor{" "}
+                        {String(entry.moderatorRole ?? "staff")} ·{" "}
+                        {String(entry.previousStatus ?? "—")} →{" "}
+                        {String(entry.newStatus ?? "—")}
+                      </p>
+                      {typeof entry.sourceUrl === "string" && (
+                        <a
+                          href={entry.sourceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="break-all font-semibold text-[#315CFF] underline"
+                        >
+                          {entry.sourceUrl}
+                        </a>
+                      )}
+                      {typeof entry.evidenceNote === "string" && (
+                        <p className="text-[#5B6472]">{entry.evidenceNote}</p>
+                      )}
                     </div>
                   ))}
                 </div>

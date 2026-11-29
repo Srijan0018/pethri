@@ -90,12 +90,11 @@ export async function GET(req: NextRequest) {
             )
             .limit(12);
           let reporterRequest = supabase
-            .from("profiles")
+            .from("public_reporter_profiles")
             .select(
-              "id, username, full_name, avatar_url, bio, role, home_locality_id, is_verified_reporter, is_suspended, followers_count, created_at"
+              "id, username, full_name, avatar_url, bio, role, home_locality_id, is_verified_reporter, followers_count, created_at"
             )
             .eq("is_verified_reporter", true)
-            .eq("is_suspended", false)
             .limit(12);
           if (query) {
             localityRequest = localityRequest.or(
@@ -147,7 +146,6 @@ export async function GET(req: NextRequest) {
                 localities.find((loc) => loc.id === item.home_locality_id)
                   ?.name ?? "Karavali",
               isVerifiedReporter: item.is_verified_reporter,
-              isSuspended: Boolean(item.is_suspended),
               joinedAt: item.created_at ?? "",
               contributionsCount: 0,
               followersCount: item.followers_count ?? 0,

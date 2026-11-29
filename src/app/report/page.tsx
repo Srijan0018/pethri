@@ -47,26 +47,25 @@ function PrivateTipContent() {
   const [localityId, setLocalityId] = useState(
     initialLocality ?? localities[0]?.id ?? ""
   );
-
-  useEffect(() => {
-    if (localities.length === 0) return;
-    if (localityId && localities.some((loc) => loc.id === localityId)) return;
-    const requestedMatch = initialLocality
-      ? localities.find(
-          (loc) =>
-            loc.id === initialLocality ||
-            loc.slug === initialLocality ||
-            `loc-${loc.slug}` === initialLocality
-        )
-      : undefined;
-    const defaultLoc =
-      requestedMatch ??
-      localities.find((loc) => loc.isPrimary) ??
-      localities[0];
-    if (defaultLoc) {
-      setLocalityId(defaultLoc.id);
-    }
-  }, [localities, localityId, initialLocality]);
+  const requestedLocMatch = initialLocality
+    ? localities.find(
+        (loc) =>
+          loc.id === initialLocality ||
+          loc.slug === initialLocality ||
+          `loc-${loc.slug}` === initialLocality
+      )
+    : undefined;
+  const defaultReportLocalityId =
+    requestedLocMatch?.id ??
+    localities.find((loc) => loc.isPrimary)?.id ??
+    localities[0]?.id ??
+    "";
+  if (
+    defaultReportLocalityId &&
+    (!localityId || !localities.some((loc) => loc.id === localityId))
+  ) {
+    setLocalityId(defaultReportLocalityId);
+  }
   const [approxLandmark, setApproxLandmark] = useState("");
   const [mediaItems, setMediaItems] = useState<Omit<PostMediaItem, "id">[]>([]);
 

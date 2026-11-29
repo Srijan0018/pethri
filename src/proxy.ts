@@ -1,9 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { isDemoModeEnabled } from "@/lib/server-config";
-
-const DEMO_COOKIE_NAME = "pethri_demo_uid";
-
 function isPrivateRoute(request: NextRequest): boolean {
   const { pathname, searchParams } = request.nextUrl;
   if (pathname === "/report" || pathname.startsWith("/report/")) {
@@ -29,9 +25,6 @@ export async function proxy(request: NextRequest) {
   if (!isPrivateRoute(request)) {
     return response;
   }
-
-  const hasDemoSession =
-    isDemoModeEnabled() && Boolean(request.cookies.get(DEMO_COOKIE_NAME)?.value);
 
   const hasSupabaseCookie = request.cookies
     .getAll()
@@ -81,7 +74,7 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  if (!isSupabaseUser && !hasDemoSession) {
+  if (!isSupabaseUser) {
     const loginUrl = new URL("/auth", request.url);
     const nextPath = `${request.nextUrl.pathname}${request.nextUrl.search}`;
     loginUrl.searchParams.set("next", nextPath);

@@ -161,6 +161,7 @@ export async function toggleFollowReporterRepository(reporterId: string, userId:
       .select("id")
       .eq("id", reporterId)
       .eq("is_verified_reporter", true)
+      .eq("is_suspended", false)
       .maybeSingle();
     if (reporterError) throw new Error(reporterError.message);
     if (!reporter) throw new Error("Reporter not found.");

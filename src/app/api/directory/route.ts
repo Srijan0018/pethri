@@ -11,11 +11,45 @@ import {
   isServerSupabaseConfigured,
 } from "@/lib/supabase/server";
 import { isDemoModeEnabled } from "@/lib/server-config";
-import { isUuid, sanitizeText } from "@/lib/repositories/validation";
+import {
+  isMissingColumnError,
+  isUuid,
+  sanitizeHttpUrl,
+  sanitizeText,
+} from "@/lib/repositories/validation";
 import {
   getLocalitySlugFromId,
   mapSupabaseLocalityRow,
 } from "@/lib/localities";
+
+interface SupabaseBusinessRow {
+  id: string;
+  locality_id: string;
+  name: string;
+  category: string;
+  description: string;
+  phone: string | null;
+  address: string;
+  hours: string | null;
+  is_verified: boolean;
+  featured_image_url: string | null;
+  website_url?: string | null;
+  source_url?: string | null;
+  content_origin?: "sample" | "real" | null;
+}
+
+interface SupabaseAnnouncementRow {
+  id: string;
+  locality_id: string | null;
+  title: string;
+  summary: string;
+  issuer: string;
+  urgency: "notice" | "advisory" | "urgent";
+  valid_until: string | null;
+  source_url?: string | null;
+  content_origin?: "sample" | "real" | null;
+  created_at: string;
+}
 
 async function getDemoDirectoryResponse(locality?: string) {
   const localities = await listLocalities();
@@ -58,23 +92,56 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    let businessQuery = supabase
-      .from("businesses")
-      .select("id, locality_id, name, category, description, phone, address, hours, is_verified, featured_image_url, content_origin")
-      .order("name");
-    let announcementQuery = supabase
-      .from("announcements")
-      .select("id, locality_id, title, summary, issuer, urgency, valid_until, content_origin, created_at")
-      .order("created_at", { ascending: false });
-    announcementQuery = announcementQuery.or(
-      `valid_until.is.null,valid_until.gte.${new Date().toISOString()}`
-    );
-    if (resolvedLocalityId && resolvedLocalityId !== "all") {
-      businessQuery = businessQuery.eq("locality_id", resolvedLocalityId);
-      announcementQuery = announcementQuery.eq("locality_id", resolvedLocalityId);
+    const buildBizQuery = (cols: string) => {
+      let q = supabase.from("businesses").select(cols).order("name");
+      if (resolvedLocalityId && resolvedLocalityId !== "all") {
+        q = q.eq("locality_id", resolvedLocalityId);
+      }
+      return q;
+    };
+    const buildAnnQuery = (cols: string) => {
+      let q = supabase
+        .from("announcements")
+        .select(cols)
+        .order("created_at", { ascending: false })
+        .or(`valid_until.is.null,valid_until.gte.${new Date().toISOString()}`);
+      if (resolvedLocalityId && resolvedLocalityId !== "all") {
+        q = q.eq("locality_id", resolvedLocalityId);
+      }
+      return q;
+    };
+
+    const bizBaseCols =
+      "id, locality_id, name, category, description, phone, address, hours, is_verified, featured_image_url, content_origin";
+    const annBaseCols =
+      "id, locality_id, title, summary, issuer, urgency, valid_until, content_origin, created_at";
+
+    const [localityResult, initialBusinessResult, initialAnnouncementResult] =
+      await Promise.all([
+        localityQuery,
+        buildBizQuery(`${bizBaseCols}, website_url, source_url`),
+        buildAnnQuery(`${annBaseCols}, source_url`),
+      ]);
+    let businessResult = initialBusinessResult;
+    let announcementResult = initialAnnouncementResult;
+
+    if (
+      businessResult.error &&
+      /does not exist|PGRST204|42703/i.test(
+        `${businessResult.error.code ?? ""} ${businessResult.error.message}`
+      )
+    ) {
+      businessResult = await buildBizQuery(bizBaseCols);
     }
-    const [localityResult, businessResult, announcementResult] =
-      await Promise.all([localityQuery, businessQuery, announcementQuery]);
+    if (
+      announcementResult.error &&
+      /does not exist|PGRST204|42703/i.test(
+        `${announcementResult.error.code ?? ""} ${announcementResult.error.message}`
+      )
+    ) {
+      announcementResult = await buildAnnQuery(annBaseCols);
+    }
+
     const error =
       localityResult.error ?? businessResult.error ?? announcementResult.error;
     if (error) {
@@ -88,7 +155,9 @@ export async function GET(req: NextRequest) {
       (localityResult.data ?? []).map((item) => [item.id, item.name])
     );
 
-    const mappedBusinesses = (businessResult.data ?? []).map((item) => ({
+    const mappedBusinesses = (
+      (businessResult.data ?? []) as unknown as SupabaseBusinessRow[]
+    ).map((item) => ({
       id: item.id,
       localityId: item.locality_id,
       localityName: localityNames.get(item.locality_id) ?? "",
@@ -99,12 +168,16 @@ export async function GET(req: NextRequest) {
       address: item.address,
       hours: item.hours ?? "",
       isVerified: item.is_verified,
-      imageUrl: item.featured_image_url,
+      imageUrl: item.featured_image_url ?? undefined,
+      websiteUrl: item.website_url ?? null,
+      sourceUrl: item.source_url ?? null,
       contentOrigin: item.content_origin ?? "real",
       isDemoData: item.content_origin === "sample",
     }));
 
-    const mappedAnnouncements = (announcementResult.data ?? []).map((item) => ({
+    const mappedAnnouncements = (
+      (announcementResult.data ?? []) as unknown as SupabaseAnnouncementRow[]
+    ).map((item) => ({
       id: item.id,
       localityId: item.locality_id ?? undefined,
       localityName: item.locality_id
@@ -115,6 +188,7 @@ export async function GET(req: NextRequest) {
       issuer: item.issuer,
       urgency: item.urgency,
       validUntil: item.valid_until ?? "",
+      sourceUrl: item.source_url ?? null,
       createdAt: item.created_at,
       isDemoData: item.content_origin === "sample",
     }));
@@ -246,22 +320,34 @@ export async function POST(req: NextRequest) {
             { status: 400 }
           );
         }
-        const { data, error } = await supabase
+        const baseBizInsert = {
+          locality_id: body.localityId,
+          name,
+          category,
+          description,
+          phone: sanitizeText(body.phone, 40) || null,
+          address,
+          hours: sanitizeText(body.hours, 120) || null,
+          is_verified: Boolean(body.isVerified),
+          featured_image_url: sanitizeText(body.imageUrl, 500) || null,
+          content_origin: "real",
+        };
+        const cleanWebsiteUrl = sanitizeHttpUrl(body.websiteUrl);
+        const insertPayload: Record<string, unknown> = cleanWebsiteUrl
+          ? { ...baseBizInsert, website_url: cleanWebsiteUrl, source_url: cleanWebsiteUrl }
+          : { ...baseBizInsert };
+        let { data, error } = await supabase
           .from("businesses")
-          .insert({
-            locality_id: body.localityId,
-            name,
-            category,
-            description,
-            phone: sanitizeText(body.phone, 40) || null,
-            address,
-            hours: sanitizeText(body.hours, 120) || null,
-            is_verified: Boolean(body.isVerified),
-            featured_image_url: sanitizeText(body.imageUrl, 500) || null,
-            content_origin: "real",
-          })
+          .insert(insertPayload)
           .select()
           .single();
+        if (isMissingColumnError(error)) {
+          ({ data, error } = await supabase
+            .from("businesses")
+            .insert(baseBizInsert)
+            .select()
+            .single());
+        }
         if (error) return NextResponse.json({ error: error.message }, { status: 400 });
         return NextResponse.json({ business: data }, { status: 201 });
       }
@@ -280,6 +366,11 @@ export async function POST(req: NextRequest) {
         if (typeof body.localityId === "string" && body.localityId) updates.locality_id = body.localityId;
         if (typeof body.isVerified === "boolean") updates.is_verified = body.isVerified;
         if (typeof body.imageUrl === "string") updates.featured_image_url = sanitizeText(body.imageUrl, 500) || null;
+        if (typeof body.websiteUrl === "string") {
+          const cleanWebsite = sanitizeHttpUrl(body.websiteUrl);
+          updates.website_url = cleanWebsite;
+          updates.source_url = cleanWebsite;
+        }
 
         const { data, error } = await supabase
           .from("businesses")

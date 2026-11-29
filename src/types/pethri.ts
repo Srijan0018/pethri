@@ -33,6 +33,10 @@ export type ModerationStatus =
 
 export type ContentOrigin = "sample" | "real";
 
+export type EditorialClassification = "REAL" | "SAMPLE" | "UNVERIFIED";
+
+export type ContentLanguage = "en" | "kn" | "bilingual";
+
 export type PostSourceKind = "newsroom" | "citizen" | "sponsored";
 
 export interface CorrectionEntry {
@@ -143,6 +147,16 @@ export interface PostItem {
   comments: CommentItem[];
   contentOrigin?: ContentOrigin;
   sourceAttribution?: string;
+  sourceUrl?: string | null;
+  publisherName?: string | null;
+  originalPublishedAt?: string | null;
+  verifiedAt?: string | null;
+  verifiedBy?: string | null;
+  sourceEvidenceNote?: string | null;
+  contentLanguage?: ContentLanguage;
+  editorialClassification?: EditorialClassification;
+  needsUrlVerification?: boolean;
+  sourceLookupQuery?: string | null;
   tags?: string[];
   archivedAt?: string | null;
   isDemoData?: boolean;
@@ -204,6 +218,7 @@ export interface LocalEvent {
   status?: "draft" | "published" | "cancelled";
   rsvpCount: number;
   rsvpedByMe?: boolean;
+  sourceUrl?: string | null;
   contentOrigin?: ContentOrigin;
   isDemoData?: boolean;
 }
@@ -231,6 +246,8 @@ export interface LocalBusiness {
   hours: string;
   isVerified: boolean;
   imageUrl?: string;
+  websiteUrl?: string | null;
+  sourceUrl?: string | null;
   contentOrigin?: ContentOrigin;
   isDemoData?: boolean;
 }
@@ -244,6 +261,7 @@ export interface CommunityAnnouncement {
   issuer: string;
   urgency: "notice" | "advisory" | "urgent";
   validUntil: string;
+  sourceUrl?: string | null;
   createdAt: string;
   isDemoData?: boolean;
 }

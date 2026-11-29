@@ -42,7 +42,7 @@ export async function GET(req: NextRequest) {
     if (!supabase) {
       return NextResponse.json({ error: "Editorial data unavailable." }, { status: 503 });
     }
-    const [profileResult, permissionResult, reportsResult] = await Promise.all([
+    const [profileResult, permissionResult, reportsResult, moderationResult] = await Promise.all([
       supabase
         .from("profiles")
         .select("id, username, full_name, avatar_url, bio, role, home_locality_id, is_verified_reporter, is_suspended, followers_count, created_at")
@@ -52,12 +52,21 @@ export async function GET(req: NextRequest) {
         .from("reporter_permissions")
         .select("profile_id, can_publish_articles, can_upload_official_media, can_start_broadcasts, can_publish_breaking, can_moderate_comments, can_manage_events, can_review_tips"),
       listReportsRepository(),
+      supabase
+        .from("moderation_logs")
+        .select("id, target_type, target_id, action, previous_status, new_status, notes, moderator_id, moderator_role, source_url, evidence_note, created_at")
+        .eq("target_type", "post")
+        .order("created_at", { ascending: false })
+        .limit(200),
     ]);
     if (profileResult.error) {
       return NextResponse.json({ error: profileResult.error.message }, { status: 503 });
     }
     if (permissionResult.error) {
       return NextResponse.json({ error: permissionResult.error.message }, { status: 503 });
+    }
+    if (moderationResult.error) {
+      return NextResponse.json({ error: moderationResult.error.message }, { status: 503 });
     }
     const localityIds = [...new Set((profileResult.data ?? []).flatMap((profile) => profile.home_locality_id ? [profile.home_locality_id] : []))];
     const { data: localities, error: localityError } = localityIds.length
@@ -103,6 +112,20 @@ export async function GET(req: NextRequest) {
       })),
       reporterPermissions,
       ...listEditorialGovernanceLogs(),
+      moderationLogs: (moderationResult.data ?? []).map((entry) => ({
+        id: entry.id,
+        targetType: entry.target_type,
+        targetId: entry.target_id,
+        action: entry.action,
+        previousStatus: entry.previous_status,
+        newStatus: entry.new_status,
+        notes: entry.notes,
+        moderatorId: entry.moderator_id,
+        moderatorRole: entry.moderator_role,
+        sourceUrl: entry.source_url,
+        evidenceNote: entry.evidence_note,
+        createdAt: entry.created_at,
+      })),
     });
   }
   return NextResponse.json({
@@ -149,6 +172,18 @@ export async function PATCH(req: NextRequest) {
       if (!hasActorPermission(actor, "tip_review")) {
         return NextResponse.json({ error: "Editorial review permission required." }, { status: 403 });
       }
+      if (body.moderationStatus === "approved") {
+        return NextResponse.json(
+          { error: "Review Queue cannot publish directly. Use Verify Source, then Approve & Publish." },
+          { status: 400 }
+        );
+      }
+      if (body.moderationStatus !== "rejected") {
+        return NextResponse.json(
+          { error: "Review Queue supports rejection only; publication is a separate action." },
+          { status: 400 }
+        );
+      }
       if (isServerSupabaseConfigured()) {
         const supabase = await createSupabaseServerClient();
         if (!supabase) {
@@ -158,10 +193,6 @@ export async function PATCH(req: NextRequest) {
           .from("posts")
           .update({
             moderation_status: body.moderationStatus,
-            verification_tier: body.verificationTier,
-            ...(body.isBreaking !== undefined
-              ? { is_breaking: Boolean(body.isBreaking) }
-              : {}),
             ...(body.moderationNotes !== undefined
               ? { moderation_notes: body.moderationNotes }
               : {}),
@@ -176,6 +207,7 @@ export async function PATCH(req: NextRequest) {
           postId: body.postId,
           includePending: true,
           viewerId: actorId,
+          includeEditorialMetadata: actor.authSource === "supabase",
           limit: 1,
         });
         if (!refreshed.posts[0]) {
@@ -185,8 +217,6 @@ export async function PATCH(req: NextRequest) {
       }
       const updated = reviewRuntimePost(body.postId, {
         moderationStatus: body.moderationStatus,
-        verificationTier: body.verificationTier,
-        isBreaking: body.isBreaking,
         moderationNotes: body.moderationNotes,
         reviewerId: actorId,
       });
@@ -225,6 +255,7 @@ export async function PATCH(req: NextRequest) {
           postId: body.postId,
           includePending: true,
           viewerId: actorId,
+          includeEditorialMetadata: actor.authSource === "supabase",
           limit: 1,
         });
         if (!refreshed.posts[0]) {

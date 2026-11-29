@@ -66,27 +66,29 @@ function ExploreContent() {
   const [localityCounts, setLocalityCounts] = useState<Record<string, number>>(
     {}
   );
+  const [prevInitialQ, setPrevInitialQ] = useState(initialQ);
   const [query, setQuery] = useState(initialQ);
+  if (initialQ !== prevInitialQ) {
+    setPrevInitialQ(initialQ);
+    setQuery(initialQ);
+  }
+  const [prevInitialCategory, setPrevInitialCategory] = useState(initialCategory);
   const [selectedTopic, setSelectedTopic] = useState<PostCategory | "all">(
     initialCategory in CATEGORY_META
       ? (initialCategory as PostCategory)
       : "all"
   );
+  if (initialCategory !== prevInitialCategory) {
+    setPrevInitialCategory(initialCategory);
+    if (initialCategory in CATEGORY_META) {
+      setSelectedTopic(initialCategory as PostCategory);
+    }
+  }
   const [selectedVerification, setSelectedVerification] = useState<
     VerificationTier | "all"
   >("all");
   const [loading, setLoading] = useState(true);
   const [searchError, setSearchError] = useState<string | null>(null);
-
-  useEffect(() => {
-    setQuery(initialQ);
-  }, [initialQ]);
-
-  useEffect(() => {
-    if (initialCategory in CATEGORY_META) {
-      setSelectedTopic(initialCategory as PostCategory);
-    }
-  }, [initialCategory]);
 
   useEffect(() => {
     if (initialLocality) {
@@ -95,10 +97,10 @@ function ExploreContent() {
   }, [initialLocality, setActiveLocalityId]);
 
   useEffect(() => {
-    setLoading(true);
-    setSearchError(null);
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
+      setLoading(true);
+      setSearchError(null);
       const params = new URLSearchParams();
       if (query.trim()) params.set("q", query.trim());
       if (activeLocalityId !== "all") params.set("locality", activeLocalityId);

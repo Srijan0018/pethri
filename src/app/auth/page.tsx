@@ -2,7 +2,6 @@
 
 import React, { Suspense, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   AlertCircle,
@@ -13,14 +12,11 @@ import {
   LogOut,
   Mail,
   ShieldCheck,
-  UserCheck,
 } from "lucide-react";
 import { PethriLogo } from "@/components/PethriLogo";
 import { usePethri } from "@/components/PethriProvider";
-import { DEMO_PROFILES } from "@/lib/seed-data";
 import { hasMinimumPasswordLength } from "@/lib/repositories/validation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
-import { cn, isLocalImageSrc } from "@/lib/utils";
 
 function formatSupabaseAuthError(err: unknown): string {
   const raw =
@@ -60,7 +56,6 @@ function AuthPageContent() {
     isAuthenticated,
     authMode,
     authEmail,
-    signInDemoUser,
     signOut,
     showToast,
   } = usePethri();
@@ -393,72 +388,6 @@ function AuthPageContent() {
           )}
         </div>
 
-        {process.env.NODE_ENV !== "production" && (
-        <div className="rounded-3xl pethri-box-gradient p-6 sm:p-8 text-white flex flex-col justify-between shadow-sm">
-          <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11px] font-extrabold text-[#173FBE]">
-              <UserCheck className="h-3.5 w-3.5" />
-              <span>Local Development Sandbox</span>
-            </div>
-            <h2 className="mt-3 font-display text-xl font-extrabold">
-              Preview with Sample Personas
-            </h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#EEF2FF]/85">
-              Available in development preview mode. In production, real email authentication is required and demo identities are disabled.
-            </p>
-
-            <div className="mt-5 space-y-2.5">
-              {DEMO_PROFILES.filter((p) => p.role === "citizen").map((prof) => (
-                <button
-                  key={prof.id}
-                  type="button"
-                  onClick={() => {
-                    signInDemoUser(prof.id);
-                    router.push(nextPath);
-                  }}
-                  className={cn(
-                    "flex w-full items-center justify-between rounded-2xl border p-3 text-left transition-all",
-                    authMode === "demo" && currentUser.id === prof.id
-                      ? "border-[#315CFF] bg-white text-[#111318]"
-                      : "border-white/20 bg-white/10 text-white hover:border-[#315CFF] hover:bg-white/15"
-                  )}
-                >
-                  <div className="flex items-center gap-3">
-                    <Image
-                      src={prof.avatarUrl}
-                      alt={prof.fullName}
-                      width={36}
-                      height={36}
-                      unoptimized={!isLocalImageSrc(prof.avatarUrl)}
-                      className="h-9 w-9 rounded-full object-cover"
-                    />
-                    <div>
-                      <p className="text-xs font-bold">{prof.fullName}</p>
-                      <p
-                        className={cn(
-                          "text-[11px]",
-                          authMode === "demo" && currentUser.id === prof.id
-                            ? "text-[#5B6472]"
-                            : "text-[#EEF2FF]/80"
-                        )}
-                      >
-                        {prof.homeLocalityName} • @{prof.username}
-                      </p>
-                    </div>
-                  </div>
-                  <span className="rounded-full bg-[#EEF2FF] px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-[#173FBE]">
-                    Sandbox
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <p className="mt-6 text-[11px] text-[#EEF2FF]/80">
-            Public readers can browse verified news and directory events without creating an account.
-          </p>
-        </div>
-        )}
       </div>
     </div>
   );

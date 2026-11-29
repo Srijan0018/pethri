@@ -49,9 +49,12 @@ export async function POST(
     });
 
     return NextResponse.json(result);
-  } catch (err: any) {
+  } catch (err: unknown) {
     return NextResponse.json(
-      { error: err?.message || "Failed to process engagement." },
+      {
+        error:
+          err instanceof Error ? err.message : "Failed to process engagement.",
+      },
       { status: 400 }
     );
   }

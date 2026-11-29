@@ -32,13 +32,13 @@ test("never enables demo mode in production", () => {
   );
 });
 
-test("allows an explicit demo mode only outside production", () => {
+test("never enables demo mode even when explicitly requested outside production", () => {
   withEnvironment(
     {
       NODE_ENV: "development",
       DEMO_MODE: "true",
       NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co",
     },
-    () => assert.equal(isDemoModeEnabled(), true)
+    () => assert.equal(isDemoModeEnabled(), false)
   );
 });

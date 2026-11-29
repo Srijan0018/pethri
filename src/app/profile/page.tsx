@@ -19,7 +19,6 @@ import { AnimatedNavPill } from "@/components/MotionPrimitives";
 import { PostCard } from "@/components/PostCard";
 import { usePethri } from "@/components/PethriProvider";
 import { RelativeTime } from "@/components/RelativeTime";
-import { DEMO_PROFILES } from "@/lib/seed-data";
 import { CATEGORY_META, cn } from "@/lib/utils";
 import type { PostCategory, PostItem } from "@/types/pethri";
 
@@ -40,15 +39,19 @@ function ProfileContent() {
     markNotificationsRead,
   } = usePethri();
 
-  const viewedProfile =
-    DEMO_PROFILES.find((p) => p.username === requestedUsername) ?? currentUser;
+  const viewedProfile = currentUser;
   const isOwnProfile =
     !requestedUsername || viewedProfile.id === currentUser.id;
 
   const [posts, setPosts] = useState<PostItem[]>([]);
+  const [prevInitialTab, setPrevInitialTab] = useState(initialTab);
   const [tab, setTab] = useState<
     "contributions" | "saved" | "interests" | "notifications"
   >(initialTab);
+  if (initialTab !== prevInitialTab) {
+    setPrevInitialTab(initialTab);
+    setTab(initialTab);
+  }
   const [interests, setInterests] = useState<PostCategory[]>([
     "news",
     "sports",
@@ -57,23 +60,30 @@ function ProfileContent() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setTab(initialTab);
-  }, [initialTab]);
-
-  useEffect(() => {
     if (!authLoading && isOwnProfile && !isAuthenticated) {
       router.replace("/auth?next=/profile");
     }
   }, [authLoading, isOwnProfile, isAuthenticated, router]);
 
   useEffect(() => {
-    setLoading(true);
-    fetch(`/api/posts?includePending=true`, {
-      headers: isAuthenticated ? { "x-pethri-actor-id": currentUser.id } : undefined,
-    })
-      .then((r) => r.json())
-      .then((d) => setPosts(d.posts ?? []))
-      .finally(() => setLoading(false));
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      setLoading(true);
+      fetch(`/api/posts?includePending=true`, {
+        headers: isAuthenticated ? { "x-pethri-actor-id": currentUser.id } : undefined,
+      })
+        .then((r) => r.json())
+        .then((d) => {
+          if (active) setPosts(d.posts ?? []);
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+    });
+    return () => {
+      active = false;
+    };
   }, [isAuthenticated, currentUser.id]);
 
   if (isOwnProfile && (authLoading || !isAuthenticated)) {
@@ -89,8 +99,7 @@ function ProfileContent() {
               : "Redirecting to Sign In"}
           </h1>
           <p className="mt-2 text-sm text-[#5B6472]">
-            Sign in with Supabase Auth or a demo preview profile to access your
-            private Pethri profile and saved stories.
+            Sign in with Supabase Auth to access your private Pethri profile and saved stories.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link

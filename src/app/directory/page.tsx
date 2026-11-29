@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import {
   Calendar,
   Clock,
+  ExternalLink,
   MapPin,
   Megaphone,
   Phone,
@@ -54,16 +55,17 @@ function EventsAndDirectoryContent() {
     showToast,
   } = usePethri();
   const [events, setEvents] = useState<LocalEvent[]>([]);
+  const [prevUrlTab, setPrevUrlTab] = useState<DirectoryTab>(urlTab);
   const [tab, setTab] = useState<DirectoryTab>(urlTab);
+  if (urlTab !== prevUrlTab) {
+    setPrevUrlTab(urlTab);
+    setTab(urlTab);
+  }
   const [eventCategory, setEventCategory] = useState<PostCategory | "all">("all");
   const [eventTime, setEventTime] = useState<"upcoming" | "past">("upcoming");
   const [eventError, setEventError] = useState<string | null>(null);
   const [loadedEventQuery, setLoadedEventQuery] = useState("");
   const eventQuery = `${activeLocalityId}|${eventCategory}|${eventTime}`;
-
-  useEffect(() => {
-    setTab(urlTab);
-  }, [urlTab]);
 
   const handleSelectTab = (nextTab: DirectoryTab) => {
     setTab(nextTab);
@@ -495,6 +497,19 @@ function EventsAndDirectoryContent() {
                           </a>
                         </p>
                       )}
+                      {biz.websiteUrl && (
+                        <p className="flex items-center gap-1.5 font-bold text-[#173FBE]">
+                          <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                          <a
+                            href={biz.websiteUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="hover:underline truncate"
+                          >
+                            {biz.websiteUrl.replace(/^https?:\/\//, "")}
+                          </a>
+                        </p>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -568,9 +583,22 @@ function EventsAndDirectoryContent() {
                 {ann.title}
               </h2>
               <p className="mt-1.5 text-sm text-[#5B6472]">{ann.summary}</p>
-              <p className="mt-3 text-xs font-bold text-[#173FBE]">
-                Issued by: {ann.issuer}
-              </p>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-bold text-[#173FBE]">
+                  Issued by: {ann.issuer}
+                </p>
+                {ann.sourceUrl && (
+                  <a
+                    href={ann.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-[#315CFF] hover:underline"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    Official Portal
+                  </a>
+                )}
+              </div>
             </div>
           ))}
         </div>

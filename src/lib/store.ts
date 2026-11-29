@@ -853,7 +853,7 @@ export function reviewRuntimePost(
   postId: string,
   update: {
     moderationStatus: ModerationStatus;
-    verificationTier: VerificationTier;
+    verificationTier?: VerificationTier;
     isBreaking?: boolean;
     moderationNotes?: string;
     reviewerId?: string;
@@ -864,7 +864,7 @@ export function reviewRuntimePost(
   if (!post) return null;
 
   post.moderationStatus = update.moderationStatus;
-  post.verificationTier = update.verificationTier;
+  post.verificationTier = update.verificationTier ?? post.verificationTier;
   if (typeof update.isBreaking === "boolean") {
     post.isBreaking = update.isBreaking;
   }

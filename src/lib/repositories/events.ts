@@ -56,10 +56,7 @@ export async function getEventsRepository(query: {
         }
       }
 
-      let req = supabaseClient
-        .from("local_events")
-        .select(
-          `
+      const baseSelect = `
           id,
           locality_id,
           title,
@@ -75,88 +72,103 @@ export async function getEventsRepository(query: {
           content_origin,
           created_at,
           locality:localities(name)
-        `,
-          { count: "exact" }
-        )
-        .order("starts_at", { ascending: true });
+        `;
+      const extendedSelect = `${baseSelect.trim()}, source_url`;
 
-      if (resolvedLocalityId && resolvedLocalityId !== "all") {
-        req = req.eq("locality_id", resolvedLocalityId);
+      const buildEventQuery = (selectClause: string) => {
+        let q = supabaseClient
+          .from("local_events")
+          .select(selectClause, { count: "exact" })
+          .order("starts_at", { ascending: true });
+
+        if (resolvedLocalityId && resolvedLocalityId !== "all") {
+          q = q.eq("locality_id", resolvedLocalityId);
+        }
+        if (query.eventId) q = q.eq("id", query.eventId);
+        if (query.category) q = q.eq("category", query.category);
+        if (!query.includeDrafts) q = q.eq("status", "published");
+        if (query.time === "upcoming") q = q.gte("starts_at", new Date().toISOString());
+        if (query.time === "past") q = q.lt("starts_at", new Date().toISOString());
+        if (query.time !== "all") q = q.neq("status", "cancelled");
+
+        const limit = query.limit ?? 20;
+        const offset = query.offset ?? 0;
+        return q.range(offset, offset + limit - 1);
+      };
+
+      let { data, error, count } = await buildEventQuery(extendedSelect);
+      if (
+        error &&
+        /does not exist|PGRST204|42703/i.test(`${error.code ?? ""} ${error.message}`)
+      ) {
+        ({ data, error, count } = await buildEventQuery(baseSelect));
       }
-      if (query.eventId) req = req.eq("id", query.eventId);
-      if (query.category) req = req.eq("category", query.category);
-      if (!query.includeDrafts) req = req.eq("status", "published");
-      if (query.time === "upcoming") req = req.gte("starts_at", new Date().toISOString());
-      if (query.time === "past") req = req.lt("starts_at", new Date().toISOString());
-      if (query.time !== "all") req = req.neq("status", "cancelled");
-
-      const limit = query.limit ?? 20;
-      const offset = query.offset ?? 0;
-      req = req.range(offset, offset + limit - 1);
-
-      const { data, error, count } = await req;
       if (error) throw new Error(error.message);
 
-      if (Array.isArray(data)) {
-        if (data.length === 0 && isDemoModeEnabled()) {
-          if (query.eventId) {
-            if (listStoreEvents().some((evt) => evt.id === query.eventId)) {
-              throw new Error("Fallback to sample store event");
-            }
-          } else {
-            let countReq = supabaseClient
-              .from("local_events")
-              .select("id", { count: "exact", head: true });
-            if (!query.includeDrafts) {
-              countReq = countReq.eq("status", "published");
-            }
-            const { count: totalInDb } = await countReq;
-            if ((totalInDb ?? 0) === 0) {
-              throw new Error("Fallback to sample pre-launch events");
-            }
-          }
-        }
+interface SupabaseEventRow {
+  id: string;
+  locality_id: string;
+  title: string;
+  description: string | null;
+  category: string;
+  starts_at: string;
+  ends_at: string | null;
+  venue: string;
+  organizer: string;
+  image_url: string | null;
+  status: "draft" | "published" | "cancelled";
+  rsvp_count: number | null;
+  source_url?: string | null;
+  content_origin?: "sample" | "real" | null;
+  locality?: { name: string } | Array<{ name: string }> | null;
+}
 
+      if (Array.isArray(data)) {
+        const eventRows = data as unknown as SupabaseEventRow[];
         const rsvpIds = new Set<string>();
-        if (query.userId && data.length > 0) {
+        if (query.userId && eventRows.length > 0) {
           const { data: rsvps, error: rsvpError } = await supabaseClient
             .from("event_rsvps")
             .select("event_id")
             .eq("user_id", query.userId)
-            .in("event_id", data.map((row: any) => row.id))
+            .in("event_id", eventRows.map((row) => row.id))
             .neq("status", "cancelled");
           if (rsvpError) throw new Error(rsvpError.message);
           rsvps?.forEach((row) => rsvpIds.add(row.event_id));
         }
-        const events: LocalEvent[] = data.map((row: any) => ({
-          id: row.id,
-          localityId: row.locality_id,
-          localityName: row.locality?.name ?? "Karavali",
-          title: row.title,
-          description: row.description ?? "",
-          category: row.category as PostCategory,
-          startsAt: row.starts_at,
-          endsAt: row.ends_at,
-          venue: row.venue,
-          organizer: row.organizer,
-          imageUrl: row.image_url,
-          status: row.status,
-          rsvpCount: row.rsvp_count ?? 0,
-          rsvpedByMe: rsvpIds.has(row.id),
-          contentOrigin: row.content_origin ?? "real",
-          isDemoData: row.content_origin === "sample",
-        }));
+        const events: LocalEvent[] = eventRows.map((row) => {
+          const loc = Array.isArray(row.locality) ? row.locality[0] : row.locality;
+          return {
+            id: row.id,
+            localityId: row.locality_id,
+            localityName: loc?.name ?? "Karavali",
+            title: row.title,
+            description: row.description ?? "",
+            category: row.category as PostCategory,
+            startsAt: row.starts_at,
+            endsAt: row.ends_at,
+            venue: row.venue,
+            organizer: row.organizer,
+            imageUrl: row.image_url,
+            status: row.status,
+            rsvpCount: row.rsvp_count ?? 0,
+            rsvpedByMe: rsvpIds.has(row.id),
+            sourceUrl: row.source_url ?? null,
+            contentOrigin: row.content_origin ?? "real",
+            isDemoData: row.content_origin === "sample",
+          };
+        });
 
         return { events, total: count ?? events.length, isDatabaseConnected: true };
       }
     } catch (error) {
-      if (!isDemoModeEnabled()) throw error;
+      throw error;
     }
   }
 
-  if (!isDemoModeEnabled()) {
+  if (isServerSupabaseConfigured() || !isDemoModeEnabled()) {
     throw new Error(
-      "Service Unavailable: Database connection failed and DEMO_MODE is disabled in this environment."
+      "Service Unavailable: Database connection failed and demo fallback is disabled when Supabase is configured."
     );
   }
 
@@ -315,9 +327,9 @@ export async function toggleEventRsvpRepository(eventId: string, userId: string)
     };
   }
 
-  if (!isDemoModeEnabled()) {
+  if (isServerSupabaseConfigured() || !isDemoModeEnabled()) {
     throw new Error(
-      "Service Unavailable: Database connection failed and DEMO_MODE is disabled in this environment."
+      "Service Unavailable: Database connection failed and demo fallback is disabled when Supabase is configured."
     );
   }
 

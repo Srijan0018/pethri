@@ -9,11 +9,13 @@ create policy "Civic reports private read"
   );
 
 drop policy if exists "Event RSVPs read" on public.event_rsvps;
+drop policy if exists "Event RSVPs read self" on public.event_rsvps;
 create policy "Event RSVPs read self"
   on public.event_rsvps for select
   using (auth.uid() = user_id);
 
 drop policy if exists "Follows read" on public.user_follows;
+drop policy if exists "Follows read self" on public.user_follows;
 create policy "Follows read self"
   on public.user_follows for select
   using (auth.uid() = follower_id);

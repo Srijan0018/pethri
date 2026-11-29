@@ -5,7 +5,11 @@ import {
   createSupabaseServerClient,
   isServerSupabaseConfigured,
 } from "@/lib/supabase/server";
-import { isValidCategory, sanitizeText } from "@/lib/repositories/validation";
+import {
+  isMissingColumnError,
+  isValidCategory,
+  sanitizeText,
+} from "@/lib/repositories/validation";
 
 export async function GET(
   req: NextRequest,
@@ -19,6 +23,12 @@ export async function GET(
       postId: id,
       includePending: Boolean(actor),
       viewerId: actor?.profile.id,
+      includeEditorialMetadata: Boolean(
+        actor &&
+          actor.authSource === "supabase" &&
+          actor.profile.role !== "citizen" &&
+          !actor.profile.isSuspended
+      ),
       limit: 1,
     });
     const post = posts[0];
@@ -98,6 +108,24 @@ export async function PATCH(
     }
 
     const body = await req.json();
+    if (body.moderationStatus === "approved") {
+      return NextResponse.json(
+        { error: "Publishing is a separate action. Use Approve & Publish after source verification." },
+        { status: 400 }
+      );
+    }
+    if ("sourceUrl" in body || "needsUrlVerification" in body) {
+      return NextResponse.json(
+        { error: "Source URL and verification status can only be changed through Verify Source." },
+        { status: 400 }
+      );
+    }
+    if ("verificationTier" in body) {
+      return NextResponse.json(
+        { error: "Verification tier can only be changed through the editorial verification workflow." },
+        { status: 400 }
+      );
+    }
     const updates: Record<string, unknown> = {
       reviewed_by: actor.profile.id,
       reviewed_at: new Date().toISOString(),
@@ -131,6 +159,31 @@ export async function PATCH(
         ? sanitizeText(body.sourceAttribution, 200)
         : null;
     }
+    if (typeof body.publisherName === "string") {
+      updates.publisher_name = body.publisherName.trim()
+        ? sanitizeText(body.publisherName, 200)
+        : null;
+    }
+    if (typeof body.originalPublishedAt === "string") {
+      updates.original_published_at = body.originalPublishedAt.trim() || null;
+    }
+    if (
+      body.contentLanguage === "en" ||
+      body.contentLanguage === "kn" ||
+      body.contentLanguage === "bilingual"
+    ) {
+      updates.content_language = body.contentLanguage;
+    }
+    if (
+      body.editorialClassification === "REAL" ||
+      body.editorialClassification === "SAMPLE" ||
+      body.editorialClassification === "UNVERIFIED"
+    ) {
+      updates.editorial_classification =
+        existing.content_origin === "sample"
+          ? "SAMPLE"
+          : body.editorialClassification;
+    }
     if (Array.isArray(body.tags)) {
       updates.tags = body.tags
         .slice(0, 10)
@@ -147,21 +200,9 @@ export async function PATCH(
       updates.is_breaking = body.isBreaking;
     }
     if (
-      body.verificationTier === "community" ||
-      body.verificationTier === "reviewed" ||
-      body.verificationTier === "verified"
-    ) {
-      // Never allow sample articles to be marked verified journalism
-      updates.verification_tier =
-        existing.content_origin === "sample" &&
-        body.verificationTier === "verified"
-          ? "community"
-          : body.verificationTier;
-    }
-    if (
       body.moderationStatus === "draft" ||
       body.moderationStatus === "pending" ||
-      body.moderationStatus === "approved" ||
+      body.moderationStatus === "rejected" ||
       body.moderationStatus === "archived"
     ) {
       updates.moderation_status = body.moderationStatus;
@@ -169,10 +210,24 @@ export async function PATCH(
         body.moderationStatus === "archived" ? new Date().toISOString() : null;
     }
 
-    const { error: updateError } = await supabase
+    let { error: updateError } = await supabase
       .from("posts")
       .update(updates)
       .eq("id", id);
+    if (isMissingColumnError(updateError)) {
+      const fallbackUpdates = { ...updates };
+      delete fallbackUpdates.source_url;
+      delete fallbackUpdates.publisher_name;
+      delete fallbackUpdates.original_published_at;
+      delete fallbackUpdates.verified_at;
+      delete fallbackUpdates.content_language;
+      delete fallbackUpdates.editorial_classification;
+      delete fallbackUpdates.needs_url_verification;
+      ({ error: updateError } = await supabase
+        .from("posts")
+        .update(fallbackUpdates)
+        .eq("id", id));
+    }
     if (updateError) {
       return NextResponse.json({ error: updateError.message }, { status: 400 });
     }
@@ -194,6 +249,7 @@ export async function PATCH(
       postId: id,
       includePending: true,
       viewerId: actor.profile.id,
+      includeEditorialMetadata: true,
       limit: 1,
     });
 

@@ -212,9 +212,7 @@ export default function SettingsPage() {
                   ? "Checking your sign-in status."
                   : authMode === "supabase"
                   ? `Signed in via Supabase Auth (${authEmail ?? currentUser.fullName})`
-                  : authMode === "demo"
-                    ? `Local Demo Preview (@${currentUser.username})`
-                    : "Sign in to comment, react, bookmark, and submit private news tips."}
+                  : "Sign in to comment, react, bookmark, and submit private news tips."}
               </p>
             </div>
           </div>
