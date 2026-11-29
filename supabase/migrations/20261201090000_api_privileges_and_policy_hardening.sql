@@ -1,6 +1,8 @@
 -- Depends on migrations 001-008, 20261128_editorial_research_attribution,
 -- 20261129_two_stage_editorial_workflow, 20261130_profiles_permissions, and
 -- 20261130180000_post_media_select_access. Apply only after 005 and 006 finish.
+-- Deploy the code that omits post_media.storage_path before applying this
+-- migration, because this migration revokes that column's SELECT privilege.
 
 alter table public.local_events enable row level security;
 alter table public.event_media enable row level security;
@@ -23,7 +25,10 @@ drop policy if exists "Events public read" on public.local_events;
 drop policy if exists "Events published read" on public.local_events;
 create policy "Events published read"
   on public.local_events for select
-  using (status = 'published' or public.is_editorial_staff(auth.uid()));
+  using (
+    status = 'published'
+    or public.has_reporter_permission(auth.uid(), 'events')
+  );
 
 drop policy if exists "Events editorial write" on public.local_events;
 drop policy if exists "Events authorised manage" on public.local_events;
@@ -48,7 +53,7 @@ create policy "Event media published read"
       from public.local_events e
       where e.id = event_id and e.status = 'published'
     )
-    or public.is_editorial_staff(auth.uid())
+    or public.has_reporter_permission(auth.uid(), 'events')
   );
 
 drop policy if exists "Event media staff manage" on public.event_media;
@@ -128,6 +133,16 @@ grant update (
   locality_id, title, description, category, starts_at, ends_at, venue,
   organizer, image_url, status, updated_at
 ) on table public.local_events to authenticated;
+
+-- Remove inherited table-wide access and the no-longer-needed storage path
+-- projection; RLS still controls which media rows are visible.
+revoke select on table public.post_media from public, anon, authenticated;
+revoke select (storage_path)
+  on table public.post_media from public, anon, authenticated;
+grant select (
+  id, post_id, media_type, public_url, poster_url, aspect_ratio,
+  duration_seconds, sort_order
+) on table public.post_media to anon, authenticated;
 
 grant insert (
   post_id, media_type, storage_path, public_url, poster_url, aspect_ratio,
@@ -294,12 +309,28 @@ grant insert (
 -- FROM pg_policies
 -- WHERE schemaname = 'public' AND tablename IN
 --   ('local_events','event_media','post_media','comments','post_corrections',
---    'event_rsvps','user_follows','topic_follows','civic_reports');
+--    'event_rsvps','user_follows','topic_follows','civic_reports',
+--    'user_locality_preferences','notifications');
+-- SELECT grantee, table_name, privilege_type
+-- FROM information_schema.table_privileges
+-- WHERE table_schema = 'public'
+--   AND upper(grantee) IN ('PUBLIC','ANON','AUTHENTICATED')
+--   AND table_name IN
+--     ('posts','post_media','post_corrections','comments','local_events',
+--      'user_locality_preferences','notifications')
+-- ORDER BY table_name, grantee, privilege_type;
 -- SELECT grantee, table_name, column_name, privilege_type
 -- FROM information_schema.column_privileges
--- WHERE table_schema = 'public' AND grantee IN ('anon','authenticated')
---   AND table_name IN ('local_events','post_media','profiles','reporter_permissions')
+-- WHERE table_schema = 'public'
+--   AND upper(grantee) IN ('PUBLIC','ANON','AUTHENTICATED')
+--   AND table_name IN
+--     ('local_events','post_media','post_corrections','comments',
+--      'user_locality_preferences','notifications','profiles','reporter_permissions')
 -- ORDER BY table_name, grantee, column_name, privilege_type;
 -- SELECT id, role, role_slug
 -- FROM public.profiles
 -- WHERE role_slug IS DISTINCT FROM role::text;
+-- SELECT id
+-- FROM public.posts
+-- WHERE share_precise_location = false
+--   AND (precise_lat IS NOT NULL OR precise_lng IS NOT NULL);

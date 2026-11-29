@@ -244,7 +244,7 @@ export async function getPostsRepository(query: ListPostsQuery) {
           created_at,
           author:profiles!posts_author_id_fkey(id, username, full_name, avatar_url, role, is_verified_reporter),
           locality:localities!posts_locality_id_fkey(id, name),
-          media:post_media(id, media_type, storage_path, public_url, poster_url, aspect_ratio, duration_seconds, sort_order),
+          media:post_media(id, media_type, public_url, poster_url, aspect_ratio, duration_seconds, sort_order),
           corrections:post_corrections(id, summary, corrected_by, created_at),
           comments:comments(id, post_id, author_id, content, created_at, author:profiles!comments_author_id_fkey(username, full_name, avatar_url))
         `;
