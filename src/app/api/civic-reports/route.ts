@@ -3,8 +3,9 @@ import { Buffer } from "node:buffer";
 import { NextRequest, NextResponse } from "next/server";
 import {
   hasActorPermission,
-  resolveRequestActor,
+  resolveRequestActorForApi,
 } from "@/lib/server-auth";
+import { serviceUnavailableResponse } from "@/lib/api-errors";
 import {
   submitCivicReportRepository,
   submitNewsTipRepository,
@@ -104,7 +105,7 @@ async function savePrivateEvidence(
       const { error: uploadError } = await supabase.storage
         .from("private-tip-evidence")
         .upload(storagePath, content, { contentType: mimeType, upsert: false });
-      if (uploadError) throw new Error(uploadError.message);
+      if (uploadError) throw uploadError;
       storedPaths.push(storagePath);
       rows.push({
         uploaded_by: actorId,
@@ -120,15 +121,16 @@ async function savePrivateEvidence(
     const table =
       recordType === "tip" ? "news_tip_attachments" : "civic_report_attachments";
     const { error } = await supabase.from(table).insert(rows);
-    if (error) throw new Error(error.message);
+    if (error) throw error;
   } catch (error) {
     if (storedPaths.length > 0) {
       const { error: cleanupError } = await supabase.storage
         .from("private-tip-evidence")
         .remove(storedPaths);
       if (cleanupError) {
-        const cause = error instanceof Error ? error.message : "Evidence upload failed.";
-        throw new Error(`${cause}; evidence cleanup failed: ${cleanupError.message}`);
+        console.error("Private civic evidence cleanup failed", {
+          code: cleanupError.statusCode ?? "unknown",
+        });
       }
     }
     throw error;
@@ -177,7 +179,9 @@ async function readBoundedJson(
 }
 
 export async function GET(req: NextRequest) {
-  const actor = await resolveRequestActor(req);
+  const resolution = await resolveRequestActorForApi(req);
+  if (resolution.response) return resolution.response;
+  const actor = resolution.actor;
   if (!actor) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   }
@@ -199,7 +203,7 @@ export async function GET(req: NextRequest) {
   }
   const { data, error } = await query.limit(100);
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 503 });
+    return serviceUnavailableResponse("civic_reports.read", error);
   }
 
   const localityIds = [...new Set((data ?? []).map((report) => report.locality_id))];
@@ -207,48 +211,53 @@ export async function GET(req: NextRequest) {
     ? await supabase.from("localities").select("id, name").in("id", localityIds)
     : { data: [], error: null };
   if (localityError) {
-    return NextResponse.json({ error: localityError.message }, { status: 503 });
+    return serviceUnavailableResponse("civic_reports.localities.read", localityError);
   }
   const localityNames = new Map((localities ?? []).map((locality) => [locality.id, locality.name]));
 
-  const reports = await Promise.all(
-    (data ?? []).map(async (report) => {
-      const attachments = await Promise.all(
-        (report.attachments ?? []).map(async (attachment) => {
-          const { data: signed, error: signedError } = await supabase.storage
-            .from("private-tip-evidence")
-            .createSignedUrl(attachment.storage_path, 60);
-          if (signedError) throw new Error(signedError.message);
-          return {
-            id: attachment.id,
-            fileName: attachment.file_name,
-            mimeType: attachment.mime_type,
-            fileSizeBytes: attachment.file_size_bytes,
-            url: signed.signedUrl,
-          };
-        })
-      );
-      return {
-        id: report.id,
-        localityId: report.locality_id,
-        assignedTo: report.assigned_to,
-        localityName: localityNames.get(report.locality_id) ?? "",
-        title: report.title,
-        description: report.description,
-        severity: report.severity,
-        status: report.status,
-        isPublicVerified: report.is_public_verified,
-        verifiedAt: report.verified_at,
-        officialAcknowledgedAt: report.official_acknowledged_at,
-        authorityName: report.authority_name,
-        resolutionNotes: report.resolution_notes,
-        createdAt: report.created_at,
-        updatedAt: report.updated_at,
-        history: report.history ?? [],
-        attachments,
-      };
-    })
-  );
+  let reports;
+  try {
+    reports = await Promise.all(
+      (data ?? []).map(async (report) => {
+        const attachments = await Promise.all(
+          (report.attachments ?? []).map(async (attachment) => {
+            const { data: signed, error: signedError } = await supabase.storage
+              .from("private-tip-evidence")
+              .createSignedUrl(attachment.storage_path, 60);
+            if (signedError) throw signedError;
+            return {
+              id: attachment.id,
+              fileName: attachment.file_name,
+              mimeType: attachment.mime_type,
+              fileSizeBytes: attachment.file_size_bytes,
+              url: signed.signedUrl,
+            };
+          })
+        );
+        return {
+          id: report.id,
+          localityId: report.locality_id,
+          assignedTo: report.assigned_to,
+          localityName: localityNames.get(report.locality_id) ?? "",
+          title: report.title,
+          description: report.description,
+          severity: report.severity,
+          status: report.status,
+          isPublicVerified: report.is_public_verified,
+          verifiedAt: report.verified_at,
+          officialAcknowledgedAt: report.official_acknowledged_at,
+          authorityName: report.authority_name,
+          resolutionNotes: report.resolution_notes,
+          createdAt: report.created_at,
+          updatedAt: report.updated_at,
+          history: report.history ?? [],
+          attachments,
+        };
+      })
+    );
+  } catch (error) {
+    return serviceUnavailableResponse("civic_reports.attachments.sign", error);
+  }
   return NextResponse.json({ reports });
 }
 
@@ -260,7 +269,9 @@ export async function POST(req: NextRequest) {
       { status: 429, headers: { "Retry-After": "60" } }
     );
   }
-  const actor = await resolveRequestActor(req);
+  const resolution = await resolveRequestActorForApi(req);
+  if (resolution.response) return resolution.response;
+  const actor = resolution.actor;
   if (!actor) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   }
@@ -357,7 +368,7 @@ export async function POST(req: NextRequest) {
       {
         submission: {
           id: record.id,
-          title: record.title ?? record.headline,
+          title: "title" in record ? record.title : record.headline,
           status: record.status ?? "submitted",
           localityId,
           category,
@@ -368,10 +379,7 @@ export async function POST(req: NextRequest) {
       { status: 201 }
     );
   } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Unable to submit privately." },
-      { status: 503 }
-    );
+    return serviceUnavailableResponse("civic_reports.submit", error);
   }
 }
 
@@ -383,7 +391,9 @@ export async function PATCH(req: NextRequest) {
       { status: 429, headers: { "Retry-After": "60" } }
     );
   }
-  const actor = await resolveRequestActor(req);
+  const resolution = await resolveRequestActorForApi(req);
+  if (resolution.response) return resolution.response;
+  const actor = resolution.actor;
   if (!actor) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   if (!hasActorPermission(actor, "tip_review")) {
     return NextResponse.json({ error: "Civic report review permission required." }, { status: 403 });
@@ -409,7 +419,7 @@ export async function PATCH(req: NextRequest) {
     .eq("id", reportId)
     .maybeSingle();
   if (currentError) {
-    return NextResponse.json({ error: currentError.message }, { status: 503 });
+    return serviceUnavailableResponse("civic_reports.review.lookup", currentError);
   }
   if (!current) return NextResponse.json({ error: "Report not found." }, { status: 404 });
   const nextStatus: Record<string, string> = {
@@ -452,7 +462,7 @@ export async function PATCH(req: NextRequest) {
       .eq("id", assignedTo)
       .maybeSingle();
     if (assigneeError) {
-      return NextResponse.json({ error: assigneeError.message }, { status: 503 });
+      return serviceUnavailableResponse("civic_reports.assignee.read", assigneeError);
     }
     if (
       !assignee ||
@@ -483,7 +493,7 @@ export async function PATCH(req: NextRequest) {
     .select("id, status, is_public_verified, verified_at, official_acknowledged_at, authority_name, assigned_to")
     .maybeSingle();
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 503 });
+    return serviceUnavailableResponse("civic_reports.review.update", error);
   }
   if (!data) return NextResponse.json({ error: "Report not found." }, { status: 404 });
   return NextResponse.json({ report: data });

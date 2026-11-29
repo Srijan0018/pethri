@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { resolveRequestActor } from "@/lib/server-auth";
+import { resolveRequestActorForApi } from "@/lib/server-auth";
+import { serviceUnavailableResponse } from "@/lib/api-errors";
 import { listReportsRepository, submitContentFlagRepository } from "@/lib/repositories/reports";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 export async function GET(req: NextRequest) {
-  const actor = await resolveRequestActor(req);
+  const resolution = await resolveRequestActorForApi(req);
+  if (resolution.response) return resolution.response;
+  const actor = resolution.actor;
   const isStaff = Boolean(
     actor && !actor.profile.isSuspended && actor.profile.role !== "citizen"
   );
@@ -18,10 +21,7 @@ export async function GET(req: NextRequest) {
     const result = await listReportsRepository();
     return NextResponse.json(result);
   } catch (err: unknown) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to list reports." },
-      { status: 503 }
-    );
+    return serviceUnavailableResponse("content_reports.read", err);
   }
 }
 
@@ -36,7 +36,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const actor = await resolveRequestActor(req);
+    const resolution = await resolveRequestActorForApi(req);
+    if (resolution.response) return resolution.response;
+    const actor = resolution.actor;
     if (!actor) {
       return NextResponse.json(
         { error: "Unauthorized: sign in to submit a report." },
@@ -68,9 +70,9 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(result, { status: 201 });
   } catch (err: unknown) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Malformed request" },
-      { status: 400 }
-    );
+    if (err instanceof SyntaxError) {
+      return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+    }
+    return serviceUnavailableResponse("content_reports.submit", err);
   }
 }

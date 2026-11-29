@@ -103,7 +103,7 @@ export async function getEventsRepository(query: {
       ) {
         ({ data, error, count } = await buildEventQuery(baseSelect));
       }
-      if (error) throw new Error(error.message);
+      if (error) throw error;
 
 interface SupabaseEventRow {
   id: string;
@@ -133,7 +133,7 @@ interface SupabaseEventRow {
             .eq("user_id", query.userId)
             .in("event_id", eventRows.map((row) => row.id))
             .neq("status", "cancelled");
-          if (rsvpError) throw new Error(rsvpError.message);
+          if (rsvpError) throw rsvpError;
           rsvps?.forEach((row) => rsvpIds.add(row.event_id));
         }
         const events: LocalEvent[] = eventRows.map((row) => {
@@ -232,7 +232,7 @@ export async function createEventRepository(
     })
     .select("id")
     .single();
-  if (error) throw new Error(error.message);
+  if (error) throw error;
   const result = await getEventsRepository({
     eventId: data.id,
     includeDrafts: true,
@@ -269,7 +269,7 @@ export async function updateEventRepository(
     .from("local_events")
     .update(update)
     .eq("id", eventId);
-  if (error) throw new Error(error.message);
+  if (error) throw error;
   const result = await getEventsRepository({
     eventId,
     includeDrafts: true,
@@ -287,7 +287,7 @@ export async function cancelEventRepository(eventId: string) {
     .from("local_events")
     .update({ status: "cancelled", updated_at: new Date().toISOString() })
     .eq("id", eventId);
-  if (error) throw new Error(error.message);
+  if (error) throw error;
   return { cancelled: true };
 }
 
@@ -308,7 +308,7 @@ export async function toggleEventRsvpRepository(eventId: string, userId: string)
         .eq("event_id", eventId)
         .eq("user_id", userId)
         .maybeSingle();
-    if (lookupError) throw new Error(lookupError.message);
+    if (lookupError) throw lookupError;
     const result = existing
       ? await supabaseClient
           .from("event_rsvps")
@@ -318,7 +318,7 @@ export async function toggleEventRsvpRepository(eventId: string, userId: string)
       : await supabaseClient
           .from("event_rsvps")
           .insert({ event_id: eventId, user_id: userId, status: "going" });
-    if (result.error) throw new Error(result.error.message);
+    if (result.error) throw result.error;
     const refreshed = await getEventsRepository({ time: "all", userId, limit: 50 });
     return {
       event: refreshed.events.find((event) => event.id === eventId),

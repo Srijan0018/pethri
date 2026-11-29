@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   hasActorPermission,
-  resolveRequestActor,
+  resolveRequestActorForApi,
 } from "@/lib/server-auth";
+import { serviceUnavailableResponse } from "@/lib/api-errors";
 import {
   createSupabaseServerClient,
   isServerSupabaseConfigured,
@@ -23,7 +24,9 @@ import {
 } from "@/lib/store";
 
 export async function GET(req: NextRequest) {
-  const actor = await resolveRequestActor(req);
+  const resolution = await resolveRequestActorForApi(req);
+  if (resolution.response) return resolution.response;
+  const actor = resolution.actor;
   const isStaff = Boolean(
     actor &&
       !actor.profile.isSuspended &&
@@ -42,7 +45,13 @@ export async function GET(req: NextRequest) {
     if (!supabase) {
       return NextResponse.json({ error: "Editorial data unavailable." }, { status: 503 });
     }
-    const [profileResult, permissionResult, reportsResult, moderationResult] = await Promise.all([
+    let reportsResult;
+    try {
+      reportsResult = await listReportsRepository();
+    } catch (error) {
+      return serviceUnavailableResponse("editorial.content_reports.read", error);
+    }
+    const [profileResult, permissionResult, moderationResult] = await Promise.all([
       supabase
         .from("profiles")
         .select("id, username, full_name, avatar_url, bio, role, home_locality_id, is_verified_reporter, is_suspended, followers_count, created_at")
@@ -51,7 +60,6 @@ export async function GET(req: NextRequest) {
       supabase
         .from("reporter_permissions")
         .select("profile_id, can_publish_articles, can_upload_official_media, can_start_broadcasts, can_publish_breaking, can_moderate_comments, can_manage_events, can_review_tips"),
-      listReportsRepository(),
       supabase
         .from("moderation_logs")
         .select("id, target_type, target_id, action, previous_status, new_status, notes, moderator_id, moderator_role, source_url, evidence_note, created_at")
@@ -60,20 +68,20 @@ export async function GET(req: NextRequest) {
         .limit(200),
     ]);
     if (profileResult.error) {
-      return NextResponse.json({ error: profileResult.error.message }, { status: 503 });
+      return serviceUnavailableResponse("editorial.profiles.read", profileResult.error);
     }
     if (permissionResult.error) {
-      return NextResponse.json({ error: permissionResult.error.message }, { status: 503 });
+      return serviceUnavailableResponse("editorial.permissions.read", permissionResult.error);
     }
     if (moderationResult.error) {
-      return NextResponse.json({ error: moderationResult.error.message }, { status: 503 });
+      return serviceUnavailableResponse("editorial.audit.read", moderationResult.error);
     }
     const localityIds = [...new Set((profileResult.data ?? []).flatMap((profile) => profile.home_locality_id ? [profile.home_locality_id] : []))];
     const { data: localities, error: localityError } = localityIds.length
       ? await supabase.from("localities").select("id, name").in("id", localityIds)
       : { data: [], error: null };
     if (localityError) {
-      return NextResponse.json({ error: localityError.message }, { status: 503 });
+      return serviceUnavailableResponse("editorial.localities.read", localityError);
     }
     const localityNames = new Map((localities ?? []).map((locality) => [locality.id, locality.name]));
     const reporterPermissions = Object.fromEntries(
@@ -147,7 +155,9 @@ export async function PATCH(req: NextRequest) {
       );
     }
 
-    const actor = await resolveRequestActor(req);
+    const resolution = await resolveRequestActorForApi(req);
+    if (resolution.response) return resolution.response;
+    const actor = resolution.actor;
     if (!actor) {
       return NextResponse.json(
         { error: "Unauthorized: sign in to perform editorial actions." },
@@ -201,7 +211,7 @@ export async function PATCH(req: NextRequest) {
           })
           .eq("id", body.postId);
         if (updateError) {
-          return NextResponse.json({ error: updateError.message }, { status: 400 });
+          return serviceUnavailableResponse("editorial.post_review.update", updateError);
         }
         const refreshed = await getPostsRepository({
           postId: body.postId,
@@ -249,7 +259,7 @@ export async function PATCH(req: NextRequest) {
             corrected_by: actorId,
           });
         if (corrError) {
-          return NextResponse.json({ error: corrError.message }, { status: 400 });
+          return serviceUnavailableResponse("editorial.correction.insert", corrError);
         }
         const refreshed = await getPostsRepository({
           postId: body.postId,
@@ -293,7 +303,7 @@ export async function PATCH(req: NextRequest) {
           .select("id, post_id, reason, details, status, created_at")
           .maybeSingle();
         if (repError) {
-          return NextResponse.json({ error: repError.message }, { status: 400 });
+          return serviceUnavailableResponse("editorial.report.update", repError);
         }
         if (!updated) {
           return NextResponse.json({ error: "Report not found" }, { status: 404 });
@@ -348,12 +358,12 @@ export async function PATCH(req: NextRequest) {
           .eq("id", body.userId)
           .select("id, username, full_name, avatar_url, bio, role, home_locality_id, is_verified_reporter, is_suspended, followers_count, created_at")
           .maybeSingle();
-        if (error) throw new Error(error.message);
+        if (error) throw error;
         if (!updated) return NextResponse.json({ error: "Profile not found." }, { status: 404 });
         const { data: locality, error: localityError } = updated.home_locality_id
           ? await supabase.from("localities").select("name").eq("id", updated.home_locality_id).maybeSingle()
           : { data: null, error: null };
-        if (localityError) throw new Error(localityError.message);
+        if (localityError) throw localityError;
         return NextResponse.json({
           profile: {
             id: updated.id,
@@ -410,7 +420,7 @@ export async function PATCH(req: NextRequest) {
           .select("id, role")
           .eq("id", body.userId)
           .maybeSingle();
-        if (targetError) throw new Error(targetError.message);
+        if (targetError) throw targetError;
         if (!target) return NextResponse.json({ error: "Target profile not found." }, { status: 404 });
         if (target.role !== "correspondent" && target.role !== "journalist") {
           return NextResponse.json({ error: "Individual permissions apply only to Reporter accounts." }, { status: 400 });
@@ -449,11 +459,11 @@ export async function PATCH(req: NextRequest) {
             updates,
             { onConflict: "profile_id" }
           );
-        if (updateError) throw new Error(updateError.message);
+        if (updateError) throw updateError;
         const { data: allPermissions, error: listError } = await supabase
           .from("reporter_permissions")
           .select("profile_id, can_publish_articles, can_upload_official_media, can_start_broadcasts, can_publish_breaking, can_moderate_comments, can_manage_events, can_review_tips");
-        if (listError) throw new Error(listError.message);
+        if (listError) throw listError;
         const reporterPermissions = Object.fromEntries(
           (allPermissions ?? []).map((permission) => [
             permission.profile_id,
@@ -499,10 +509,9 @@ export async function PATCH(req: NextRequest) {
       { status: 400 }
     );
   } catch (error) {
-    console.error("Editorial operation failed:", error);
-    return NextResponse.json(
-      { error: "Editorial operation failed. Please try again." },
-      { status: 500 }
-    );
+    if (error instanceof SyntaxError) {
+      return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+    }
+    return serviceUnavailableResponse("editorial.patch", error);
   }
 }

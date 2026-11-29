@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { resolveRequestActor } from "@/lib/server-auth";
+import { resolveRequestActorForApi } from "@/lib/server-auth";
+import { serviceUnavailableResponse } from "@/lib/api-errors";
 import { isDemoModeEnabled } from "@/lib/server-config";
 import {
   createSupabaseServerClient,
@@ -10,7 +11,9 @@ const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export async function GET(req: NextRequest) {
-  const actor = await resolveRequestActor(req);
+  const resolution = await resolveRequestActorForApi(req);
+  if (resolution.response) return resolution.response;
+  const actor = resolution.actor;
   if (!actor) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   }
@@ -30,7 +33,7 @@ export async function GET(req: NextRequest) {
     .eq("user_id", actor.profile.id)
     .maybeSingle();
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 503 });
+    return serviceUnavailableResponse("preferences.read", error);
   }
   const [localityFollowsResult, topicFollowsResult] = await Promise.all([
     supabase
@@ -43,15 +46,15 @@ export async function GET(req: NextRequest) {
       .eq("user_id", actor.profile.id),
   ]);
   if (localityFollowsResult.error) {
-    return NextResponse.json(
-      { error: localityFollowsResult.error.message },
-      { status: 503 }
+    return serviceUnavailableResponse(
+      "preferences.locality_follows",
+      localityFollowsResult.error
     );
   }
   if (topicFollowsResult.error) {
-    return NextResponse.json(
-      { error: topicFollowsResult.error.message },
-      { status: 503 }
+    return serviceUnavailableResponse(
+      "preferences.topic_follows",
+      topicFollowsResult.error
     );
   }
 
@@ -68,7 +71,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function PUT(req: NextRequest) {
-  const actor = await resolveRequestActor(req);
+  const resolution = await resolveRequestActorForApi(req);
+  if (resolution.response) return resolution.response;
+  const actor = resolution.actor;
   if (!actor) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   }
@@ -120,7 +125,7 @@ export async function PUT(req: NextRequest) {
     { onConflict: "user_id" }
   );
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 503 });
+    return serviceUnavailableResponse("preferences.update", error);
   }
 
   return NextResponse.json({

@@ -58,7 +58,7 @@ export async function submitNewsTipRepository(params: {
           precise_lng: params.sharePreciseLocation ? params.preciseLng : null,
           status: "submitted",
         })
-        .select()
+        .select("id, headline, status")
         .single();
 
       if (!error && tip) {
@@ -76,19 +76,17 @@ export async function submitNewsTipRepository(params: {
           const { error: attError } = await supabaseClient
             .from("news_tip_attachments")
             .insert(attachmentRows);
-          if (attError) throw new Error(attError.message);
+          if (attError) throw attError;
         }
 
         return { tip, isDatabaseConnected: true };
       }
       if (error && !isDemoModeEnabled()) {
-        throw new Error(error.message);
+        throw error;
       }
     } catch (error) {
       if (!isDemoModeEnabled()) {
-        throw error instanceof Error
-          ? error
-          : new Error("Unable to submit news tip.");
+        throw error;
       }
     }
   }
@@ -164,20 +162,18 @@ export async function submitCivicReportRepository(params: {
           precise_lng: params.sharePreciseLocation ? params.preciseLng : null,
           status: "submitted",
         })
-        .select()
+        .select("id, title, status")
         .single();
 
       if (!error && report) {
         return { report, isDatabaseConnected: true };
       }
       if (error && !isDemoModeEnabled()) {
-        throw new Error(error.message);
+        throw error;
       }
     } catch (error) {
       if (!isDemoModeEnabled()) {
-        throw error instanceof Error
-          ? error
-          : new Error("Unable to submit civic report.");
+        throw error;
       }
     }
   }
@@ -230,20 +226,19 @@ export async function submitContentFlagRepository(params: {
           details: sanitizeText(params.details, 2000),
           status: "open",
         })
-        .select()
+        .select("id, post_id, reason, details, status, created_at")
         .single();
 
-      if (!error && data) {
+      if (error) throw error;
+      if (data) {
         return { report: data, isDatabaseConnected: true };
       }
       if (error && !isDemoModeEnabled()) {
-        throw new Error(error.message);
+        throw error;
       }
     } catch (error) {
       if (!isDemoModeEnabled()) {
-        throw error instanceof Error
-          ? error
-          : new Error("Unable to submit report.");
+        throw error;
       }
     }
   }
@@ -299,8 +294,8 @@ export async function listReportsRepository() {
         });
         return { reports, isDatabaseConnected: true };
       }
-    } catch {
-      // Supabase query failed
+    } catch (error) {
+      if (!isDemoModeEnabled()) throw error;
     }
   }
 

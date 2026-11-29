@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { hasActorPermission, resolveRequestActor } from "@/lib/server-auth";
+import {
+  hasActorPermission,
+  resolveRequestActorForApi,
+} from "@/lib/server-auth";
+import { serviceUnavailableResponse } from "@/lib/api-errors";
 import { getPostsRepository } from "@/lib/repositories/posts";
 import {
   createSupabaseServerClient,
@@ -17,7 +21,9 @@ export async function GET(
 ) {
   try {
     const { id } = await context.params;
-    const actor = await resolveRequestActor(req);
+    const resolution = await resolveRequestActorForApi(req);
+    if (resolution.response) return resolution.response;
+    const actor = resolution.actor;
 
     const { posts } = await getPostsRepository({
       postId: id,
@@ -26,8 +32,7 @@ export async function GET(
       includeEditorialMetadata: Boolean(
         actor &&
           actor.authSource === "supabase" &&
-          actor.profile.role !== "citizen" &&
-          !actor.profile.isSuspended
+          hasActorPermission(actor, "tip_review")
       ),
       limit: 1,
     });
@@ -54,10 +59,7 @@ export async function GET(
 
     return NextResponse.json({ post, related });
   } catch (err: unknown) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to load article." },
-      { status: 503 }
-    );
+    return serviceUnavailableResponse("posts.detail.read", err);
   }
 }
 
@@ -67,7 +69,9 @@ export async function PATCH(
 ) {
   try {
     const { id } = await context.params;
-    const actor = await resolveRequestActor(req);
+    const resolution = await resolveRequestActorForApi(req);
+    if (resolution.response) return resolution.response;
+    const actor = resolution.actor;
     if (!actor) {
       return NextResponse.json({ error: "Authentication required." }, { status: 401 });
     }
@@ -101,7 +105,7 @@ export async function PATCH(
       .eq("id", id)
       .maybeSingle();
     if (lookupError) {
-      return NextResponse.json({ error: lookupError.message }, { status: 400 });
+      return serviceUnavailableResponse("posts.detail.lookup", lookupError);
     }
     if (!existing) {
       return NextResponse.json({ error: "Article not found." }, { status: 404 });
@@ -229,13 +233,22 @@ export async function PATCH(
         .eq("id", id));
     }
     if (updateError) {
-      return NextResponse.json({ error: updateError.message }, { status: 400 });
+      return serviceUnavailableResponse("posts.detail.update", updateError);
     }
 
     if (typeof body.imageUrl === "string" && body.imageUrl.trim()) {
       const cleanUrl = body.imageUrl.trim();
-      await supabase.from("post_media").delete().eq("post_id", id);
-      await supabase.from("post_media").insert({
+      const { error: deleteMediaError } = await supabase
+        .from("post_media")
+        .delete()
+        .eq("post_id", id);
+      if (deleteMediaError) {
+        return NextResponse.json(
+          { error: "Article media could not be updated." },
+          { status: 503 }
+        );
+      }
+      const { error: insertMediaError } = await supabase.from("post_media").insert({
         post_id: id,
         media_type: "image",
         storage_path: cleanUrl,
@@ -243,6 +256,12 @@ export async function PATCH(
         aspect_ratio: "16:9",
         sort_order: 0,
       });
+      if (insertMediaError) {
+        return NextResponse.json(
+          { error: "Article media could not be updated." },
+          { status: 503 }
+        );
+      }
     }
 
     const refreshed = await getPostsRepository({
@@ -255,9 +274,9 @@ export async function PATCH(
 
     return NextResponse.json({ post: refreshed.posts[0] });
   } catch (err: unknown) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to update article." },
-      { status: 400 }
-    );
+    if (err instanceof SyntaxError) {
+      return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+    }
+    return serviceUnavailableResponse("posts.detail.patch", err);
   }
 }

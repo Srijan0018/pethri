@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { resolveRequestActor, hasActorPermission } from "@/lib/server-auth";
+import {
+  resolveRequestActor,
+  resolveRequestActorForApi,
+  hasActorPermission,
+} from "@/lib/server-auth";
+import { serviceUnavailableResponse } from "@/lib/api-errors";
 import {
   cancelEventRepository,
   createEventRepository,
@@ -72,7 +77,9 @@ function validateEventInput(body: Record<string, unknown>, partial = false) {
 
 export async function GET(req: NextRequest) {
   try {
-    const actor = await resolveRequestActor(req);
+    const resolution = await resolveRequestActorForApi(req);
+    if (resolution.response) return resolution.response;
+    const actor = resolution.actor;
     const includeDrafts = req.nextUrl.searchParams.get("includeDrafts") === "true";
     if (includeDrafts && !canManageEvents(actor)) {
       return NextResponse.json({ error: "Authorised staff access required." }, { status: actor ? 403 : 401 });
@@ -104,10 +111,7 @@ export async function GET(req: NextRequest) {
           : { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60" },
     });
   } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Unable to load events." },
-      { status: 503 }
-    );
+    return serviceUnavailableResponse("events.read", error);
   }
 }
 
@@ -116,7 +120,9 @@ export async function POST(req: NextRequest) {
   if (!checkRateLimit(`events-write:${ip}`, 20, 60).success) {
     return NextResponse.json({ error: "Too many event updates. Try again shortly." }, { status: 429 });
   }
-  const actor = await resolveRequestActor(req);
+  const resolution = await resolveRequestActorForApi(req);
+  if (resolution.response) return resolution.response;
+  const actor = resolution.actor;
   if (!actor) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   if (!canManageEvents(actor)) {
     return NextResponse.json({ error: "Event management permission required." }, { status: 403 });
@@ -138,15 +144,14 @@ export async function POST(req: NextRequest) {
     );
     return NextResponse.json({ event }, { status: 201 });
   } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Unable to create event." },
-      { status: 503 }
-    );
+    return serviceUnavailableResponse("events.create", error);
   }
 }
 
 export async function PATCH(req: NextRequest) {
-  const actor = await resolveRequestActor(req);
+  const resolution = await resolveRequestActorForApi(req);
+  if (resolution.response) return resolution.response;
+  const actor = resolution.actor;
   if (!actor) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   if (!canManageEvents(actor)) {
     return NextResponse.json({ error: "Event management permission required." }, { status: 403 });
@@ -167,15 +172,14 @@ export async function PATCH(req: NextRequest) {
     const event = await updateEventRepository(eventId, validated.input);
     return NextResponse.json({ event });
   } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Unable to update event." },
-      { status: 503 }
-    );
+    return serviceUnavailableResponse("events.update", error);
   }
 }
 
 export async function DELETE(req: NextRequest) {
-  const actor = await resolveRequestActor(req);
+  const resolution = await resolveRequestActorForApi(req);
+  if (resolution.response) return resolution.response;
+  const actor = resolution.actor;
   if (!actor) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   if (!canManageEvents(actor)) {
     return NextResponse.json({ error: "Event management permission required." }, { status: 403 });
@@ -185,9 +189,6 @@ export async function DELETE(req: NextRequest) {
   try {
     return NextResponse.json(await cancelEventRepository(eventId));
   } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Unable to cancel event." },
-      { status: 503 }
-    );
+    return serviceUnavailableResponse("events.cancel", error);
   }
 }

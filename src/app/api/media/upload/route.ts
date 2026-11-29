@@ -1,6 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { hasActorPermission, resolveRequestActor } from "@/lib/server-auth";
+import {
+  hasActorPermission,
+  resolveRequestActorForApi,
+} from "@/lib/server-auth";
 import {
   createSupabaseServerClient,
   isServerSupabaseConfigured,
@@ -15,7 +18,9 @@ const ALLOWED_MIME = new Set([
 ]);
 
 export async function POST(req: NextRequest) {
-  const actor = await resolveRequestActor(req);
+  const resolution = await resolveRequestActorForApi(req);
+  if (resolution.response) return resolution.response;
+  const actor = resolution.actor;
   if (!actor) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   }
@@ -71,14 +76,17 @@ export async function POST(req: NextRequest) {
       .upload(storagePath, buffer, { contentType: mime, upsert: false });
 
     if (uploadError) {
-      return NextResponse.json({ error: uploadError.message }, { status: 400 });
+      console.error("Editorial media upload failed", {
+        code: uploadError.statusCode ?? "unknown",
+      });
+      return NextResponse.json({ error: "Media upload failed." }, { status: 503 });
     }
 
     const {
       data: { publicUrl },
     } = supabase.storage.from("public-editorial-media").getPublicUrl(storagePath);
 
-    await supabase.from("media_assets").insert({
+    const { error: assetError } = await supabase.from("media_assets").insert({
       owner_id: actor.profile.id,
       locality_id: localityId || null,
       bucket_name: "public-editorial-media",
@@ -90,6 +98,19 @@ export async function POST(req: NextRequest) {
       is_official: true,
       caption: caption || file.name,
     });
+    if (assetError) {
+      const { error: cleanupError } = await supabase.storage
+        .from("public-editorial-media")
+        .remove([storagePath]);
+      console.error("Editorial media registration failed", {
+        code: assetError.code ?? "unknown",
+        cleanupCode: cleanupError?.statusCode ?? "none",
+      });
+      return NextResponse.json(
+        { error: "Media could not be registered." },
+        { status: 503 }
+      );
+    }
 
     return NextResponse.json(
       {
@@ -100,8 +121,14 @@ export async function POST(req: NextRequest) {
       { status: 201 }
     );
   } catch (err: unknown) {
+    console.error("Editorial media request failed", {
+      code:
+        err && typeof err === "object" && "code" in err
+          ? String(err.code)
+          : "unknown",
+    });
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Upload failed." },
+      { error: "Upload failed." },
       { status: 500 }
     );
   }

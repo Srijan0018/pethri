@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { resolveRequestActor } from "@/lib/server-auth";
+import { resolveRequestActorForApi } from "@/lib/server-auth";
+import { serviceUnavailableResponse } from "@/lib/api-errors";
 import { getPostsRepository } from "@/lib/repositories/posts";
 import { isMissingColumnError, sanitizeText } from "@/lib/repositories/validation";
 import { isDirectSourceArticleUrl } from "@/lib/editorial-verification";
@@ -13,7 +14,9 @@ export async function POST(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const actor = await resolveRequestActor(req);
+    const resolution = await resolveRequestActorForApi(req);
+    if (resolution.response) return resolution.response;
+    const actor = resolution.actor;
     if (!actor || actor.authSource !== "supabase") {
       return NextResponse.json({ error: "A signed-in Supabase editorial session is required." }, { status: 401 });
     }
@@ -59,10 +62,12 @@ export async function POST(
       .eq("id", id)
       .maybeSingle();
     if (lookupError) {
-      return NextResponse.json(
-        { error: isMissingColumnError(lookupError) ? "Apply the editorial workflow migration before verifying sources." : lookupError.message },
-        { status: isMissingColumnError(lookupError) ? 503 : 400 }
-      );
+      return isMissingColumnError(lookupError)
+        ? NextResponse.json(
+            { error: "Apply the editorial workflow migration before verifying sources." },
+            { status: 503 }
+          )
+        : serviceUnavailableResponse("posts.verify_source.lookup", lookupError);
     }
     if (!existing) {
       return NextResponse.json({ error: "Article not found." }, { status: 404 });
@@ -90,10 +95,15 @@ export async function POST(
       const missingWorkflowSchema =
         isMissingColumnError(verificationError) ||
         /verify_post_source|schema cache/i.test(verificationError.message);
-      return NextResponse.json(
-        { error: missingWorkflowSchema ? "Apply the editorial workflow migration before verifying sources." : verificationError.message },
-        { status: missingWorkflowSchema ? 503 : 409 }
-      );
+      return missingWorkflowSchema
+        ? NextResponse.json(
+            { error: "Apply the editorial workflow migration before verifying sources." },
+            { status: 503 }
+          )
+        : serviceUnavailableResponse(
+            "posts.verify_source.apply",
+            verificationError
+          );
     }
 
     const refreshed = await getPostsRepository({
@@ -105,9 +115,9 @@ export async function POST(
     });
     return NextResponse.json({ post: refreshed.posts[0] });
   } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Source verification failed." },
-      { status: 400 }
-    );
+    if (error instanceof SyntaxError) {
+      return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+    }
+    return serviceUnavailableResponse("posts.verify_source", error);
   }
 }

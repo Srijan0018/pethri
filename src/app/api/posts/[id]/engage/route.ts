@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { resolveRequestActor } from "@/lib/server-auth";
+import { resolveRequestActorForApi } from "@/lib/server-auth";
+import { serviceUnavailableResponse } from "@/lib/api-errors";
 import { engagePostRepository } from "@/lib/repositories/engagement";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
@@ -25,7 +26,9 @@ export async function POST(
       return NextResponse.json({ error: "Unsupported action" }, { status: 400 });
     }
 
-    const actor = await resolveRequestActor(req);
+    const resolution = await resolveRequestActorForApi(req);
+    if (resolution.response) return resolution.response;
+    const actor = resolution.actor;
     if (action !== "share") {
       if (!actor) {
         return NextResponse.json(
@@ -50,12 +53,12 @@ export async function POST(
 
     return NextResponse.json(result);
   } catch (err: unknown) {
-    return NextResponse.json(
-      {
-        error:
-          err instanceof Error ? err.message : "Failed to process engagement.",
-      },
-      { status: 400 }
-    );
+    if (err instanceof SyntaxError) {
+      return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+    }
+    if (err instanceof Error && err.message === "Comment cannot be empty") {
+      return NextResponse.json({ error: err.message }, { status: 400 });
+    }
+    return serviceUnavailableResponse("posts.engagement", err);
   }
 }

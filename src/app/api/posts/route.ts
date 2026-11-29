@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   hasActorPermission,
-  resolveRequestActor,
+  resolveRequestActorForApi,
 } from "@/lib/server-auth";
+import { serviceUnavailableResponse } from "@/lib/api-errors";
 import { createPostRepository, getPostsRepository } from "@/lib/repositories/posts";
 import { parsePagination, sanitizeText } from "@/lib/repositories/validation";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
@@ -23,7 +24,9 @@ export async function GET(req: NextRequest) {
     const authorId = searchParams.get("authorId") ?? undefined;
     const { limit, offset } = parsePagination(searchParams);
 
-    const actor = await resolveRequestActor(req);
+    const resolution = await resolveRequestActorForApi(req);
+    if (resolution.response) return resolution.response;
+    const actor = resolution.actor;
 
     const result = await getPostsRepository({
       locality,
@@ -45,8 +48,7 @@ export async function GET(req: NextRequest) {
       includeEditorialMetadata: Boolean(
         actor &&
           actor.authSource === "supabase" &&
-          actor.profile.role !== "citizen" &&
-          !actor.profile.isSuspended
+          hasActorPermission(actor, "tip_review")
       ),
       limit,
       offset,
@@ -58,10 +60,7 @@ export async function GET(req: NextRequest) {
         : { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60" },
     });
   } catch (err: unknown) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to load articles." },
-      { status: 503 }
-    );
+    return serviceUnavailableResponse("posts.read", err);
   }
 }
 
@@ -76,7 +75,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const actor = await resolveRequestActor(req);
+    const resolution = await resolveRequestActorForApi(req);
+    if (resolution.response) return resolution.response;
+    const actor = resolution.actor;
     if (!actor) {
       return NextResponse.json(
         { error: "Unauthorized: sign in to submit news tips or publish stories." },
@@ -195,9 +196,9 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(result, { status: 201 });
   } catch (err: unknown) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Invalid submission payload." },
-      { status: 400 }
-    );
+    if (err instanceof SyntaxError) {
+      return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+    }
+    return serviceUnavailableResponse("posts.create", err);
   }
 }

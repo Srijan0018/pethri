@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { resolveRequestActor } from "@/lib/server-auth";
+import { resolveRequestActorForApi } from "@/lib/server-auth";
 
 export async function GET(req: NextRequest) {
-  const actor = await resolveRequestActor(req);
+  const resolution = await resolveRequestActorForApi(req);
+  if (resolution.response) return resolution.response;
+  const actor = resolution.actor;
   if (!actor) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   }

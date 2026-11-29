@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { hasActorPermission, resolveRequestActor } from "@/lib/server-auth";
+import {
+  hasActorPermission,
+  resolveRequestActorForApi,
+} from "@/lib/server-auth";
+import { serviceUnavailableResponse } from "@/lib/api-errors";
 import { getPublishingBlockReason } from "@/lib/editorial-verification";
 import { getPostsRepository } from "@/lib/repositories/posts";
 import { isMissingColumnError } from "@/lib/repositories/validation";
@@ -13,7 +17,9 @@ export async function POST(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const actor = await resolveRequestActor(req);
+    const resolution = await resolveRequestActorForApi(req);
+    if (resolution.response) return resolution.response;
+    const actor = resolution.actor;
     if (!actor || actor.authSource !== "supabase") {
       return NextResponse.json({ error: "A signed-in Supabase editorial session is required." }, { status: 401 });
     }
@@ -37,10 +43,12 @@ export async function POST(
       .maybeSingle();
     if (lookupError) {
       const missingWorkflowSchema = isMissingColumnError(lookupError);
-      return NextResponse.json(
-        { error: missingWorkflowSchema ? "Apply the editorial workflow migration before publishing." : lookupError.message },
-        { status: missingWorkflowSchema ? 503 : 400 }
-      );
+      return missingWorkflowSchema
+        ? NextResponse.json(
+            { error: "Apply the editorial workflow migration before publishing." },
+            { status: 503 }
+          )
+        : serviceUnavailableResponse("posts.publish.lookup", lookupError);
     }
     if (!post) {
       return NextResponse.json({ error: "Article not found." }, { status: 404 });
@@ -79,10 +87,12 @@ export async function POST(
       .select("id")
       .maybeSingle();
     if (updateError) {
-      return NextResponse.json(
-        { error: isMissingColumnError(updateError) ? "Apply the editorial workflow migration before publishing." : updateError.message },
-        { status: isMissingColumnError(updateError) ? 503 : 409 }
-      );
+      return isMissingColumnError(updateError)
+        ? NextResponse.json(
+            { error: "Apply the editorial workflow migration before publishing." },
+            { status: 503 }
+          )
+        : serviceUnavailableResponse("posts.publish.update", updateError);
     }
     if (!updated) {
       return NextResponse.json({ error: "Article could not be published under the current RLS permissions." }, { status: 403 });
@@ -97,9 +107,9 @@ export async function POST(
     });
     return NextResponse.json({ post: refreshed.posts[0] });
   } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Publishing failed." },
-      { status: 400 }
-    );
+    if (error instanceof SyntaxError) {
+      return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+    }
+    return serviceUnavailableResponse("posts.publish", error);
   }
 }

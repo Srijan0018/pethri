@@ -88,7 +88,7 @@ interface SupabasePostRow {
   playlist_slug: string | null;
   verification_tier: string;
   moderation_status: ModerationStatus;
-  moderation_notes: string | null;
+  moderation_notes?: string | null;
   share_precise_location: boolean;
   precise_lat: number | null;
   precise_lng: number | null;
@@ -230,7 +230,6 @@ export async function getPostsRepository(query: ListPostsQuery) {
           playlist_slug,
           verification_tier,
           moderation_status,
-          moderation_notes,
           share_precise_location,
           precise_lat,
           precise_lng,
@@ -250,18 +249,23 @@ export async function getPostsRepository(query: ListPostsQuery) {
           comments:comments(id, post_id, author_id, content, created_at, author:profiles!comments_author_id_fkey(username, full_name, avatar_url))
         `;
 
-      const extendedPostSelect = `
+      const publicPostSelect = `
           source_url,
           publisher_name,
           original_published_at,
           verified_at,
-          verified_by,
-          source_evidence_note,
           content_language,
           editorial_classification,
+          ${basePostSelect.trim()}
+        `;
+
+      const extendedPostSelect = `
+          moderation_notes,
+          verified_by,
+          source_evidence_note,
           needs_url_verification,
           source_lookup_query,
-          ${basePostSelect.trim()}
+          ${publicPostSelect.trim()}
         `;
 
       const buildPostQuery = (selectClause: string) => {
@@ -307,13 +311,18 @@ export async function getPostsRepository(query: ListPostsQuery) {
         return req.range(offset, offset + limit - 1);
       };
 
-      let { data, error, count } = await buildPostQuery(extendedPostSelect);
+      let { data, error, count } = await buildPostQuery(
+        query.includeEditorialMetadata ? extendedPostSelect : publicPostSelect
+      );
+      if (isMissingColumnError(error)) {
+        ({ data, error, count } = await buildPostQuery(publicPostSelect));
+      }
       if (isMissingColumnError(error)) {
         ({ data, error, count } = await buildPostQuery(basePostSelect));
       }
 
       if (error) {
-        throw new Error(error.message);
+        throw error;
       }
 
       if (Array.isArray(data)) {
@@ -334,8 +343,8 @@ export async function getPostsRepository(query: ListPostsQuery) {
               .eq("user_id", query.viewerId)
               .in("post_id", postIds),
           ]);
-          if (likesResult.error) throw new Error(likesResult.error.message);
-          if (bookmarksResult.error) throw new Error(bookmarksResult.error.message);
+          if (likesResult.error) throw likesResult.error;
+          if (bookmarksResult.error) throw bookmarksResult.error;
           likesResult.data?.forEach((row) => likedPostIds.add(row.post_id));
           bookmarksResult.data?.forEach((row) =>
             bookmarkedPostIds.add(row.post_id)
@@ -376,7 +385,9 @@ export async function getPostsRepository(query: ListPostsQuery) {
           playlistSlug: row.playlist_slug ?? undefined,
           verificationTier: row.verification_tier as VerificationTier,
           moderationStatus: row.moderation_status,
-          moderationNotes: row.moderation_notes ?? undefined,
+          moderationNotes: query.includeEditorialMetadata
+            ? row.moderation_notes ?? undefined
+            : undefined,
           corrections: (row.corrections ?? []).map((c) => ({
             id: c.id,
             summary: c.summary,
@@ -384,8 +395,8 @@ export async function getPostsRepository(query: ListPostsQuery) {
             correctedAt: c.created_at,
           })),
           sharePreciseLocation: Boolean(row.share_precise_location),
-          publicLat: row.precise_lat,
-          publicLng: row.precise_lng,
+          publicLat: row.share_precise_location ? row.precise_lat : null,
+          publicLng: row.share_precise_location ? row.precise_lng : null,
           approxLandmark: row.approx_landmark ?? undefined,
           media: (row.media ?? []).map((m) => ({
             id: m.id,
@@ -598,7 +609,7 @@ export async function createPostRepository(params: {
           .single());
       }
       if (error) {
-        throw new Error(error.message);
+        throw error;
       }
 
       if (!error && data) {
@@ -631,9 +642,7 @@ export async function createPostRepository(params: {
         return { post: data, isDatabaseConnected: true };
       }
     } catch (error) {
-      throw error instanceof Error
-        ? error
-        : new Error("Unable to save post to database.");
+      throw error;
     }
   }
 

@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { hasActorPermission, resolveRequestActor } from "@/lib/server-auth";
+import {
+  hasActorPermission,
+  resolveRequestActorForApi,
+} from "@/lib/server-auth";
+import { serviceUnavailableResponse } from "@/lib/api-errors";
 import {
   createSupabaseServerClient,
   isServerSupabaseConfigured,
@@ -31,7 +35,12 @@ import {
 
 export async function GET(req: NextRequest) {
   const locality = req.nextUrl.searchParams.get("locality") ?? undefined;
-  const eventsResult = await getEventsRepository({ locality });
+  let eventsResult;
+  try {
+    eventsResult = await getEventsRepository({ locality });
+  } catch (error) {
+    return serviceUnavailableResponse("broadcast.events.read", error);
+  }
 
   if (isServerSupabaseConfigured()) {
     const supabase = await createSupabaseServerClient();
@@ -46,11 +55,14 @@ export async function GET(req: NextRequest) {
     if (resolvedLocalityId && resolvedLocalityId !== "all" && !isUuid(resolvedLocalityId)) {
       const slug = getLocalitySlugFromId(resolvedLocalityId);
       if (slug) {
-        const { data: locRow } = await supabase
+        const { data: locRow, error: localityError } = await supabase
           .from("localities")
           .select("id")
           .eq("slug", slug)
           .maybeSingle();
+        if (localityError) {
+          return serviceUnavailableResponse("broadcast.locality.read", localityError);
+        }
         resolvedLocalityId = locRow?.id;
       } else {
         resolvedLocalityId = undefined;
@@ -84,10 +96,7 @@ export async function GET(req: NextRequest) {
     ]);
 
     if (broadcastRes.error) {
-      return NextResponse.json(
-        { error: broadcastRes.error.message },
-        { status: 503 }
-      );
+      return serviceUnavailableResponse("broadcast.read", broadcastRes.error);
     }
     if (playlistRes.error) {
       if (isDemoModeEnabled()) {
@@ -99,16 +108,10 @@ export async function GET(req: NextRequest) {
           profiles: listProfiles(),
         });
       }
-      return NextResponse.json(
-        { error: playlistRes.error.message },
-        { status: 503 }
-      );
+      return serviceUnavailableResponse("broadcast.playlists.read", playlistRes.error);
     }
     if (profileRes.error) {
-      return NextResponse.json(
-        { error: profileRes.error.message },
-        { status: 503 }
-      );
+      return serviceUnavailableResponse("broadcast.reporters.read", profileRes.error);
     }
 
     const streams = (broadcastRes.data ?? []).map((b) => {
@@ -216,7 +219,9 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const actor = await resolveRequestActor(req);
+    const resolution = await resolveRequestActorForApi(req);
+    if (resolution.response) return resolution.response;
+    const actor = resolution.actor;
     if (!actor) {
       return NextResponse.json(
         { error: "Unauthorized: sign in to interact." },
@@ -261,10 +266,12 @@ export async function POST(req: NextRequest) {
             is_live: Boolean(body.isLive),
             ended_at: body.isLive ? null : new Date().toISOString(),
           })
-          .select()
+          .select(
+            "id, title, summary, channel_name, locality_id, host_id, is_live, viewer_count, reactions_count, poster_url, started_at, ended_at"
+          )
           .single();
         if (error) {
-          return NextResponse.json({ error: error.message }, { status: 400 });
+          return serviceUnavailableResponse("broadcast.create", error);
         }
         return NextResponse.json({ broadcast });
       }
@@ -307,7 +314,7 @@ export async function POST(req: NextRequest) {
           message_text: String(body.text ?? "").trim().slice(0, 500),
         });
         if (error) {
-          return NextResponse.json({ error: error.message }, { status: 400 });
+          return serviceUnavailableResponse("broadcast.chat.insert", error);
         }
         return NextResponse.json({ sent: true });
       }
@@ -363,7 +370,7 @@ export async function POST(req: NextRequest) {
           .eq("user_id", actor.profile.id)
           .maybeSingle();
         if (lookupErr) {
-          return NextResponse.json({ error: lookupErr.message }, { status: 400 });
+          return serviceUnavailableResponse("broadcast.subscription.lookup", lookupErr);
         }
         const subRes = existing
           ? await supabase
@@ -375,10 +382,7 @@ export async function POST(req: NextRequest) {
               .from("playlist_subscriptions")
               .insert({ playlist_id: body.playlistId, user_id: actor.profile.id });
         if (subRes.error) {
-          return NextResponse.json(
-            { error: subRes.error.message },
-            { status: 400 }
-          );
+          return serviceUnavailableResponse("broadcast.subscription.write", subRes.error);
         }
         return NextResponse.json({ subscribed: !existing });
       }
@@ -415,9 +419,9 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ error: "Unsupported action" }, { status: 400 });
   } catch (err: unknown) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Malformed request" },
-      { status: 400 }
-    );
+    if (err instanceof SyntaxError) {
+      return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+    }
+    return serviceUnavailableResponse("broadcast.action", err);
   }
 }

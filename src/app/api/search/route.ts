@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getPostsRepository } from "@/lib/repositories/posts";
 import { sanitizeText } from "@/lib/repositories/validation";
 import { mapSupabaseLocalityRow } from "@/lib/localities";
-import { resolveRequestActor } from "@/lib/server-auth";
+import { resolveRequestActorForApi } from "@/lib/server-auth";
+import { serviceUnavailableResponse } from "@/lib/api-errors";
 import { isDemoModeEnabled } from "@/lib/server-config";
 import { listLocalities, listProfiles } from "@/lib/store";
 import {
@@ -27,7 +28,9 @@ export async function GET(req: NextRequest) {
     : 20;
 
   try {
-    const actor = await resolveRequestActor(req);
+    const resolution = await resolveRequestActorForApi(req);
+    if (resolution.response) return resolution.response;
+    const actor = resolution.actor;
 
     const [postResult, allPostsResult, localities, profiles] = await Promise.all([
       getPostsRepository({
@@ -108,8 +111,8 @@ export async function GET(req: NextRequest) {
             localityRequest,
             reporterRequest,
           ]);
-          if (localityResult.error) throw new Error(localityResult.error.message);
-          if (reporterResult.error) throw new Error(reporterResult.error.message);
+          if (localityResult.error) throw localityResult.error;
+          if (reporterResult.error) throw reporterResult.error;
 
           if ((localityResult.data ?? []).length > 0) {
             matchingLocalities = (localityResult.data ?? []).map((item, idx) =>
@@ -121,7 +124,7 @@ export async function GET(req: NextRequest) {
           if (reporterRows.length > 0 || !isDemoModeEnabled()) {
             const followedIds = new Set<string>();
             if (actor && reporterRows.length > 0) {
-              const { data: followRows } = await supabase
+              const { data: followRows, error: followError } = await supabase
                 .from("user_follows")
                 .select("target_profile_id")
                 .eq("follower_id", actor.profile.id)
@@ -129,6 +132,7 @@ export async function GET(req: NextRequest) {
                   "target_profile_id",
                   reporterRows.map((row) => row.id)
                 );
+              if (followError) throw followError;
               followRows?.forEach((row) =>
                 followedIds.add(row.target_profile_id)
               );
@@ -173,12 +177,6 @@ export async function GET(req: NextRequest) {
       localityCounts,
     });
   } catch (error) {
-    return NextResponse.json(
-      {
-        error:
-          error instanceof Error ? error.message : "Unable to search Pethri.",
-      },
-      { status: 503 }
-    );
+    return serviceUnavailableResponse("search.read", error);
   }
 }

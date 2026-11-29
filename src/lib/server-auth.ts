@@ -1,4 +1,5 @@
-import { NextRequest } from "next/server";
+import { randomUUID } from "node:crypto";
+import { NextRequest, NextResponse } from "next/server";
 import {
   createSupabaseServerClient,
   isServerSupabaseConfigured,
@@ -9,6 +10,10 @@ import {
   hasReporterPermission,
   registerSupabaseActorProfile,
 } from "@/lib/store";
+import {
+  getActorPermissions,
+  type ActorPermissions,
+} from "@/lib/actor-permissions";
 import type { UserProfile, UserRole } from "@/types/pethri";
 
 export const DEMO_SESSION_COOKIE = "pethri_demo_uid";
@@ -22,20 +27,72 @@ export type EditorialPermission =
   | "events"
   | "tip_review";
 
-interface ActorPermissions {
-  publish: boolean;
-  media: boolean;
-  live: boolean;
-  breaking: boolean;
-  moderate_comments: boolean;
-  events: boolean;
-  tip_review: boolean;
-}
-
 export interface ResolvedActor {
   profile: UserProfile;
   authSource: "supabase" | "demo";
   permissions: ActorPermissions;
+}
+
+type ActorResolutionFailureCode =
+  | "auth_service_unavailable"
+  | "profile_query_failed"
+  | "profile_missing"
+  | "profile_role_invalid"
+  | "permission_query_failed";
+
+class ActorResolutionFailure extends Error {
+  constructor(
+    readonly reason: ActorResolutionFailureCode,
+    readonly diagnosticCode?: string
+  ) {
+    super(reason);
+  }
+
+  get status() {
+    return this.reason === "profile_missing" ||
+      this.reason === "profile_role_invalid"
+      ? 409
+      : 503;
+  }
+}
+
+function getDiagnosticCode(error: unknown): string {
+  if (!error || typeof error !== "object") return "unknown";
+  if ("code" in error && typeof error.code === "string") return error.code;
+  if ("status" in error && typeof error.status === "number") {
+    return String(error.status);
+  }
+  return "unknown";
+}
+
+export async function resolveRequestActorForApi(
+  req: NextRequest
+): Promise<
+  | { actor: ResolvedActor | null; response: null }
+  | { actor: null; response: NextResponse }
+> {
+  try {
+    return { actor: await resolveRequestActor(req), response: null };
+  } catch (error) {
+    if (!(error instanceof ActorResolutionFailure)) throw error;
+
+    const requestId = randomUUID();
+    console.error("Request actor resolution failed", {
+      requestId,
+      reason: error.reason,
+      code: error.diagnosticCode ?? "unknown",
+    });
+    return {
+      actor: null,
+      response: NextResponse.json(
+        {
+          error: "Account access could not be verified.",
+          requestId,
+        },
+        { status: error.status }
+      ),
+    };
+  }
 }
 
 function noPermissions(): ActorPermissions {
@@ -68,117 +125,150 @@ export function hasActorPermission(
 export async function resolveRequestActor(
   req: NextRequest
 ): Promise<ResolvedActor | null> {
+  if (isProductionEnvironment() && !isServerSupabaseConfigured()) {
+    throw new ActorResolutionFailure("auth_service_unavailable");
+  }
+
   const hasSupabaseCookie = req.cookies
     .getAll()
     .some((cookie) => cookie.name.startsWith("sb-"));
 
   if (isServerSupabaseConfigured() && hasSupabaseCookie) {
+    let supabase;
     try {
-      const supabase = await createSupabaseServerClient();
-      if (supabase) {
-        const {
-          data: { user },
-          error,
-        } = await supabase.auth.getUser();
-
-        if (!error && user) {
-          let role: UserRole = "citizen";
-          let isVerifiedReporter = false;
-          let isSuspended = false;
-          const permissions = noPermissions();
-          let fullName =
-            (user.user_metadata?.full_name as string | undefined)?.trim() ||
-            user.email?.split("@")[0] ||
-            "Member";
-          let username =
-            (user.user_metadata?.username as string | undefined)?.trim() ||
-            (user.email?.split("@")[0] ?? "member")
-              .toLowerCase()
-              .replace(/[^a-z0-9_]/g, "_");
-
-          try {
-            const { data: dbProf, error: profileError } = await supabase
-              .from("profiles")
-              .select("id,username,full_name,role,is_verified_reporter,is_suspended")
-              .eq("id", user.id)
-              .maybeSingle();
-            if (profileError) throw new Error(profileError.message);
-
-            if (dbProf) {
-              role = (dbProf.role as UserRole) ?? "citizen";
-              isVerifiedReporter = Boolean(dbProf.is_verified_reporter);
-              isSuspended = Boolean(dbProf.is_suspended);
-              fullName = dbProf.full_name || fullName;
-              username = dbProf.username || username;
-
-              if (role === "correspondent" || role === "journalist") {
-                try {
-                  const { data: grants, error: grantsError } = await supabase
-                    .from("reporter_permissions")
-                    .select(
-                      "can_publish_articles,can_upload_official_media,can_start_broadcasts,can_publish_breaking,can_moderate_comments,can_manage_events,can_review_tips"
-                    )
-                    .eq("profile_id", user.id)
-                    .maybeSingle();
-                  if (grantsError) throw new Error(grantsError.message);
-                  if (grants) {
-                    permissions.publish = Boolean(grants.can_publish_articles);
-                    permissions.media = Boolean(grants.can_upload_official_media);
-                    permissions.live = Boolean(grants.can_start_broadcasts);
-                    permissions.breaking = Boolean(grants.can_publish_breaking);
-                    permissions.moderate_comments = Boolean(
-                      grants.can_moderate_comments
-                    );
-                    permissions.events = Boolean(grants.can_manage_events);
-                    permissions.tip_review = Boolean(grants.can_review_tips);
-                  }
-                } catch {
-                  permissions.publish = false;
-                  permissions.media = false;
-                  permissions.live = false;
-                  permissions.breaking = false;
-                  permissions.moderate_comments = false;
-                  permissions.events = false;
-                  permissions.tip_review = false;
-                }
-              }
-            }
-          } catch {
-            // Missing profile/permission data fails closed to a public-member role.
-            role = "citizen";
-            isVerifiedReporter = false;
-            isSuspended = false;
-          }
-
-          const profile = registerSupabaseActorProfile({
-            id: user.id,
-            username,
-            fullName,
-            role,
-            isVerifiedReporter,
-            isSuspended,
-          });
-          return {
-            profile,
-            authSource: "supabase",
-            permissions:
-              role === "editor" || role === "admin"
-                ? {
-                    publish: true,
-                    media: true,
-                    live: true,
-                    breaking: true,
-                    moderate_comments: true,
-                    events: true,
-                    tip_review: true,
-                  }
-                : permissions,
-          };
-        }
-      }
-    } catch {
-      // Do not escalate or leak fallback privileges on Supabase failure
+      supabase = await createSupabaseServerClient();
+    } catch (error) {
+      throw new ActorResolutionFailure(
+        "auth_service_unavailable",
+        getDiagnosticCode(error)
+      );
     }
+    if (!supabase) {
+      throw new ActorResolutionFailure("auth_service_unavailable");
+    }
+
+    let authResult;
+    try {
+      authResult = await supabase.auth.getUser();
+    } catch (error) {
+      throw new ActorResolutionFailure(
+        "auth_service_unavailable",
+        getDiagnosticCode(error)
+      );
+    }
+    const {
+      data: { user },
+      error: authError,
+    } = authResult;
+
+    if (authError) {
+      if (authError.status === 401) return null;
+      throw new ActorResolutionFailure(
+        "auth_service_unavailable",
+        authError.code ?? String(authError.status ?? "unknown")
+      );
+    }
+    if (!user) return null;
+
+    let profileResult;
+    try {
+      profileResult = await supabase
+        .from("profiles")
+        .select("id,username,full_name,role,is_verified_reporter,is_suspended")
+        .eq("id", user.id)
+        .maybeSingle();
+    } catch (error) {
+      throw new ActorResolutionFailure(
+        "profile_query_failed",
+        getDiagnosticCode(error)
+      );
+    }
+    const { data: dbProf, error: profileError } = profileResult;
+    if (profileError) {
+      throw new ActorResolutionFailure(
+        "profile_query_failed",
+        profileError.code ?? "unknown"
+      );
+    }
+    if (!dbProf) throw new ActorResolutionFailure("profile_missing");
+
+    const validRoles: UserRole[] = [
+      "citizen",
+      "correspondent",
+      "journalist",
+      "editor",
+      "admin",
+    ];
+    if (!validRoles.includes(dbProf.role as UserRole)) {
+      throw new ActorResolutionFailure("profile_role_invalid");
+    }
+    const role = dbProf.role as UserRole;
+    const isSuspended = Boolean(dbProf.is_suspended);
+    const permissions = noPermissions();
+    const fullName =
+      dbProf.full_name ||
+      (user.user_metadata?.full_name as string | undefined)?.trim() ||
+      user.email?.split("@")[0] ||
+      "Member";
+    const username =
+      dbProf.username ||
+      (user.user_metadata?.username as string | undefined)?.trim() ||
+      (user.email?.split("@")[0] ?? "member")
+        .toLowerCase()
+        .replace(/[^a-z0-9_]/g, "_");
+
+    if (!isSuspended && (role === "correspondent" || role === "journalist")) {
+      let permissionsResult;
+      try {
+        permissionsResult = await supabase
+          .from("reporter_permissions")
+          .select(
+            "can_publish_articles,can_upload_official_media,can_start_broadcasts,can_publish_breaking,can_moderate_comments,can_manage_events,can_review_tips"
+          )
+          .eq("profile_id", user.id)
+          .maybeSingle();
+      } catch (error) {
+        throw new ActorResolutionFailure(
+          "permission_query_failed",
+          getDiagnosticCode(error)
+        );
+      }
+      const { data: grants, error: grantsError } = permissionsResult;
+      if (grantsError) {
+        throw new ActorResolutionFailure(
+          "permission_query_failed",
+          grantsError.code ?? "unknown"
+        );
+      }
+      if (grants) {
+        permissions.publish = Boolean(grants.can_publish_articles);
+        permissions.media = Boolean(grants.can_upload_official_media);
+        permissions.live = Boolean(grants.can_start_broadcasts);
+        permissions.breaking = Boolean(grants.can_publish_breaking);
+        permissions.moderate_comments = Boolean(
+          grants.can_moderate_comments
+        );
+        permissions.events = Boolean(grants.can_manage_events);
+        permissions.tip_review = Boolean(grants.can_review_tips);
+      }
+    }
+
+    const profile = registerSupabaseActorProfile({
+      id: user.id,
+      username,
+      fullName,
+      role,
+      isVerifiedReporter: Boolean(dbProf.is_verified_reporter),
+      isSuspended,
+    });
+    return {
+      profile,
+      authSource: "supabase",
+      permissions: getActorPermissions(role, isSuspended, permissions),
+    };
+  }
+  if (hasSupabaseCookie) {
+    throw new ActorResolutionFailure("auth_service_unavailable");
   }
 
   // Only permit demo sessions when DEMO_MODE is explicitly enabled

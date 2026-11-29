@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { resolveRequestActor } from "@/lib/server-auth";
+import { resolveRequestActorForApi } from "@/lib/server-auth";
+import { serviceUnavailableResponse } from "@/lib/api-errors";
 import { isDemoModeEnabled } from "@/lib/server-config";
 import {
   createSupabaseServerClient,
@@ -7,7 +8,9 @@ import {
 } from "@/lib/supabase/server";
 
 export async function GET(req: NextRequest) {
-  const actor = await resolveRequestActor(req);
+  const resolution = await resolveRequestActorForApi(req);
+  if (resolution.response) return resolution.response;
+  const actor = resolution.actor;
   if (!actor) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   }
@@ -28,7 +31,7 @@ export async function GET(req: NextRequest) {
     .order("created_at", { ascending: false })
     .limit(50);
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 503 });
+    return serviceUnavailableResponse("notifications.read", error);
   }
 
   const localityIds = [...new Set((data ?? []).flatMap((item) => item.locality_id ? [item.locality_id] : []))];
@@ -36,7 +39,7 @@ export async function GET(req: NextRequest) {
     ? await supabase.from("localities").select("id, name").in("id", localityIds)
     : { data: [], error: null };
   if (localityError) {
-    return NextResponse.json({ error: localityError.message }, { status: 503 });
+    return serviceUnavailableResponse("notifications.localities", localityError);
   }
   const localityNames = new Map((localities ?? []).map((locality) => [locality.id, locality.name]));
 
@@ -57,7 +60,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
-  const actor = await resolveRequestActor(req);
+  const resolution = await resolveRequestActorForApi(req);
+  if (resolution.response) return resolution.response;
+  const actor = resolution.actor;
   if (!actor) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   }
@@ -85,7 +90,7 @@ export async function PATCH(req: NextRequest) {
   if (id) query = query.eq("id", id);
   const { error } = await query;
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 503 });
+    return serviceUnavailableResponse("notifications.update", error);
   }
   return NextResponse.json({ updated: true });
 }

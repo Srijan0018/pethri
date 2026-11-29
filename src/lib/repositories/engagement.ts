@@ -36,7 +36,7 @@ export async function engagePostRepository(
         author_id: params.userId,
         content: text,
       });
-      if (error) throw new Error(error.message);
+      if (error) throw error;
     } else if (action === "bookmark" || action === "like") {
       const table = action === "bookmark" ? "bookmarks" : "post_likes";
       const { data: existing, error: lookupError } = await supabaseClient
@@ -45,7 +45,7 @@ export async function engagePostRepository(
         .eq("post_id", postId)
         .eq("user_id", params.userId)
         .maybeSingle();
-      if (lookupError) throw new Error(lookupError.message);
+      if (lookupError) throw lookupError;
 
       const result = existing
         ? await supabaseClient
@@ -56,12 +56,12 @@ export async function engagePostRepository(
         : await supabaseClient
             .from(table)
             .insert({ post_id: postId, user_id: params.userId });
-      if (result.error) throw new Error(result.error.message);
+      if (result.error) throw result.error;
     } else if (action === "share") {
       const { error } = await supabaseClient.rpc("increment_post_shares", {
         target_post_id: postId,
       });
-      if (error) throw new Error(error.message);
+      if (error) throw error;
     }
 
     const refreshed = await getPostsRepository({
@@ -117,7 +117,7 @@ export async function toggleFollowLocalityRepository(localityId: string, userId:
       .eq("locality_id", localityId)
       .eq("user_id", userId)
       .maybeSingle();
-    if (lookupError) throw new Error(lookupError.message);
+    if (lookupError) throw lookupError;
 
     const result = existing
       ? await supabaseClient
@@ -128,7 +128,7 @@ export async function toggleFollowLocalityRepository(localityId: string, userId:
       : await supabaseClient
           .from("locality_follows")
           .insert({ locality_id: localityId, user_id: userId });
-    if (result.error) throw new Error(result.error.message);
+    if (result.error) throw result.error;
     return {
       following: !existing,
       isDatabaseConnected: true,
@@ -163,7 +163,7 @@ export async function toggleFollowReporterRepository(reporterId: string, userId:
       .eq("is_verified_reporter", true)
       .eq("is_suspended", false)
       .maybeSingle();
-    if (reporterError) throw new Error(reporterError.message);
+    if (reporterError) throw reporterError;
     if (!reporter) throw new Error("Reporter not found.");
     const { data: existing, error: lookupError } = await supabaseClient
       .from("user_follows")
@@ -171,7 +171,7 @@ export async function toggleFollowReporterRepository(reporterId: string, userId:
       .eq("follower_id", userId)
       .eq("target_profile_id", reporterId)
       .maybeSingle();
-    if (lookupError) throw new Error(lookupError.message);
+    if (lookupError) throw lookupError;
 
     const result = existing
       ? await supabaseClient
@@ -182,7 +182,7 @@ export async function toggleFollowReporterRepository(reporterId: string, userId:
       : await supabaseClient
           .from("user_follows")
           .insert({ follower_id: userId, target_profile_id: reporterId });
-    if (result.error) throw new Error(result.error.message);
+    if (result.error) throw result.error;
     return {
       following: !existing,
       isDatabaseConnected: true,
@@ -214,7 +214,7 @@ export async function toggleFollowTopicRepository(
       .eq("category_slug", categorySlug)
       .eq("user_id", userId)
       .maybeSingle();
-    if (lookupError) throw new Error(lookupError.message);
+    if (lookupError) throw lookupError;
 
     const result = existing
       ? await supabaseClient
@@ -225,7 +225,7 @@ export async function toggleFollowTopicRepository(
       : await supabaseClient
           .from("topic_follows")
           .insert({ category_slug: categorySlug, user_id: userId });
-    if (result.error) throw new Error(result.error.message);
+    if (result.error) throw result.error;
     return { following: !existing, isDatabaseConnected: true };
   }
   if (!isDemoModeEnabled()) {
