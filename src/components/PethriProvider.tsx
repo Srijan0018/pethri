@@ -692,39 +692,39 @@ export function PethriProvider({ children }: { children: React.ReactNode }) {
               role="dialog"
               aria-modal="true"
               aria-label="Sign in required"
-              className="fixed inset-0 z-50 flex items-center justify-center bg-[#111318]/45 p-4 backdrop-blur-xs"
+              className="fixed inset-0 z-50 flex items-center justify-center bg-[#17243A]/45 p-4 backdrop-blur-xs"
             >
               <motion.div
                 initial={{ opacity: 0, scale: 0.96, y: 12 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.96, y: 12 }}
-                className="w-full max-w-md rounded-3xl border border-[#E2E7F0] bg-white p-6 shadow-2xl"
+                className="w-full max-w-md rounded-3xl border border-[#E8EDF5] bg-white p-6 shadow-2xl"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#EEF2FF] text-[#173FBE]">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F4F6FA] text-[#123B78]">
                     <Lock className="h-5 w-5" />
                   </div>
                   <button
                     type="button"
                     aria-label="Close sign in prompt"
                     onClick={() => setAuthModalReason(null)}
-                    className="rounded-full p-1.5 bg-[#FFFFFF] border border-[#E2E7F0] text-[#111318] hover:border-[#315CFF] hover:text-[#315CFF]"
+                    className="rounded-full p-1.5 bg-[#FFFFFF] border border-[#E8EDF5] text-[#17243A] hover:border-[#0E2F60] hover:text-[#0E2F60]"
                   >
                     <X className="h-4 w-4" />
                   </button>
                 </div>
 
-                <h2 className="mt-4 font-display text-xl font-extrabold text-[#111318]">
+                <h2 className="mt-4 font-display text-xl font-extrabold text-[#17243A]">
                   Sign in to {authModalReason}
                 </h2>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#5B6472]">
+                <p className="mt-1.5 text-xs leading-relaxed text-[#667085]">
                   Browsing Pethri news, events, and live broadcasts is always
                   open. Sign in with your Pethri account to comment, react,
                   bookmark stories, or submit private news tips.
                 </p>
 
                 {supabaseConfigError && (
-                  <div className="mt-3 flex items-start gap-2 rounded-xl border border-[#D94E34]/35 bg-[#D94E34]/10 p-2.5 text-[11px] text-[#D94E34]">
+                  <div className="mt-3 flex items-start gap-2 rounded-xl border border-[#E3131B]/35 bg-[#E3131B]/10 p-2.5 text-[11px] text-[#E3131B]">
                     <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                     <span>{supabaseConfigError}</span>
                   </div>
@@ -734,7 +734,7 @@ export function PethriProvider({ children }: { children: React.ReactNode }) {
                   <Link
                     href="/auth"
                     onClick={() => setAuthModalReason(null)}
-                    className="flex w-full items-center justify-center rounded-full bg-[#173FBE] py-3 text-xs font-extrabold text-white transition-all hover:bg-[#315CFF]"
+                    className="flex w-full items-center justify-center rounded-full bg-[#123B78] py-3 text-xs font-extrabold text-white transition-all hover:bg-[#0E2F60]"
                   >
                     Sign In / Create Account
                   </Link>
@@ -749,10 +749,10 @@ export function PethriProvider({ children }: { children: React.ReactNode }) {
             <div
               className={`rounded-2xl border px-4 py-3 text-sm font-semibold shadow-2xl transition-all ${
                 toast.tone === "error"
-                  ? "border-[#D94E34] bg-[#D94E34] text-white"
+                  ? "border-[#E3131B] bg-[#E3131B] text-white"
                   : toast.tone === "info"
-                    ? "border-[#315CFF]/40 bg-[#173FBE] text-white"
-                    : "border-[#E2E7F0] bg-white text-[#111318]"
+                    ? "border-[#0E2F60]/40 bg-[#123B78] text-white"
+                    : "border-[#E8EDF5] bg-white text-[#17243A]"
               }`}
             >
               {toast.title}

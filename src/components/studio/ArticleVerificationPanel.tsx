@@ -234,8 +234,8 @@ export function ArticleVerificationPanel({
   };
 
   return (
-    <div className="space-y-4 rounded-2xl border border-[#E5E3DC] bg-white p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E3DC] pb-3">
+    <div className="space-y-4 rounded-2xl border border-[#E8EDF5] bg-white p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E8EDF5] pb-3">
         <div className="flex flex-wrap items-center gap-2">
           <StudioStatusBadge status={post.moderationStatus} />
           <StudioVerificationBadge post={post} />
@@ -245,7 +245,7 @@ export function ArticleVerificationPanel({
           />
         </div>
         {post.verifiedAt ? (
-          <span className="font-mono text-[11px] text-[#1B5E43]">
+          <span className="font-mono text-[11px] text-[#123B78]">
             Verified {new Date(post.verifiedAt).toLocaleString()}
           </span>
         ) : null}
@@ -257,14 +257,14 @@ export function ArticleVerificationPanel({
       post.contentOrigin !== "sample" ? (
         <div className="space-y-4">
           {/* Stage 1: Verify Source */}
-          <div className="rounded-xl border border-[#E5E3DC] bg-[#F8F7F4] p-4 space-y-3">
+          <div className="rounded-xl border border-[#E8EDF5] bg-[#F4F6FA] p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="flex items-center gap-2 text-sm font-semibold text-[#181917]">
-                <FileCheck2 className="h-4 w-4 text-[#1B5E43]" />
+              <h3 className="flex items-center gap-2 text-sm font-semibold text-[#17243A]">
+                <FileCheck2 className="h-4 w-4 text-[#123B78]" />
                 Stage 1 — Explicit Source Verification
               </h3>
               {!canVerifySource ? (
-                <span className="font-mono text-[11px] text-[#B65E43]">
+                <span className="font-mono text-[11px] text-[#E3131B]">
                   Requires Verify Source permission
                 </span>
               ) : null}
@@ -286,8 +286,8 @@ export function ArticleVerificationPanel({
                   className={cn(
                     "rounded-xl border px-3 py-2 text-left text-xs font-semibold transition",
                     sourceType === value
-                      ? "border-[#1B5E43] bg-[#EAF2EE] text-[#1B5E43]"
-                      : "border-[#E5E3DC] bg-white text-[#454742] hover:bg-[#F3F1EA]"
+                      ? "border-[#123B78] bg-[#EAF4EF] text-[#123B78]"
+                      : "border-[#E8EDF5] bg-white text-[#17243A] hover:bg-[#F3F1EA]"
                   )}
                 >
                   {label}
@@ -297,7 +297,7 @@ export function ArticleVerificationPanel({
 
             {sourceType === "external_article" ? (
               <div className="space-y-2">
-                <label className="block text-xs font-medium text-[#181917]">
+                <label className="block text-xs font-medium text-[#17243A]">
                   Direct HTTPS Source Permalink *
                 </label>
                 <div className="flex gap-2">
@@ -307,14 +307,14 @@ export function ArticleVerificationPanel({
                     disabled={!canVerifySource}
                     onChange={(e) => setSourceUrl(e.target.value)}
                     placeholder="https://example.com/news/exact-article-permalink"
-                    className="w-full rounded-xl border border-[#E5E3DC] bg-white px-3 py-2 text-sm text-[#181917] focus:border-[#1B5E43] focus:outline-none"
+                    className="w-full rounded-xl border border-[#E8EDF5] bg-white px-3 py-2 text-sm text-[#17243A] focus:border-[#123B78] focus:outline-none"
                   />
                   {sourceUrl.trim().startsWith("https://") ? (
                     <a
                       href={sourceUrl.trim()}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-[#E5E3DC] bg-white px-3 py-2 text-xs font-medium text-[#181917] hover:bg-[#EFECE4]"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-[#E8EDF5] bg-white px-3 py-2 text-xs font-medium text-[#17243A] hover:bg-[#F4F6FA]"
                     >
                       Open <ExternalLink className="h-3.5 w-3.5" />
                     </a>
@@ -326,7 +326,7 @@ export function ArticleVerificationPanel({
             {sourceType === "original_reporting" ? (
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-medium text-[#181917] mb-1">
+                  <label className="block text-xs font-medium text-[#17243A] mb-1">
                     Reporter / Correspondent Name *
                   </label>
                   <input
@@ -334,11 +334,11 @@ export function ArticleVerificationPanel({
                     value={sourceDetails.reporterName ?? ""}
                     disabled={!canVerifySource}
                     onChange={(e) => updateDetail("reporterName", e.target.value)}
-                    className="w-full rounded-xl border border-[#E5E3DC] bg-white px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-[#E8EDF5] bg-white px-3 py-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#181917] mb-1">
+                  <label className="block text-xs font-medium text-[#17243A] mb-1">
                     Reporting Location / Beat
                   </label>
                   <input
@@ -348,11 +348,11 @@ export function ArticleVerificationPanel({
                     onChange={(e) =>
                       updateDetail("reportingLocation", e.target.value)
                     }
-                    className="w-full rounded-xl border border-[#E5E3DC] bg-white px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-[#E8EDF5] bg-white px-3 py-2 text-sm"
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-medium text-[#181917] mb-1">
+                  <label className="block text-xs font-medium text-[#17243A] mb-1">
                     Field Observations & Reporting Notes *
                   </label>
                   <textarea
@@ -363,11 +363,11 @@ export function ArticleVerificationPanel({
                       updateDetail("reportingNotes", e.target.value)
                     }
                     placeholder="On-site visit observations, local inspection details, timestamps…"
-                    className="w-full rounded-xl border border-[#E5E3DC] bg-white px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-[#E8EDF5] bg-white px-3 py-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#181917] mb-1">
+                  <label className="block text-xs font-medium text-[#17243A] mb-1">
                     Interview / Source Contacts
                   </label>
                   <input
@@ -378,11 +378,11 @@ export function ArticleVerificationPanel({
                       updateDetail("interviewDetails", e.target.value)
                     }
                     placeholder="Roles/officials spoken with on record"
-                    className="w-full rounded-xl border border-[#E5E3DC] bg-white px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-[#E8EDF5] bg-white px-3 py-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#181917] mb-1">
+                  <label className="block text-xs font-medium text-[#17243A] mb-1">
                     Evidence Reference / Optional URL
                   </label>
                   <input
@@ -393,7 +393,7 @@ export function ArticleVerificationPanel({
                       updateDetail("evidenceReference", e.target.value)
                     }
                     placeholder="Photo log ID, audio note, receipt reference"
-                    className="w-full rounded-xl border border-[#E5E3DC] bg-white px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-[#E8EDF5] bg-white px-3 py-2 text-sm"
                   />
                 </div>
               </div>
@@ -402,7 +402,7 @@ export function ArticleVerificationPanel({
             {sourceType === "official_source" ? (
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-medium text-[#181917] mb-1">
+                  <label className="block text-xs font-medium text-[#17243A] mb-1">
                     Issuing Authority / Body *
                   </label>
                   <input
@@ -413,11 +413,11 @@ export function ArticleVerificationPanel({
                       updateDetail("issuingOrganisation", e.target.value)
                     }
                     placeholder="e.g., Udupi District Administration / Gram Panchayat"
-                    className="w-full rounded-xl border border-[#E5E3DC] bg-white px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-[#E8EDF5] bg-white px-3 py-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#181917] mb-1">
+                  <label className="block text-xs font-medium text-[#17243A] mb-1">
                     Circular / Order Reference Number
                   </label>
                   <input
@@ -428,11 +428,11 @@ export function ArticleVerificationPanel({
                       updateDetail("referenceNumber", e.target.value)
                     }
                     placeholder="e.g., DC-UDU-2026/114"
-                    className="w-full rounded-xl border border-[#E5E3DC] bg-white px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-[#E8EDF5] bg-white px-3 py-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#181917] mb-1">
+                  <label className="block text-xs font-medium text-[#17243A] mb-1">
                     Official Bulletin / Notice HTTPS URL *
                   </label>
                   <input
@@ -441,11 +441,11 @@ export function ArticleVerificationPanel({
                     disabled={!canVerifySource}
                     onChange={(e) => setSourceUrl(e.target.value)}
                     placeholder="https://udupi.nic.in/notice/..."
-                    className="w-full rounded-xl border border-[#E5E3DC] bg-white px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-[#E8EDF5] bg-white px-3 py-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#181917] mb-1">
+                  <label className="block text-xs font-medium text-[#17243A] mb-1">
                     Document Issue Date
                   </label>
                   <input
@@ -455,14 +455,14 @@ export function ArticleVerificationPanel({
                     onChange={(e) =>
                       updateDetail("documentDate", e.target.value)
                     }
-                    className="w-full rounded-xl border border-[#E5E3DC] bg-white px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-[#E8EDF5] bg-white px-3 py-2 text-sm"
                   />
                 </div>
               </div>
             ) : null}
 
             <div>
-              <label className="block text-xs font-medium text-[#181917] mb-1">
+              <label className="block text-xs font-medium text-[#17243A] mb-1">
                 Editorial Verification & Evidence Note (min. 20 characters) *
               </label>
               <textarea
@@ -471,21 +471,21 @@ export function ArticleVerificationPanel({
                 disabled={!canVerifySource}
                 onChange={(e) => setEvidenceNote(e.target.value)}
                 placeholder="Document which claims, quotes, dates, and source records you verified…"
-                className="w-full rounded-xl border border-[#E5E3DC] bg-white px-3 py-2 text-sm text-[#181917] focus:border-[#1B5E43] focus:outline-none"
+                className="w-full rounded-xl border border-[#E8EDF5] bg-white px-3 py-2 text-sm text-[#17243A] focus:border-[#123B78] focus:outline-none"
               />
-              <p className="mt-1 font-mono text-[11px] text-[#5E605A]">
+              <p className="mt-1 font-mono text-[11px] text-[#667085]">
                 {evidenceNote.trim().length}/20 minimum characters
               </p>
             </div>
 
             {canVerifySource ? (
               <>
-                <label className="flex items-start gap-2 rounded-xl border border-[#E5E3DC] bg-white p-3 text-xs text-[#181917] cursor-pointer">
+                <label className="flex items-start gap-2 rounded-xl border border-[#E8EDF5] bg-white p-3 text-xs text-[#17243A] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={confirmed}
                     onChange={(e) => setConfirmed(e.target.checked)}
-                    className="mt-0.5 rounded border-[#D4D4CE] accent-[#1B5E43]"
+                    className="mt-0.5 rounded border-[#E8EDF5] accent-[#123B78]"
                   />
                   <span>
                     I explicitly confirm that I inspected the{" "}
@@ -512,7 +512,7 @@ export function ArticleVerificationPanel({
                       Boolean(verificationValidationError)
                     }
                     onClick={() => void handleVerifySource()}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#181917] px-4 py-2 text-xs font-semibold text-white hover:bg-black disabled:opacity-45"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#17243A] px-4 py-2 text-xs font-semibold text-white hover:bg-black disabled:opacity-45"
                   >
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     {busyAction === "verify"
@@ -525,12 +525,12 @@ export function ArticleVerificationPanel({
           </div>
 
           {/* Stage 2: Approve & Publish */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5E3DC] bg-white p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E8EDF5] bg-white p-4">
             <div>
-              <h4 className="text-sm font-semibold text-[#181917]">
+              <h4 className="text-sm font-semibold text-[#17243A]">
                 Stage 2 — Approve & Publish to Public Feed
               </h4>
-              <p className="mt-0.5 text-xs text-[#5E605A]">
+              <p className="mt-0.5 text-xs text-[#667085]">
                 {publishBlockReason
                   ? publishBlockReason
                   : "All Stage 1 source checks passed. Ready for public release."}
@@ -544,7 +544,7 @@ export function ArticleVerificationPanel({
                 busyAction !== null
               }
               onClick={() => setPublishConfirmOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#1B5E43] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#144733] disabled:cursor-not-allowed disabled:opacity-45"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#123B78] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0E2F60] disabled:cursor-not-allowed disabled:opacity-45"
             >
               <Sparkles className="h-3.5 w-3.5" />
               Approve & Publish
@@ -554,8 +554,8 @@ export function ArticleVerificationPanel({
       ) : null}
 
       {canReject && ["draft", "pending"].includes(post.moderationStatus) ? (
-        <div className="rounded-xl border border-[#EDC8BC] bg-[#FBEFEB]/40 p-4 space-y-2.5">
-          <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#B65E43]">
+        <div className="rounded-xl border border-[#F2C2C5] bg-[#FFF5F5]/40 p-4 space-y-2.5">
+          <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#E3131B]">
             <ShieldAlert className="h-3.5 w-3.5" />
             Return / Reject Submission
           </h4>
@@ -565,13 +565,13 @@ export function ArticleVerificationPanel({
               value={rejectNotes}
               onChange={(e) => setRejectNotes(e.target.value)}
               placeholder="Explain missing sourcing, corrections needed, or editorial rejection reason…"
-              className="flex-1 rounded-xl border border-[#E5E3DC] bg-white px-3 py-2 text-xs text-[#181917]"
+              className="flex-1 rounded-xl border border-[#E8EDF5] bg-white px-3 py-2 text-xs text-[#17243A]"
             />
             <button
               type="button"
               disabled={busyAction !== null || !rejectNotes.trim()}
               onClick={() => void handleReject()}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#B65E43] px-4 py-2 text-xs font-semibold text-white hover:bg-[#9D4E36] disabled:opacity-45"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#E3131B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#9D4E36] disabled:opacity-45"
             >
               <XCircle className="h-3.5 w-3.5" />
               Reject Article
@@ -581,8 +581,8 @@ export function ArticleVerificationPanel({
       ) : null}
 
       {post.moderationStatus === "approved" && canReject ? (
-        <div className="rounded-xl border border-[#E5E3DC] bg-[#F8F7F4] p-4 space-y-2.5">
-          <h4 className="text-xs font-semibold uppercase tracking-wider text-[#5E605A]">
+        <div className="rounded-xl border border-[#E8EDF5] bg-[#F4F6FA] p-4 space-y-2.5">
+          <h4 className="text-xs font-semibold uppercase tracking-wider text-[#667085]">
             Attach Public Editorial Correction
           </h4>
           <div className="flex flex-col gap-2 sm:flex-row">
@@ -591,13 +591,13 @@ export function ArticleVerificationPanel({
               value={correctionSummary}
               onChange={(e) => setCorrectionSummary(e.target.value)}
               placeholder="Describe factual clarification or correction appended to live article…"
-              className="flex-1 rounded-xl border border-[#E5E3DC] bg-white px-3 py-2 text-xs text-[#181917]"
+              className="flex-1 rounded-xl border border-[#E8EDF5] bg-white px-3 py-2 text-xs text-[#17243A]"
             />
             <button
               type="button"
               disabled={busyAction !== null || !correctionSummary.trim()}
               onClick={() => void handleCorrection()}
-              className="rounded-xl border border-[#E5E3DC] bg-white px-4 py-2 text-xs font-semibold text-[#181917] hover:bg-[#EFECE4] disabled:opacity-45"
+              className="rounded-xl border border-[#E8EDF5] bg-white px-4 py-2 text-xs font-semibold text-[#17243A] hover:bg-[#F4F6FA] disabled:opacity-45"
             >
               Log Correction
             </button>

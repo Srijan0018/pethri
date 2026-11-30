@@ -39,26 +39,26 @@ export default function SettingsPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 space-y-6">
       <div>
-        <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#173FBE]">
+        <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#123B78]">
           PREFERENCES &amp; REGIONAL SETUP
         </span>
-        <h1 className="mt-1 font-display text-3xl font-extrabold text-[#111318]">
+        <h1 className="mt-1 font-display text-3xl font-extrabold text-[#17243A]">
           Pethri Settings
         </h1>
       </div>
 
       {/* 1. Karavali Language Support */}
       <EditorialReveal>
-        <section className="rounded-3xl border border-[#E2E7F0] bg-white p-6 space-y-4">
+        <section className="rounded-3xl border border-[#E8EDF5] bg-white p-6 space-y-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#173FBE]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F4F6FA] text-[#123B78]">
               <Languages className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="font-display text-base font-extrabold text-[#111318]">
+              <h2 className="font-display text-base font-extrabold text-[#17243A]">
                 Language &amp; Regional Script
               </h2>
-              <p className="text-xs text-[#5B6472]">
+              <p className="text-xs text-[#667085]">
                 Switch between English and Kannada live. Architecture is ready
                 for Tulu and other Karavali editions.
               </p>
@@ -78,21 +78,21 @@ export default function SettingsPage() {
                 className={cn(
                   "rounded-2xl border p-4 text-left transition-all",
                   language === opt.code
-                    ? "border-[#315CFF] bg-[#EEF2FF] ring-2 ring-[#315CFF]/25"
+                    ? "border-[#0E2F60] bg-[#F4F6FA] ring-2 ring-[#0E2F60]/25"
                     : opt.available
-                      ? "border-[#E2E7F0] bg-[#FFFFFF] hover:border-[#315CFF]"
-                      : "border-dashed border-[#E2E7F0] bg-[#FFFFFF]/50 opacity-65 cursor-not-allowed"
+                      ? "border-[#E8EDF5] bg-[#FFFFFF] hover:border-[#0E2F60]"
+                      : "border-dashed border-[#E8EDF5] bg-[#FFFFFF]/50 opacity-65 cursor-not-allowed"
                 )}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-sm text-[#111318]">
+                  <span className="font-bold text-sm text-[#17243A]">
                     {opt.nativeLabel}
                   </span>
                   {language === opt.code && (
-                    <CheckCircle2 className="h-4 w-4 text-[#315CFF]" />
+                    <CheckCircle2 className="h-4 w-4 text-[#0E2F60]" />
                   )}
                 </div>
-                <p className="mt-1 text-[11px] text-[#5B6472]">{opt.label}</p>
+                <p className="mt-1 text-[11px] text-[#667085]">{opt.label}</p>
               </button>
             ))}
           </div>
@@ -101,16 +101,16 @@ export default function SettingsPage() {
 
       {/* 2. Home Karavali Locality */}
       <EditorialReveal delay={0.05}>
-        <section className="rounded-3xl border border-[#E2E7F0] bg-white p-6 space-y-4">
+        <section className="rounded-3xl border border-[#E8EDF5] bg-white p-6 space-y-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#173FBE]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F4F6FA] text-[#123B78]">
               <MapPin className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="font-display text-base font-extrabold text-[#111318]">
+              <h2 className="font-display text-base font-extrabold text-[#17243A]">
                 Default Karavali Locality Feed
               </h2>
-              <p className="text-xs text-[#5B6472]">
+              <p className="text-xs text-[#667085]">
                 Choose your preferred city or ward across Mangaluru, Udupi,
                 Manipal, Kundapura, and Pethri.
               </p>
@@ -124,8 +124,8 @@ export default function SettingsPage() {
               className={cn(
                 "rounded-full px-4 py-2 text-xs font-bold border transition-colors",
                 activeLocalityId === "all"
-                  ? "bg-[#173FBE] border-[#173FBE] text-white"
-                  : "bg-[#FFFFFF] text-[#111318] border-[#E2E7F0] hover:border-[#315CFF]"
+                  ? "bg-[#123B78] border-[#123B78] text-white"
+                  : "bg-[#FFFFFF] text-[#17243A] border-[#E8EDF5] hover:border-[#0E2F60]"
               )}
             >
               All Karavali
@@ -138,8 +138,8 @@ export default function SettingsPage() {
                 className={cn(
                   "rounded-full px-4 py-2 text-xs font-bold border transition-colors",
                   activeLocalityId === loc.id
-                    ? "bg-[#315CFF] border-[#315CFF] text-white"
-                    : "bg-[#FFFFFF] text-[#111318] border-[#E2E7F0] hover:border-[#315CFF]"
+                    ? "bg-[#0E2F60] border-[#0E2F60] text-white"
+                    : "bg-[#FFFFFF] text-[#17243A] border-[#E8EDF5] hover:border-[#0E2F60]"
                 )}
               >
                 {loc.name}
@@ -151,17 +151,17 @@ export default function SettingsPage() {
 
       {/* 3. Privacy Default */}
       <EditorialReveal delay={0.08}>
-        <section className="rounded-3xl border border-[#E2E7F0] bg-white p-6 space-y-3">
+        <section className="rounded-3xl border border-[#E8EDF5] bg-white p-6 space-y-3">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFFFFF] border border-[#E2E7F0] text-[#173FBE]">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFFFFF] border border-[#E8EDF5] text-[#123B78]">
                 <Lock className="h-4 w-4" />
               </div>
               <div>
-                <h2 className="font-display text-base font-extrabold text-[#111318]">
+                <h2 className="font-display text-base font-extrabold text-[#17243A]">
                   Privacy-First GPS Default
                 </h2>
-                <p className="text-xs text-[#5B6472]">
+                <p className="text-xs text-[#667085]">
                   Locality-Only blocks precise GPS. Ask Every Tip lets you
                   explicitly opt in on each submission. This preference is
                   saved on this device.
@@ -178,8 +178,8 @@ export default function SettingsPage() {
               className={cn(
                 "rounded-full px-4 py-1.5 text-xs font-extrabold transition-colors border",
                 pageHydrated && privacyLocalityOnlyDefault
-                  ? "bg-[#173FBE] border-[#173FBE] text-white"
-                  : "bg-[#EEF2FF] border-[#E2E7F0] text-[#173FBE]"
+                  ? "bg-[#123B78] border-[#123B78] text-white"
+                  : "bg-[#F4F6FA] border-[#E8EDF5] text-[#123B78]"
               )}
             >
               {!pageHydrated
@@ -194,9 +194,9 @@ export default function SettingsPage() {
 
       {/* 4. Public Member Session */}
       <EditorialReveal delay={0.1}>
-        <section className="rounded-3xl border border-[#E2E7F0] pethri-box-gradient p-6 text-white flex flex-wrap items-center justify-between gap-4">
+        <section className="rounded-3xl border border-[#E8EDF5] bg-white p-6 text-[#17243A] flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white text-[#173FBE]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white text-[#123B78]">
               <UserCheck className="h-5 w-5" />
             </div>
             <div>
@@ -207,7 +207,7 @@ export default function SettingsPage() {
                     ? currentUser.fullName
                     : "Visitor Mode"}
               </h2>
-              <p className="text-xs text-[#EEF2FF]/85">
+              <p className="text-xs text-[#667085]">
                 {!sessionReady
                   ? "Checking your sign-in status."
                   : authMode === "supabase"
@@ -223,7 +223,7 @@ export default function SettingsPage() {
             <button
               type="button"
               onClick={signOut}
-              className="inline-flex items-center gap-2 rounded-full bg-white/15 px-5 py-2.5 text-xs font-bold text-white hover:bg-[#D94E34] transition-colors"
+              className="inline-flex items-center gap-2 rounded-full border border-[#E8EDF5] bg-white px-5 py-2.5 text-xs font-bold text-[#123B78] hover:bg-[#F4F6FA] transition-colors"
             >
               <LogOut className="h-4 w-4" />
               Sign Out
@@ -231,7 +231,7 @@ export default function SettingsPage() {
           ) : (
             <Link
               href="/auth"
-              className="inline-flex items-center gap-2 rounded-full bg-[#315CFF] px-5 py-2.5 text-xs font-extrabold text-white hover:bg-white hover:text-[#173FBE] transition-colors"
+              className="inline-flex items-center gap-2 rounded-full bg-[#123B78] px-5 py-2.5 text-xs font-extrabold text-white hover:bg-[#0E2F60] transition-colors"
             >
               <LogIn className="h-4 w-4" />
               Sign In

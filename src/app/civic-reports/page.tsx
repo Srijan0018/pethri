@@ -81,7 +81,7 @@ export default function CivicReportsPage() {
 
   if (authLoading || !isAuthenticated) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-12 text-center text-sm text-[#5B6472]">
+      <div className="mx-auto max-w-3xl px-4 py-12 text-center text-sm text-[#667085]">
         Checking your secure session…
       </div>
     );
@@ -89,38 +89,38 @@ export default function CivicReportsPage() {
 
   return (
     <main className="mx-auto max-w-4xl space-y-6 px-4 py-8">
-      <div className="flex items-center justify-between gap-3 border-b border-[#E2E7F0] pb-5">
+      <div className="flex items-center justify-between gap-3 border-b border-[#E8EDF5] pb-5">
         <div>
-          <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#173FBE]">
+          <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#123B78]">
             PRIVATE CIVIC REPORTS
           </p>
-          <h1 className="mt-1 font-display text-2xl font-extrabold text-[#111318]">
+          <h1 className="mt-1 font-display text-2xl font-extrabold text-[#17243A]">
             Your report history
           </h1>
-          <p className="mt-1 text-sm text-[#5B6472]">
+          <p className="mt-1 text-sm text-[#667085]">
             Visible only to you and authorised Pethri staff.
           </p>
         </div>
         <Link
           href="/report"
-          className="rounded-full bg-[#173FBE] px-4 py-2 text-xs font-bold text-white hover:bg-[#315CFF]"
+          className="rounded-full bg-[#123B78] px-4 py-2 text-xs font-bold text-white hover:bg-[#0E2F60]"
         >
           New report
         </Link>
       </div>
 
       {error && (
-        <p role="alert" className="rounded-2xl border border-[#D94E34]/30 bg-white p-4 text-sm text-[#D94E34]">
+        <p role="alert" className="rounded-2xl border border-[#E3131B]/30 bg-white p-4 text-sm text-[#E3131B]">
           {error}
         </p>
       )}
       {loading ? (
-        <div className="h-48 animate-pulse rounded-3xl border border-[#E2E7F0] bg-white" />
+        <div className="h-48 animate-pulse rounded-3xl border border-[#E8EDF5] bg-white" />
       ) : !error && reports.length === 0 ? (
-        <div className="rounded-3xl border border-[#E2E7F0] bg-white p-8 text-center">
-          <FileText className="mx-auto h-8 w-8 text-[#173FBE]" />
-          <p className="mt-3 font-bold text-[#111318]">No civic reports yet</p>
-          <p className="mt-1 text-sm text-[#5B6472]">
+        <div className="rounded-3xl border border-[#E8EDF5] bg-white p-8 text-center">
+          <FileText className="mx-auto h-8 w-8 text-[#123B78]" />
+          <p className="mt-3 font-bold text-[#17243A]">No civic reports yet</p>
+          <p className="mt-1 text-sm text-[#667085]">
             Reports you submit privately will appear here with status updates.
           </p>
         </div>
@@ -129,42 +129,42 @@ export default function CivicReportsPage() {
           {reports.map((report) => (
             <article
               key={report.id}
-              className="rounded-3xl border border-[#E2E7F0] bg-white p-5 sm:p-6"
+              className="rounded-3xl border border-[#E8EDF5] bg-white p-5 sm:p-6"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="inline-flex items-center gap-1 text-xs font-bold text-[#173FBE]">
+                  <p className="inline-flex items-center gap-1 text-xs font-bold text-[#123B78]">
                     <MapPin className="h-3.5 w-3.5" />
                     {report.localityName}
                   </p>
-                  <h2 className="mt-1 font-editorial text-xl text-[#111318]">
+                  <h2 className="mt-1 font-editorial text-xl text-[#17243A]">
                     {report.title}
                   </h2>
                 </div>
-                <span className="rounded-full bg-[#EEF2FF] px-3 py-1 text-xs font-extrabold text-[#173FBE]">
+                <span className="rounded-full bg-[#F4F6FA] px-3 py-1 text-xs font-extrabold text-[#123B78]">
                   {STATUS_LABELS[report.status] ?? report.status.replaceAll("_", " ")}
                 </span>
               </div>
-              <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-[#5B6472]">
+              <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-[#667085]">
                 {report.description}
               </p>
-              <p className="mt-2 text-[11px] text-[#5B6472]">
+              <p className="mt-2 text-[11px] text-[#667085]">
                 Submitted {new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(report.createdAt))}
               </p>
 
               {report.isPublicVerified && (
-                <p className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-[#EEF2FF] px-3 py-2 text-xs font-bold text-[#173FBE]">
+                <p className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-[#F4F6FA] px-3 py-2 text-xs font-bold text-[#123B78]">
                   <CheckCircle2 className="h-4 w-4" />
                   Verified by Pethri editorial staff
                 </p>
               )}
               {report.officialAcknowledgedAt && (
-                <p className="mt-2 text-xs font-bold text-[#173FBE]">
+                <p className="mt-2 text-xs font-bold text-[#123B78]">
                   Official acknowledgement confirmed by {report.authorityName}.
                 </p>
               )}
               {report.resolutionNotes && (
-                <p className="mt-3 rounded-xl bg-[#FFFFFF] p-3 text-xs text-[#5B6472]">
+                <p className="mt-3 rounded-xl bg-[#FFFFFF] p-3 text-xs text-[#667085]">
                   Editorial update: {report.resolutionNotes}
                 </p>
               )}
@@ -177,7 +177,7 @@ export default function CivicReportsPage() {
                       href={attachment.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="rounded-full border border-[#E2E7F0] px-3 py-1.5 text-xs font-bold text-[#173FBE] hover:border-[#315CFF]"
+                      className="rounded-full border border-[#E8EDF5] px-3 py-1.5 text-xs font-bold text-[#123B78] hover:border-[#0E2F60]"
                     >
                       {attachment.fileName}
                     </a>
@@ -185,18 +185,18 @@ export default function CivicReportsPage() {
                 </div>
               )}
 
-              <div className="mt-5 border-t border-[#E2E7F0] pt-4">
-                <h3 className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#111318]">
-                  <Clock3 className="h-3.5 w-3.5 text-[#173FBE]" />
+              <div className="mt-5 border-t border-[#E8EDF5] pt-4">
+                <h3 className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#17243A]">
+                  <Clock3 className="h-3.5 w-3.5 text-[#123B78]" />
                   Status history
                 </h3>
                 <ol className="mt-3 space-y-2">
                   {report.history.map((item) => (
                     <li key={item.id} className="flex flex-wrap justify-between gap-2 text-xs">
-                      <span className="font-bold text-[#173FBE]">
+                      <span className="font-bold text-[#123B78]">
                         {STATUS_LABELS[item.new_status] ?? item.new_status.replaceAll("_", " ")}
                       </span>
-                      <time className="text-[#5B6472]">
+                      <time className="text-[#667085]">
                         {new Intl.DateTimeFormat(undefined, {
                           dateStyle: "medium",
                           timeStyle: "short",
@@ -211,7 +211,7 @@ export default function CivicReportsPage() {
         </div>
       )}
 
-      <Link href="/profile" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#315CFF] hover:underline">
+      <Link href="/profile" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0E2F60] hover:underline">
         <ArrowLeft className="h-3.5 w-3.5" />
         Back to profile
       </Link>

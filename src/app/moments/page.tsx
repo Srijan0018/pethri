@@ -147,23 +147,23 @@ export default function VisualHighlightsPage() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-110px)] bg-[#173FBE] text-white bg-primary-grid py-7 px-4">
+    <div className="min-h-[calc(100vh-110px)] bg-[#F4F6FA] text-[#17243A] py-6 px-4 sm:py-8">
       <div className="mx-auto max-w-6xl space-y-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#EEF2FF]">
-              <Sparkles className="h-3.5 w-3.5 text-[#315CFF]" />
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#123B78]">
+              <Sparkles className="h-3.5 w-3.5 text-[#E3131B]" />
               <span>Curated Visual Highlights &amp; Channels</span>
             </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-extrabold">
+            <h1 className="max-w-[40rem] break-words font-display text-2xl font-extrabold leading-tight sm:text-3xl">
               Pethri Story Reels &amp; Official Video Playlists
             </h1>
           </div>
           <Link
             href="/live"
-            className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-extrabold text-[#173FBE] hover:bg-[#315CFF] hover:text-white transition-colors"
+            className="inline-flex items-center gap-2 rounded-full bg-[#123B78] px-5 py-2.5 text-xs font-extrabold text-white hover:bg-[#0E2F60] transition-colors"
           >
-            <Radio className="h-4 w-4 text-[#D94E34]" />
+            <Radio className="h-4 w-4 text-[#E3131B]" />
             Watch Official Live
           </Link>
         </div>
@@ -171,7 +171,7 @@ export default function VisualHighlightsPage() {
         {/* Official Live Stage */}
         {broadcast && (
           <EditorialReveal>
-            <section className="overflow-hidden rounded-2xl border border-white/15 bg-[#111318]/75 grid lg:grid-cols-12 shadow-lg">
+            <section className="overflow-hidden rounded-2xl border border-[#E8EDF5] bg-white grid lg:grid-cols-12 shadow-sm">
               <div className="lg:col-span-7 relative min-h-65 bg-black">
                 <Image
                   src={broadcast.posterUrl}
@@ -188,40 +188,40 @@ export default function VisualHighlightsPage() {
                     showWaveform={broadcast.isLive}
                   />
                   {broadcast.isLive && (
-                    <span className="rounded-full bg-[#111318]/80 px-2.5 py-1 text-xs font-mono">
+                    <span className="rounded-full bg-[#17243A]/80 px-2.5 py-1 text-xs font-mono">
                       {broadcast.viewerCount} watching
                     </span>
                   )}
                 </div>
                 <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
-                    <Play className="h-3.5 w-3.5 fill-current text-[#315CFF]" />
+                    <Play className="h-3.5 w-3.5 fill-current text-[#0E2F60]" />
                     {broadcast.channelName}
                   </span>
-                  <span className="text-[11px] text-[#EEF2FF]">
+                  <span className="text-[11px] text-[#F4F6FA]">
                     Started <RelativeTime iso={broadcast.startedAt} />
                   </span>
                 </div>
               </div>
-              <div className="lg:col-span-5 p-6 flex flex-col justify-between">
+              <div className="lg:col-span-5 p-6 flex flex-col justify-between text-[#17243A]">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#315CFF]">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#0E2F60]">
                     Official Broadcast • {broadcast.localityName}
                   </p>
-                  <h2 className="mt-2 font-editorial text-2xl sm:text-3xl leading-snug text-white">
+                  <h2 className="mt-2 font-editorial text-2xl sm:text-3xl leading-snug text-[#123B78]">
                     {broadcast.title}
                   </h2>
-                  <p className="mt-2 text-xs leading-relaxed text-[#EEF2FF]/85">
+                  <p className="mt-2 text-xs leading-relaxed text-[#667085]">
                     {broadcast.summary}
                   </p>
                 </div>
-                <div className="mt-5 border-t border-white/10 pt-4 flex items-center justify-between text-xs">
-                  <span className="text-[#EEF2FF]/80">
-                    Host: <strong className="text-white">{broadcast.hostName}</strong>
+                <div className="mt-5 border-t border-[#E8EDF5] pt-4 flex items-center justify-between text-xs">
+                  <span className="text-[#667085]">
+                    Host: <strong className="text-[#17243A]">{broadcast.hostName}</strong>
                   </span>
                   <Link
                     href="/live"
-                    className="text-[11px] font-bold text-[#315CFF] hover:underline"
+                    className="text-[11px] font-bold text-[#0E2F60] hover:underline"
                   >
                     Open Live Chat →
                   </Link>
@@ -235,8 +235,8 @@ export default function VisualHighlightsPage() {
         <EditorialReveal delay={0.05}>
           <section className="space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="inline-flex items-center gap-2 text-sm font-extrabold uppercase tracking-wider text-[#EEF2FF]">
-                <ListVideo className="h-4 w-4 text-[#315CFF]" />
+              <h2 className="inline-flex items-center gap-2 text-sm font-extrabold uppercase tracking-wider text-[#123B78]">
+                <ListVideo className="h-4 w-4 text-[#0E2F60]" />
                 Editorial Video Channels &amp; Playlists
               </h2>
               {selectedPlaylist && (
@@ -246,7 +246,7 @@ export default function VisualHighlightsPage() {
                     setSelectedPlaylist(null);
                     setActiveIdx(0);
                   }}
-                  className="text-xs font-bold text-white underline hover:text-[#315CFF]"
+                  className="text-xs font-bold text-[#123B78] underline hover:text-[#E3131B]"
                 >
                   Show All Highlights
                 </button>
@@ -259,8 +259,8 @@ export default function VisualHighlightsPage() {
                     className={cn(
                       "rounded-2xl border p-3.5 transition-all hover:-translate-y-1",
                       selectedPlaylist === pl.slug
-                        ? "border-[#315CFF] bg-white text-[#111318] electric-glow"
-                        : "border-white/15 bg-white/10 text-white hover:bg-white/15"
+                        ? "border-[#E3131B] bg-white text-[#17243A] electric-glow"
+                        : "border-[#E8EDF5] bg-white text-[#17243A] hover:border-[#123B78]/40"
                     )}
                   >
                     <button
@@ -286,8 +286,8 @@ export default function VisualHighlightsPage() {
                         className={cn(
                           "mt-0.5 text-[11px] line-clamp-2",
                           selectedPlaylist === pl.slug
-                            ? "text-[#5B6472]"
-                            : "text-[#EEF2FF]/80"
+                            ? "text-[#667085]"
+                            : "text-[#667085]"
                         )}
                       >
                         {pl.description}
@@ -297,8 +297,8 @@ export default function VisualHighlightsPage() {
                       <span
                         className={
                           selectedPlaylist === pl.slug
-                            ? "text-[#5B6472]"
-                            : "text-[#EEF2FF]/80"
+                            ? "text-[#667085]"
+                            : "text-[#667085]"
                         }
                       >
                         {pl.episodeCount} clips • {pl.subscribersCount}
@@ -309,8 +309,8 @@ export default function VisualHighlightsPage() {
                         className={cn(
                           "inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-bold transition-colors",
                           pl.subscribedByMe
-                            ? "bg-[#EEF2FF] text-[#173FBE]"
-                            : "bg-[#315CFF] text-white"
+                            ? "bg-[#F4F6FA] text-[#123B78]"
+                            : "bg-[#123B78] text-white"
                         )}
                       >
                         {pl.subscribedByMe && <Check className="h-3 w-3" />}
@@ -327,14 +327,14 @@ export default function VisualHighlightsPage() {
         {/* Swipeable Vertical Story Highlights Viewer */}
         <EditorialReveal delay={0.08}>
           <section className="space-y-4">
-            <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#EEF2FF]">
+            <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#123B78]">
               Verified Story Highlights (Swipe Up / Down)
             </h2>
 
             {loading ? (
-              <div className="mx-auto h-135 max-w-sm animate-pulse rounded-3xl bg-white/10" />
+              <div className="mx-auto h-135 max-w-sm animate-pulse rounded-3xl bg-[#E8EDF5]" />
             ) : !current ? (
-              <div className="rounded-2xl border border-white/15 bg-white/10 p-10 text-center text-sm text-[#EEF2FF]">
+              <div className="rounded-2xl border border-[#E8EDF5] bg-white p-10 text-center text-sm text-[#667085]">
                 No highlights in this playlist yet.
               </div>
             ) : (
@@ -358,7 +358,7 @@ export default function VisualHighlightsPage() {
                     initial={{ opacity: 0.75, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.25 }}
-                    className="relative h-145 w-full max-w-90 overflow-hidden rounded-2xl border border-white/25 bg-[#111318] shadow-2xl cursor-grab active:cursor-grabbing"
+                    className="relative h-145 w-full max-w-90 overflow-hidden rounded-2xl border border-white/25 bg-[#17243A] shadow-2xl cursor-grab active:cursor-grabbing"
                   >
                     <AnimatePresence mode="wait">
                       {current.media[0]?.mediaType === "video" ? (
@@ -399,14 +399,14 @@ export default function VisualHighlightsPage() {
                           width={36}
                           height={36}
                           unoptimized={!isLocalImageSrc(current.author.avatarUrl)}
-                          className="h-9 w-9 rounded-full border-2 border-[#315CFF] object-cover"
+                          className="h-9 w-9 rounded-full border-2 border-[#0E2F60] object-cover"
                         />
                         <div>
                           <p className="text-xs font-bold">
                             {current.author.fullName}
                           </p>
-                          <p className="flex items-center gap-1 text-[10px] text-[#EEF2FF]">
-                            <MapPin className="h-3 w-3 text-[#315CFF]" />
+                          <p className="flex items-center gap-1 text-[10px] text-[#F4F6FA]">
+                            <MapPin className="h-3 w-3 text-[#0E2F60]" />
                             {current.localityName} •{" "}
                             <RelativeTime iso={current.createdAt} />
                           </p>
@@ -424,7 +424,7 @@ export default function VisualHighlightsPage() {
                         <span
                           className={cn(
                             "flex h-11 w-11 items-center justify-center rounded-full bg-black/60 transition-transform active:scale-90",
-                            current.likedByMe && "bg-[#315CFF] text-white"
+                            current.likedByMe && "bg-[#0E2F60] text-white"
                           )}
                         >
                           <Heart
@@ -443,7 +443,7 @@ export default function VisualHighlightsPage() {
                         href={`/article/${current.id}`}
                         className="flex flex-col items-center gap-1"
                       >
-                        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/60 hover:bg-[#315CFF] transition-colors">
+                        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/60 hover:bg-[#0E2F60] transition-colors">
                           <MessageCircle className="h-5 w-5" />
                         </span>
                         <span className="text-[11px] font-bold">
@@ -456,7 +456,7 @@ export default function VisualHighlightsPage() {
                         onClick={() => handleShare(current.id)}
                         className="flex flex-col items-center gap-1"
                       >
-                        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/60 hover:bg-[#315CFF] transition-colors">
+                        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/60 hover:bg-[#0E2F60] transition-colors">
                           <Share2 className="h-5 w-5" />
                         </span>
                         <span className="text-[11px] font-bold">
@@ -466,14 +466,14 @@ export default function VisualHighlightsPage() {
                     </div>
 
                     <div className="absolute bottom-4 left-4 right-16">
-                      <span className="inline-block rounded-full bg-[#315CFF] px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-white">
+                      <span className="inline-block rounded-full bg-[#0E2F60] px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-white">
                         {CATEGORY_META[current.category].label}
                       </span>
                       <Link
                         href={`/article/${current.id}`}
                         className="block group"
                       >
-                        <h3 className="mt-2 font-editorial text-xl leading-snug text-white group-hover:text-[#EEF2FF]">
+                        <h3 className="mt-2 font-editorial text-xl leading-snug text-white group-hover:text-[#F4F6FA]">
                           {current.headline}
                         </h3>
                       </Link>
@@ -486,7 +486,7 @@ export default function VisualHighlightsPage() {
 
                 <div className="lg:col-span-6 space-y-4">
                   <div className="flex items-center justify-between">
-                    <p className="text-xs font-bold uppercase tracking-wider text-[#EEF2FF]">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#F4F6FA]">
                       Queue ({activeIdx + 1} / {visibleMoments.length})
                     </p>
                     <div className="flex gap-2">
@@ -495,7 +495,7 @@ export default function VisualHighlightsPage() {
                         aria-label="Previous highlight"
                         disabled={activeIdx === 0}
                         onClick={() => setActiveIdx((i) => Math.max(0, i - 1))}
-                        className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 hover:bg-[#315CFF] disabled:opacity-40 transition-colors"
+                        className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 hover:bg-[#0E2F60] disabled:opacity-40 transition-colors"
                       >
                         <ChevronUp className="h-4 w-4" />
                       </button>
@@ -508,7 +508,7 @@ export default function VisualHighlightsPage() {
                             Math.min(visibleMoments.length - 1, i + 1)
                           )
                         }
-                        className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 hover:bg-[#315CFF] disabled:opacity-40 transition-colors"
+                        className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 hover:bg-[#0E2F60] disabled:opacity-40 transition-colors"
                       >
                         <ChevronDown className="h-4 w-4" />
                       </button>
@@ -524,7 +524,7 @@ export default function VisualHighlightsPage() {
                         className={cn(
                           "flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition-all",
                           idx === activeIdx
-                            ? "border-[#315CFF] bg-white text-[#111318] electric-glow"
+                            ? "border-[#0E2F60] bg-white text-[#17243A] electric-glow"
                             : "border-white/15 bg-white/10 text-white hover:bg-white/15"
                         )}
                       >
@@ -547,8 +547,8 @@ export default function VisualHighlightsPage() {
                             className={cn(
                               "text-[11px] font-bold",
                               idx === activeIdx
-                                ? "text-[#315CFF]"
-                                : "text-[#EEF2FF]"
+                                ? "text-[#0E2F60]"
+                                : "text-[#F4F6FA]"
                             )}
                           >
                             {m.localityName} • {CATEGORY_META[m.category].short}
@@ -560,8 +560,8 @@ export default function VisualHighlightsPage() {
                             className={cn(
                               "mt-0.5 text-[11px]",
                               idx === activeIdx
-                                ? "text-[#5B6472]"
-                                : "text-[#EEF2FF]/80"
+                                ? "text-[#667085]"
+                                : "text-[#F4F6FA]/80"
                             )}
                           >
                             by {m.author.fullName}

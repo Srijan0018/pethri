@@ -311,26 +311,26 @@ function PrivateTipContent() {
   if (submittedPost) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-10">
-        <div className="rounded-3xl border border-[#E2E7F0] bg-white p-8 text-center shadow-xs">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#EEF2FF] text-[#173FBE]">
+        <div className="rounded-3xl border border-[#E8EDF5] bg-white p-8 text-center shadow-xs">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#F4F6FA] text-[#123B78]">
             <CheckCircle2 className="h-8 w-8" />
           </div>
-          <h1 className="mt-4 font-display text-2xl font-extrabold text-[#111318]">
+          <h1 className="mt-4 font-display text-2xl font-extrabold text-[#17243A]">
             Private Submission Received
           </h1>
-          <p className="mt-2 text-sm text-[#5B6472]">
+          <p className="mt-2 text-sm text-[#667085]">
             Thank you, <span className="font-bold">{currentUser.fullName}</span>.
             Your {submittedPost.submissionType === "civic_issue" ? "civic report" : "news tip"} has been routed privately to the Pethri Editorial Desk. Public submissions never appear automatically on Pethri.com.
           </p>
-          <div className="mt-5 rounded-2xl border border-[#E2E7F0] bg-[#FFFFFF] p-4 text-left">
-            <p className="text-xs font-bold text-[#173FBE]">
+          <div className="mt-5 rounded-2xl border border-[#E8EDF5] bg-[#FFFFFF] p-4 text-left">
+            <p className="text-xs font-bold text-[#123B78]">
               {localities.find((locality) => locality.id === submittedPost.localityId)?.name ?? "Karavali"} •{" "}
               {CATEGORY_META[submittedPost.category].label}
             </p>
-            <p className="mt-1 font-editorial text-xl text-[#111318]">
+            <p className="mt-1 font-editorial text-xl text-[#17243A]">
               {submittedPost.title}
             </p>
-            <p className="mt-1 text-xs text-[#5B6472]">
+            <p className="mt-1 text-xs text-[#667085]">
               Status: {submittedPost.status.replaceAll("_", " ")} (Not Publicly Visible)
             </p>
           </div>
@@ -341,7 +341,7 @@ function PrivateTipContent() {
                   ? "/civic-reports"
                   : "/profile"
               }
-              className="rounded-full bg-[#173FBE] px-5 py-2.5 text-xs font-extrabold text-white hover:bg-[#315CFF] transition-colors"
+              className="rounded-full bg-[#123B78] px-5 py-2.5 text-xs font-extrabold text-white hover:bg-[#0E2F60] transition-colors"
             >
               {submittedPost.submissionType === "civic_issue"
                 ? "Track Civic Report"
@@ -355,7 +355,7 @@ function PrivateTipContent() {
                 setBody("");
                 setMediaItems([]);
               }}
-              className="rounded-full border border-[#E2E7F0] px-5 py-2.5 text-xs font-bold text-[#111318] hover:border-[#315CFF] hover:text-[#315CFF] transition-colors"
+              className="rounded-full border border-[#E8EDF5] px-5 py-2.5 text-xs font-bold text-[#17243A] hover:border-[#0E2F60] hover:text-[#0E2F60] transition-colors"
             >
               Submit Another Tip
             </button>
@@ -368,23 +368,23 @@ function PrivateTipContent() {
   if (!pageHydrated || authLoading || !isAuthenticated) {
     return (
       <div className="mx-auto max-w-xl px-4 py-14">
-        <div className="rounded-3xl border border-[#E2E7F0] bg-white p-8 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EEF2FF] text-[#173FBE]">
+        <div className="rounded-3xl border border-[#E8EDF5] bg-white p-8 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F4F6FA] text-[#123B78]">
             <Lock className="h-6 w-6" />
           </div>
-          <h1 className="mt-4 font-display text-2xl font-extrabold text-[#111318]">
+          <h1 className="mt-4 font-display text-2xl font-extrabold text-[#17243A]">
             {!pageHydrated || authLoading
               ? "Checking your session..."
               : "Sign in to Submit Private News Tips"}
           </h1>
-          <p className="mt-2 text-sm text-[#5B6472]">
+          <p className="mt-2 text-sm text-[#667085]">
             Private news tip intake is protected so Pethri editors can verify
             leads securely.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
               href="/auth?next=/report"
-              className="rounded-full bg-[#173FBE] px-6 py-3 text-xs font-extrabold text-white hover:bg-[#315CFF] transition-colors"
+              className="rounded-full bg-[#123B78] px-6 py-3 text-xs font-extrabold text-white hover:bg-[#0E2F60] transition-colors"
             >
               Sign In with Pethri Account
             </Link>
@@ -396,16 +396,16 @@ function PrivateTipContent() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-6 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E7F0] pb-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8EDF5] pb-5">
         <div>
-          <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#173FBE]">
+          <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#123B78]">
             PRIVATE NEWSROOM INTAKE • KARAVALI
           </p>
-          <h1 className="mt-1 font-display text-2xl sm:text-3xl font-extrabold text-[#111318]">
+          <h1 className="mt-1 font-display text-2xl sm:text-3xl font-extrabold text-[#17243A]">
             Submit Private News Tip or Civic Issue
           </h1>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF2FF] border border-[#E2E7F0] px-3.5 py-1 text-xs font-bold text-[#173FBE]">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F6FA] border border-[#E8EDF5] px-3.5 py-1 text-xs font-bold text-[#123B78]">
           <ShieldCheck className="h-3.5 w-3.5" />
           Private Review • Never Auto-Published
         </span>
@@ -418,18 +418,18 @@ function PrivateTipContent() {
         {submissionError && (
           <div
             role="alert"
-            className="lg:col-span-12 rounded-2xl border border-[#D94E34]/30 bg-[#D94E34]/10 p-3 text-sm text-[#D94E34]"
+            className="lg:col-span-12 rounded-2xl border border-[#E3131B]/30 bg-[#E3131B]/10 p-3 text-sm text-[#E3131B]"
           >
             {submissionError}
           </div>
         )}
         {/* Optional Private Evidence */}
-        <div className="lg:col-span-5 space-y-4 rounded-3xl border border-[#E2E7F0] bg-white p-5">
+        <div className="lg:col-span-5 space-y-4 rounded-3xl border border-[#E8EDF5] bg-white p-5">
           <div>
-            <h2 className="text-sm font-extrabold text-[#111318]">
+            <h2 className="text-sm font-extrabold text-[#17243A]">
               1. Optional Evidence (Private to Editors)
             </h2>
-            <p className="mt-1 text-[11px] text-[#5B6472]">
+            <p className="mt-1 text-[11px] text-[#667085]">
               Uploaded media stays confidential inside the editorial inbox and
               is never published automatically.
             </p>
@@ -439,7 +439,7 @@ function PrivateTipContent() {
             <button
               type="button"
               onClick={() => openCamera(false)}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E2E7F0] bg-[#FFFFFF] px-3 py-2.5 text-xs font-bold text-[#111318] hover:border-[#315CFF] hover:text-[#315CFF] transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E8EDF5] bg-[#FFFFFF] px-3 py-2.5 text-xs font-bold text-[#17243A] hover:border-[#0E2F60] hover:text-[#0E2F60] transition-colors"
             >
               <Camera className="h-4 w-4" />
               Take Photo
@@ -447,7 +447,7 @@ function PrivateTipContent() {
             <button
               type="button"
               onClick={() => openCamera(true)}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E2E7F0] bg-[#FFFFFF] px-3 py-2.5 text-xs font-bold text-[#111318] hover:border-[#315CFF] hover:text-[#315CFF] transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E8EDF5] bg-[#FFFFFF] px-3 py-2.5 text-xs font-bold text-[#17243A] hover:border-[#0E2F60] hover:text-[#0E2F60] transition-colors"
             >
               <Video className="h-4 w-4" />
               Record Clip
@@ -455,13 +455,13 @@ function PrivateTipContent() {
           </div>
 
           {cameraError && (
-            <p className="rounded-xl border border-[#E2E7F0] bg-[#FFFFFF] p-2.5 text-[11px] text-[#111318]">
+            <p className="rounded-xl border border-[#E8EDF5] bg-[#FFFFFF] p-2.5 text-[11px] text-[#17243A]">
               {cameraError}
             </p>
           )}
 
           {cameraOpen && (
-            <div className="space-y-2 rounded-2xl bg-[#111318] p-2">
+            <div className="space-y-2 rounded-2xl bg-[#17243A] p-2">
               <video
                 ref={videoRef}
                 autoPlay
@@ -473,7 +473,7 @@ function PrivateTipContent() {
                 <button
                   type="button"
                   onClick={snapPhoto}
-                  className="rounded-full bg-[#315CFF] px-4 py-1.5 text-xs font-extrabold text-white"
+                  className="rounded-full bg-[#0E2F60] px-4 py-1.5 text-xs font-extrabold text-white"
                 >
                   Snap Photo
                 </button>
@@ -482,7 +482,7 @@ function PrivateTipContent() {
                   onClick={toggleVideoRecord}
                   className={cn(
                     "rounded-full px-4 py-1.5 text-xs font-bold text-white",
-                    recording ? "bg-[#D94E34] animate-pulse" : "bg-white/20"
+                    recording ? "bg-[#E3131B] animate-pulse" : "bg-white/20"
                   )}
                 >
                   {recording ? "Stop Recording" : "Start Video"}
@@ -498,12 +498,12 @@ function PrivateTipContent() {
             </div>
           )}
 
-          <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#E2E7F0] bg-[#FFFFFF] p-5 text-center hover:border-[#315CFF] transition-colors">
-            <ImagePlus className="h-6 w-6 text-[#173FBE]" />
-            <span className="mt-1.5 text-xs font-bold text-[#111318]">
+          <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#E8EDF5] bg-[#FFFFFF] p-5 text-center hover:border-[#0E2F60] transition-colors">
+            <ImagePlus className="h-6 w-6 text-[#123B78]" />
+            <span className="mt-1.5 text-xs font-bold text-[#17243A]">
               Attach Photo or Video Evidence
             </span>
-            <span className="text-[11px] text-[#5B6472]">
+            <span className="text-[11px] text-[#667085]">
               Optional • Reviewed privately by Pethri editors
             </span>
             <input
@@ -517,14 +517,14 @@ function PrivateTipContent() {
 
           {mediaItems.length > 0 && (
             <div className="space-y-2">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#5B6472]">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#667085]">
                 Attached Evidence ({mediaItems.length})
               </p>
               <div className="grid grid-cols-2 gap-2">
                 {mediaItems.map((m, idx) => (
                   <div
                     key={idx}
-                    className="relative overflow-hidden rounded-xl border border-[#E2E7F0] bg-[#FFFFFF]"
+                    className="relative overflow-hidden rounded-xl border border-[#E8EDF5] bg-[#FFFFFF]"
                   >
                     {m.mediaType === "video" ? (
                       <video src={m.url} className="h-24 w-full object-cover" />
@@ -543,7 +543,7 @@ function PrivateTipContent() {
                           prev.filter((_, i) => i !== idx)
                         )
                       }
-                      className="absolute right-1.5 top-1.5 rounded-full bg-[#111318]/80 p-1 text-white hover:bg-[#D94E34]"
+                      className="absolute right-1.5 top-1.5 rounded-full bg-[#17243A]/80 p-1 text-white hover:bg-[#E3131B]"
                     >
                       <Trash2 className="h-3 w-3" />
                     </button>
@@ -555,20 +555,20 @@ function PrivateTipContent() {
         </div>
 
         {/* Tip Details */}
-        <div className="lg:col-span-7 space-y-4 rounded-3xl border border-[#E2E7F0] bg-white p-5">
+        <div className="lg:col-span-7 space-y-4 rounded-3xl border border-[#E8EDF5] bg-white p-5">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-extrabold text-[#111318]">
+            <h2 className="text-sm font-extrabold text-[#17243A]">
               2. Tip Summary, Locality &amp; Privacy
             </h2>
-            <div className="flex rounded-full border border-[#E2E7F0] bg-[#FFFFFF] p-0.5 text-[11px] font-bold">
+            <div className="flex rounded-full border border-[#E8EDF5] bg-[#FFFFFF] p-0.5 text-[11px] font-bold">
               <button
                 type="button"
                 onClick={() => setTipType("news_tip")}
                 className={cn(
                   "rounded-full px-3 py-1 transition-colors",
                   tipType === "news_tip"
-                    ? "bg-[#173FBE] text-white"
-                    : "text-[#5B6472]"
+                    ? "bg-[#123B78] text-white"
+                    : "text-[#667085]"
                 )}
               >
                 News Tip
@@ -579,8 +579,8 @@ function PrivateTipContent() {
                 className={cn(
                   "rounded-full px-3 py-1 transition-colors",
                   tipType === "civic_issue"
-                    ? "bg-[#173FBE] text-white"
-                    : "text-[#5B6472]"
+                    ? "bg-[#123B78] text-white"
+                    : "text-[#667085]"
                 )}
               >
                 Civic Issue
@@ -590,7 +590,7 @@ function PrivateTipContent() {
 
           <div className="space-y-3">
             <div>
-              <label className="block text-xs font-bold text-[#111318] mb-1">
+              <label className="block text-xs font-bold text-[#17243A] mb-1">
                 Subject / Headline *
               </label>
               <input
@@ -599,12 +599,12 @@ function PrivateTipContent() {
                 value={headline}
                 onChange={(e) => setHeadline(e.target.value)}
                 placeholder="Brief factual summary for our editorial desk..."
-                className="w-full rounded-xl border border-[#E2E7F0] px-3.5 py-2.5 text-sm outline-none focus:border-[#315CFF]"
+                className="w-full rounded-xl border border-[#E8EDF5] px-3.5 py-2.5 text-sm outline-none focus:border-[#0E2F60]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#111318] mb-1">
+              <label className="block text-xs font-bold text-[#17243A] mb-1">
                 Details &amp; Context *
               </label>
               <textarea
@@ -613,20 +613,20 @@ function PrivateTipContent() {
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
                 placeholder="What happened, when, who is affected, and any source details for verification..."
-                className="w-full rounded-xl border border-[#E2E7F0] px-3.5 py-2.5 text-sm outline-none focus:border-[#315CFF]"
+                className="w-full rounded-xl border border-[#E8EDF5] px-3.5 py-2.5 text-sm outline-none focus:border-[#0E2F60]"
               />
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-bold text-[#111318] mb-1">
+                <label className="block text-xs font-bold text-[#17243A] mb-1">
                   Topic *
                 </label>
                 <select
                   value={tipType === "civic_issue" ? "civic" : category}
                   onChange={(e) => setCategory(e.target.value as PostCategory)}
                   disabled={tipType === "civic_issue"}
-                  className="w-full rounded-xl border border-[#E2E7F0] px-3 py-2.5 text-xs font-semibold outline-none focus:border-[#315CFF] disabled:bg-[#FFFFFF]"
+                  className="w-full rounded-xl border border-[#E8EDF5] px-3 py-2.5 text-xs font-semibold outline-none focus:border-[#0E2F60] disabled:bg-[#FFFFFF]"
                 >
                   {(Object.keys(CATEGORY_META) as PostCategory[]).map((key) => (
                     <option key={key} value={key}>
@@ -637,14 +637,14 @@ function PrivateTipContent() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#111318] mb-1">
+                <label className="block text-xs font-bold text-[#17243A] mb-1">
                   Karavali Locality *
                 </label>
                 <div className="flex gap-1.5">
                   <select
                     value={localityId}
                     onChange={(e) => setLocalityId(e.target.value)}
-                    className="flex-1 rounded-xl border border-[#E2E7F0] px-3 py-2.5 text-xs font-semibold outline-none focus:border-[#315CFF]"
+                    className="flex-1 rounded-xl border border-[#E8EDF5] px-3 py-2.5 text-xs font-semibold outline-none focus:border-[#0E2F60]"
                   >
                     {localities.map((loc) => (
                       <option key={loc.id} value={loc.id}>
@@ -656,7 +656,7 @@ function PrivateTipContent() {
                     type="button"
                     onClick={handleRequestGps}
                     title="Auto-detect locality via GPS"
-                    className="inline-flex items-center gap-1 rounded-xl border border-[#E2E7F0] bg-[#FFFFFF] px-3 text-xs font-bold text-[#173FBE] hover:border-[#315CFF] hover:text-[#315CFF] transition-colors"
+                    className="inline-flex items-center gap-1 rounded-xl border border-[#E8EDF5] bg-[#FFFFFF] px-3 text-xs font-bold text-[#123B78] hover:border-[#0E2F60] hover:text-[#0E2F60] transition-colors"
                   >
                     <LocateFixed className="h-3.5 w-3.5" />
                     GPS
@@ -666,17 +666,17 @@ function PrivateTipContent() {
             </div>
 
             {gpsMessage && (
-              <p className="rounded-xl border border-[#E2E7F0] bg-[#EEF2FF] px-3 py-2 text-[11px] font-medium text-[#173FBE]">
+              <p className="rounded-xl border border-[#E8EDF5] bg-[#F4F6FA] px-3 py-2 text-[11px] font-medium text-[#123B78]">
                 {gpsMessage}
               </p>
             )}
 
             <div>
-              <label className="block text-xs font-bold text-[#111318] mb-1">
+              <label className="block text-xs font-bold text-[#17243A] mb-1">
                 Nearest Landmark (Optional)
               </label>
-              <div className="flex items-center gap-2 rounded-xl border border-[#E2E7F0] px-3 py-2 focus-within:border-[#315CFF]">
-                <MapPin className="h-4 w-4 text-[#173FBE]" />
+              <div className="flex items-center gap-2 rounded-xl border border-[#E8EDF5] px-3 py-2 focus-within:border-[#0E2F60]">
+                <MapPin className="h-4 w-4 text-[#123B78]" />
                 <input
                   type="text"
                   value={approxLandmark}
@@ -688,29 +688,29 @@ function PrivateTipContent() {
             </div>
 
             {privacyLocalityOnlyDefault ? (
-              <p className="rounded-2xl border border-[#E2E7F0] bg-[#FFFFFF] p-3.5 text-[11px] text-[#5B6472]">
+              <p className="rounded-2xl border border-[#E8EDF5] bg-[#FFFFFF] p-3.5 text-[11px] text-[#667085]">
                 Precise GPS is disabled by your Locality-Only preference. You
                 can enable per-tip GPS consent in{" "}
-                <Link href="/settings" className="font-bold text-[#173FBE] underline">
+                <Link href="/settings" className="font-bold text-[#123B78] underline">
                   Settings
                 </Link>
                 .
               </p>
             ) : (
-              <div className="rounded-2xl border border-[#E2E7F0] bg-[#FFFFFF] p-3.5">
+              <div className="rounded-2xl border border-[#E8EDF5] bg-[#FFFFFF] p-3.5">
                 <label className="flex items-start gap-2.5 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={sharePreciseLocation}
                     onChange={(e) => setSharePreciseLocation(e.target.checked)}
-                    className="mt-0.5 accent-[#173FBE]"
+                    className="mt-0.5 accent-[#123B78]"
                   />
                   <div>
-                    <span className="flex items-center gap-1.5 text-xs font-bold text-[#111318]">
-                      <Lock className="h-3.5 w-3.5 text-[#173FBE]" />
+                    <span className="flex items-center gap-1.5 text-xs font-bold text-[#17243A]">
+                      <Lock className="h-3.5 w-3.5 text-[#123B78]" />
                       Allow editors to see exact GPS coordinates (Optional)
                     </span>
-                    <span className="mt-0.5 block text-[11px] text-[#5B6472]">
+                    <span className="mt-0.5 block text-[11px] text-[#667085]">
                       Off by default. Your exact street coordinates are never
                       exposed publicly without explicit consent.
                     </span>
@@ -720,8 +720,8 @@ function PrivateTipContent() {
             )}
           </div>
 
-          <div className="flex items-center justify-between border-t border-[#E2E7F0] pt-4">
-            <span className="text-[11px] text-[#5B6472]">
+          <div className="flex items-center justify-between border-t border-[#E8EDF5] pt-4">
+            <span className="text-[11px] text-[#667085]">
               {isAuthenticated
                 ? `Submitting as ${currentUser.fullName}`
                 : "Sign in required on submission"}
@@ -729,7 +729,7 @@ function PrivateTipContent() {
             <button
               type="submit"
               disabled={submitting || !headline.trim() || !body.trim()}
-              className="rounded-full bg-[#173FBE] px-6 py-3 text-xs font-extrabold text-white hover:bg-[#315CFF] disabled:opacity-50 transition-colors"
+              className="rounded-full bg-[#123B78] px-6 py-3 text-xs font-extrabold text-white hover:bg-[#0E2F60] disabled:opacity-50 transition-colors"
             >
               {submitting ? "Sending..." : "Send Confidentially to Newsroom"}
             </button>
@@ -744,7 +744,7 @@ export default function ReportPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-3xl px-4 py-12 text-center text-sm text-[#5B6472]">
+        <div className="mx-auto max-w-3xl px-4 py-12 text-center text-sm text-[#667085]">
           Loading Private Tip Intake...
         </div>
       }

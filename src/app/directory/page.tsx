@@ -160,18 +160,18 @@ function EventsAndDirectoryContent() {
 
   return (
     <div className="mx-auto max-w-360 px-4 py-6 space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E2E7F0] pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E8EDF5] pb-5">
         <div>
-          <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#173FBE]">
+          <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#123B78]">
             KARAVALI EVENTS, CULTURE &amp; LOCAL ECONOMY
           </p>
           <MaskedHeadlineReveal>
-            <h1 className="mt-1 font-display text-2xl sm:text-3xl font-extrabold text-[#111318]">
+            <h1 className="mt-1 font-display text-2xl sm:text-3xl font-extrabold text-[#17243A]">
               Events, Directory &amp; Official Bulletins
             </h1>
           </MaskedHeadlineReveal>
         </div>
-        <div className="flex flex-wrap items-center gap-1.5 rounded-full border border-[#E2E7F0] bg-white p-1">
+        <div className="flex flex-wrap items-center gap-1.5 rounded-full border border-[#E8EDF5] bg-white p-1">
           <button
             type="button"
             onClick={() => handleSelectTab("events")}
@@ -179,7 +179,7 @@ function EventsAndDirectoryContent() {
               "relative z-0 inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold transition-colors",
               tab === "events"
                 ? "text-white"
-                : "text-[#5B6472] hover:text-[#111318]"
+                : "text-[#667085] hover:text-[#17243A]"
             )}
           >
             {tab === "events" && <AnimatedNavPill layoutId="directory-tab-pill" />}
@@ -193,7 +193,7 @@ function EventsAndDirectoryContent() {
               "relative z-0 inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold transition-colors",
               tab === "businesses"
                 ? "text-white"
-                : "text-[#5B6472] hover:text-[#111318]"
+                : "text-[#667085] hover:text-[#17243A]"
             )}
           >
             {tab === "businesses" && (
@@ -209,7 +209,7 @@ function EventsAndDirectoryContent() {
               "relative z-0 inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold transition-colors",
               tab === "announcements"
                 ? "text-white"
-                : "text-[#5B6472] hover:text-[#111318]"
+                : "text-[#667085] hover:text-[#17243A]"
             )}
           >
             {tab === "announcements" && (
@@ -228,8 +228,8 @@ function EventsAndDirectoryContent() {
           className={cn(
             "min-h-11 shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold border transition-colors",
             activeLocalityId === "all"
-              ? "bg-[#173FBE] border-[#173FBE] text-white"
-              : "bg-white border-[#E2E7F0] text-[#111318] hover:border-[#315CFF]"
+              ? "bg-[#123B78] border-[#123B78] text-white"
+              : "bg-white border-[#E8EDF5] text-[#17243A] hover:border-[#0E2F60]"
           )}
         >
           All Karavali
@@ -242,8 +242,8 @@ function EventsAndDirectoryContent() {
             className={cn(
               "min-h-11 shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold border transition-colors",
               activeLocalityId === loc.id
-                ? "bg-[#315CFF] border-[#315CFF] text-white"
-                : "bg-white border-[#E2E7F0] text-[#111318] hover:border-[#315CFF]"
+                ? "bg-[#0E2F60] border-[#0E2F60] text-white"
+                : "bg-white border-[#E8EDF5] text-[#17243A] hover:border-[#0E2F60]"
             )}
           >
             {loc.name}
@@ -263,8 +263,8 @@ function EventsAndDirectoryContent() {
                   className={cn(
                     "min-h-11 rounded-full border px-4 py-1.5 text-xs font-bold capitalize",
                     eventTime === range
-                      ? "border-[#173FBE] bg-[#173FBE] text-white"
-                      : "border-[#E2E7F0] bg-white text-[#111318]"
+                      ? "border-[#123B78] bg-[#123B78] text-white"
+                      : "border-[#E8EDF5] bg-white text-[#17243A]"
                   )}
                 >
                   {range} events
@@ -277,7 +277,7 @@ function EventsAndDirectoryContent() {
               onChange={(event) =>
                 setEventCategory(event.target.value as PostCategory | "all")
               }
-              className="min-h-11 rounded-full border border-[#E2E7F0] bg-white px-3 py-1.5 text-xs font-bold text-[#111318]"
+              className="min-h-11 rounded-full border border-[#E8EDF5] bg-white px-3 py-1.5 text-xs font-bold text-[#17243A]"
             >
               <option value="all">All categories</option>
               {(Object.keys(CATEGORY_META) as PostCategory[]).map((category) => (
@@ -290,7 +290,7 @@ function EventsAndDirectoryContent() {
           {visibleEventError && (
             <p
               role="alert"
-              className="rounded-2xl border border-[#D94E34]/30 bg-white p-4 text-sm text-[#D94E34]"
+              className="rounded-2xl border border-[#E3131B]/30 bg-white p-4 text-sm text-[#E3131B]"
             >
               {visibleEventError}
             </p>
@@ -300,19 +300,19 @@ function EventsAndDirectoryContent() {
               {[0, 1, 2].map((item) => (
                 <div
                   key={item}
-                  className="h-56 animate-pulse rounded-3xl border border-[#E2E7F0] bg-white"
+                  className="h-56 animate-pulse rounded-3xl border border-[#E8EDF5] bg-white"
                 />
               ))}
             </div>
           ) : !visibleEventError && events.length === 0 ? (
-            <div className="rounded-3xl border border-[#E2E7F0] bg-white p-8 text-center text-sm text-[#5B6472]">
+            <div className="rounded-3xl border border-[#E8EDF5] bg-white p-8 text-center text-sm text-[#667085]">
               No {eventTime} events match these filters.
             </div>
           ) : (
             <StaggerGroup className="grid gap-4 md:grid-cols-3">
               {events.map((evt) => (
                 <StaggerItem key={evt.id}>
-                  <div className="h-full rounded-3xl border border-[#E2E7F0] bg-white p-6 flex flex-col justify-between hover:border-[#315CFF]/45 transition-colors">
+                  <div className="h-full rounded-3xl border border-[#E8EDF5] bg-white p-6 flex flex-col justify-between hover:border-[#0E2F60]/45 transition-colors">
                     <div>
                       {evt.imageUrl && (
                         <Image
@@ -325,7 +325,7 @@ function EventsAndDirectoryContent() {
                         />
                       )}
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-extrabold uppercase text-[#173FBE]">
+                        <span className="text-[11px] font-extrabold uppercase text-[#123B78]">
                           {evt.localityName}
                         </span>
                         <span
@@ -337,35 +337,35 @@ function EventsAndDirectoryContent() {
                           {CATEGORY_META[evt.category].short}
                         </span>
                       </div>
-                      <h2 className="mt-2 font-editorial text-2xl text-[#111318]">
+                      <h2 className="mt-2 font-editorial text-2xl text-[#17243A]">
                         <Link
                           href={`/events/${evt.id}`}
-                          className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#315CFF]"
+                          className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E2F60]"
                         >
                           {evt.title}
                         </Link>
                       </h2>
-                      <p className="mt-2 text-sm leading-relaxed text-[#5B6472]">
+                      <p className="mt-2 text-sm leading-relaxed text-[#667085]">
                         {evt.description}
                       </p>
-                      <p className="mt-2 flex items-center gap-1.5 text-xs font-bold text-[#173FBE]">
+                      <p className="mt-2 flex items-center gap-1.5 text-xs font-bold text-[#123B78]">
                         <Calendar className="h-3.5 w-3.5" />
                         {new Intl.DateTimeFormat(undefined, {
                           dateStyle: "medium",
                           timeStyle: "short",
                         }).format(new Date(evt.startsAt))}
                       </p>
-                      <p className="mt-2 flex items-center gap-1.5 text-xs text-[#5B6472]">
-                        <MapPin className="h-3.5 w-3.5 text-[#173FBE]" />
+                      <p className="mt-2 flex items-center gap-1.5 text-xs text-[#667085]">
+                        <MapPin className="h-3.5 w-3.5 text-[#123B78]" />
                         {evt.venue}
                       </p>
-                      <p className="mt-1 text-[11px] text-[#5B6472]">
+                      <p className="mt-1 text-[11px] text-[#667085]">
                         Organizer: {evt.organizer}
                       </p>
                     </div>
-                    <div className="mt-4 flex items-center justify-between border-t border-[#E2E7F0] pt-3">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5B6472]">
-                        <Users className="h-4 w-4 text-[#173FBE]" />
+                    <div className="mt-4 flex items-center justify-between border-t border-[#E8EDF5] pt-3">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#667085]">
+                        <Users className="h-4 w-4 text-[#123B78]" />
                         {evt.rsvpCount} attending
                       </span>
                       <div className="flex items-center gap-2">
@@ -373,7 +373,7 @@ function EventsAndDirectoryContent() {
                           type="button"
                           onClick={() => handleEventShare(evt)}
                           aria-label={`Share ${evt.title}`}
-                          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-[#E2E7F0] text-[#111318] hover:border-[#315CFF] hover:text-[#315CFF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#315CFF]"
+                          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-[#E8EDF5] text-[#17243A] hover:border-[#0E2F60] hover:text-[#0E2F60] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E2F60]"
                         >
                           <Share2 className="h-4 w-4" aria-hidden="true" />
                         </button>
@@ -383,8 +383,8 @@ function EventsAndDirectoryContent() {
                           className={cn(
                             "min-h-11 rounded-full px-4 text-xs font-bold transition-colors border",
                             evt.rsvpedByMe
-                              ? "bg-[#315CFF] border-[#315CFF] text-white"
-                              : "border-[#E2E7F0] bg-white text-[#111318] hover:border-[#315CFF] hover:text-[#315CFF]"
+                              ? "bg-[#0E2F60] border-[#0E2F60] text-white"
+                              : "border-[#E8EDF5] bg-white text-[#17243A] hover:border-[#0E2F60] hover:text-[#0E2F60]"
                           )}
                         >
                           {evt.rsvpedByMe ? "Going ✓" : "RSVP Going"}
@@ -406,30 +406,30 @@ function EventsAndDirectoryContent() {
             {[0, 1, 2, 3].map((slot) => (
               <div
                 key={slot}
-                className="h-44 animate-pulse rounded-3xl border border-[#E2E7F0] bg-white"
+                className="h-44 animate-pulse rounded-3xl border border-[#E8EDF5] bg-white"
               />
             ))}
           </div>
         ) : directoryError ? (
           <div
             role="alert"
-            className="rounded-3xl border border-[#D94E34]/30 bg-white p-6 text-sm text-[#D94E34] flex flex-wrap items-center justify-between gap-3"
+            className="rounded-3xl border border-[#E3131B]/30 bg-white p-6 text-sm text-[#E3131B] flex flex-wrap items-center justify-between gap-3"
           >
             <span>{directoryError}</span>
             <button
               type="button"
               onClick={() => void refreshDirectory()}
-              className="rounded-full bg-[#D94E34] px-4 py-1.5 text-xs font-bold text-white"
+              className="rounded-full bg-[#E3131B] px-4 py-1.5 text-xs font-bold text-white"
             >
               Retry
             </button>
           </div>
         ) : businesses.length === 0 ? (
-          <div className="rounded-3xl border border-[#E2E7F0] bg-white p-10 text-center space-y-2">
-            <p className="font-display text-lg font-bold text-[#111318]">
+          <div className="rounded-3xl border border-[#E8EDF5] bg-white p-10 text-center space-y-2">
+            <p className="font-display text-lg font-bold text-[#17243A]">
               No businesses listed for this locality yet
             </p>
-            <p className="text-xs text-[#5B6472]">
+            <p className="text-xs text-[#667085]">
               Select All Karavali above to browse businesses across the coast.
             </p>
           </div>
@@ -440,7 +440,7 @@ function EventsAndDirectoryContent() {
           >
             {businesses.map((biz) => (
               <StaggerItem key={biz.id}>
-                <div className="h-full overflow-hidden rounded-3xl border border-[#E2E7F0] bg-white flex flex-col sm:flex-row hover:border-[#315CFF]/45 transition-colors">
+                <div className="h-full overflow-hidden rounded-3xl border border-[#E8EDF5] bg-white flex flex-col sm:flex-row hover:border-[#0E2F60]/45 transition-colors">
                   {biz.imageUrl && (
                     <Image
                       src={biz.imageUrl}
@@ -455,42 +455,42 @@ function EventsAndDirectoryContent() {
                     <div>
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="rounded-full bg-[#EEF2FF] px-2.5 py-0.5 text-[10px] font-bold text-[#173FBE]">
+                          <span className="rounded-full bg-[#F4F6FA] px-2.5 py-0.5 text-[10px] font-bold text-[#123B78]">
                             {biz.category}
                           </span>
                           {biz.localityName && (
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#5B6472]">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#667085]">
                               {biz.localityName}
                             </span>
                           )}
                         </div>
                         {biz.isVerified && (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#173FBE]">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#123B78]">
                             <ShieldCheck className="h-3.5 w-3.5" />
                             Verified
                           </span>
                         )}
                       </div>
-                      <h2 className="mt-2 font-display text-lg font-extrabold text-[#111318]">
+                      <h2 className="mt-2 font-display text-lg font-extrabold text-[#17243A]">
                         {biz.name}
                       </h2>
-                      <p className="mt-1 text-xs leading-relaxed text-[#5B6472]">
+                      <p className="mt-1 text-xs leading-relaxed text-[#667085]">
                         {biz.description}
                       </p>
                     </div>
-                    <div className="mt-4 space-y-1.5 border-t border-[#E2E7F0] pt-3 text-xs text-[#5B6472]">
+                    <div className="mt-4 space-y-1.5 border-t border-[#E8EDF5] pt-3 text-xs text-[#667085]">
                       <p className="flex items-center gap-1.5">
-                        <MapPin className="h-3.5 w-3.5 shrink-0 text-[#173FBE]" />
+                        <MapPin className="h-3.5 w-3.5 shrink-0 text-[#123B78]" />
                         <span>{biz.address}</span>
                       </p>
                       {biz.hours.trim() && (
                         <p className="flex items-center gap-1.5">
-                          <Clock className="h-3.5 w-3.5 shrink-0 text-[#173FBE]" />
+                          <Clock className="h-3.5 w-3.5 shrink-0 text-[#123B78]" />
                           <span>{biz.hours}</span>
                         </p>
                       )}
                       {biz.phone.trim() && (
-                        <p className="flex items-center gap-1.5 font-bold text-[#315CFF]">
+                        <p className="flex items-center gap-1.5 font-bold text-[#0E2F60]">
                           <Phone className="h-3.5 w-3.5 shrink-0" />
                           <a href={`tel:${biz.phone}`} className="hover:underline">
                             {biz.phone}
@@ -498,7 +498,7 @@ function EventsAndDirectoryContent() {
                         </p>
                       )}
                       {biz.websiteUrl && (
-                        <p className="flex items-center gap-1.5 font-bold text-[#173FBE]">
+                        <p className="flex items-center gap-1.5 font-bold text-[#123B78]">
                           <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                           <a
                             href={biz.websiteUrl}
@@ -525,30 +525,30 @@ function EventsAndDirectoryContent() {
           {[0, 1].map((slot) => (
             <div
               key={slot}
-              className="h-36 animate-pulse rounded-3xl border border-[#E2E7F0] bg-white"
+              className="h-36 animate-pulse rounded-3xl border border-[#E8EDF5] bg-white"
             />
           ))}
         </div>
       ) : directoryError ? (
         <div
           role="alert"
-          className="rounded-3xl border border-[#D94E34]/30 bg-white p-6 text-sm text-[#D94E34] flex flex-wrap items-center justify-between gap-3"
+          className="rounded-3xl border border-[#E3131B]/30 bg-white p-6 text-sm text-[#E3131B] flex flex-wrap items-center justify-between gap-3"
         >
           <span>{directoryError}</span>
           <button
             type="button"
             onClick={() => void refreshDirectory()}
-            className="rounded-full bg-[#D94E34] px-4 py-1.5 text-xs font-bold text-white"
+            className="rounded-full bg-[#E3131B] px-4 py-1.5 text-xs font-bold text-white"
           >
             Retry
           </button>
         </div>
       ) : announcements.length === 0 ? (
-        <div className="rounded-3xl border border-[#E2E7F0] bg-white p-10 text-center space-y-2">
-          <p className="font-display text-lg font-bold text-[#111318]">
+        <div className="rounded-3xl border border-[#E8EDF5] bg-white p-10 text-center space-y-2">
+          <p className="font-display text-lg font-bold text-[#17243A]">
             No active civic bulletins right now
           </p>
-          <p className="text-xs text-[#5B6472]">
+          <p className="text-xs text-[#667085]">
             Official advisories for this locality will appear here when issued.
           </p>
         </div>
@@ -557,7 +557,7 @@ function EventsAndDirectoryContent() {
           {announcements.map((ann) => (
             <div
               key={ann.id}
-              className="rounded-3xl border border-[#E2E7F0] bg-white p-6"
+              className="rounded-3xl border border-[#E8EDF5] bg-white p-6"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
@@ -565,26 +565,26 @@ function EventsAndDirectoryContent() {
                     className={cn(
                       "rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase",
                       ann.urgency === "urgent"
-                        ? "bg-[#D94E34] text-white"
-                        : "bg-[#EEF2FF] text-[#173FBE]"
+                        ? "bg-[#E3131B] text-white"
+                        : "bg-[#F4F6FA] text-[#123B78]"
                     )}
                   >
                     {ann.urgency}
                   </span>
-                  <span className="text-xs font-bold text-[#173FBE]">
+                  <span className="text-xs font-bold text-[#123B78]">
                     {ann.localityName}
                   </span>
                 </div>
-                <span className="text-[11px] text-[#5B6472]">
+                <span className="text-[11px] text-[#667085]">
                   <RelativeTime iso={ann.createdAt} />
                 </span>
               </div>
-              <h2 className="mt-2 font-editorial text-2xl text-[#111318]">
+              <h2 className="mt-2 font-editorial text-2xl text-[#17243A]">
                 {ann.title}
               </h2>
-              <p className="mt-1.5 text-sm text-[#5B6472]">{ann.summary}</p>
+              <p className="mt-1.5 text-sm text-[#667085]">{ann.summary}</p>
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs font-bold text-[#173FBE]">
+                <p className="text-xs font-bold text-[#123B78]">
                   Issued by: {ann.issuer}
                 </p>
                 {ann.sourceUrl && (
@@ -592,7 +592,7 @@ function EventsAndDirectoryContent() {
                     href={ann.sourceUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-bold text-[#315CFF] hover:underline"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-[#0E2F60] hover:underline"
                   >
                     <ExternalLink className="h-3.5 w-3.5" />
                     Official Portal
@@ -611,7 +611,7 @@ export default function EventsAndDirectoryPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-360 px-4 py-12 text-center text-sm text-[#5B6472]">
+        <div className="mx-auto max-w-360 px-4 py-12 text-center text-sm text-[#667085]">
           Loading Karavali events and directory...
         </div>
       }

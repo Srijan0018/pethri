@@ -161,11 +161,11 @@ function AuthPageContent() {
     <div className="mx-auto max-w-4xl px-4 py-10">
       <div className="grid gap-6 md:grid-cols-2 items-stretch">
         {/* REAL SUPABASE AUTHENTICATION PANEL */}
-        <div className="rounded-3xl border border-[#E2E7F0] bg-white p-6 sm:p-8 flex flex-col justify-between">
+        <div className="rounded-3xl border border-[#E8EDF5] bg-white p-6 sm:p-8 flex flex-col justify-between">
           <div>
             <PethriLogo variant="light" size="md" />
             <div className="mt-4 flex items-center justify-between gap-2">
-              <h1 className="font-display text-2xl font-extrabold text-[#111318]">
+              <h1 className="font-display text-2xl font-extrabold text-[#17243A]">
                 {mode === "signin"
                   ? "Sign in to Pethri.com"
                   : mode === "signup"
@@ -173,13 +173,13 @@ function AuthPageContent() {
                     : "Reset Password"}
               </h1>
               {supabaseReady && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#EEF2FF] px-2.5 py-1 text-[10px] font-extrabold text-[#173FBE]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#F4F6FA] px-2.5 py-1 text-[10px] font-extrabold text-[#123B78]">
                   <ShieldCheck className="h-3 w-3" />
                   Supabase Auth
                 </span>
               )}
             </div>
-            <p className="mt-1 text-xs text-[#5B6472]">
+            <p className="mt-1 text-xs text-[#667085]">
               {mode === "forgot_password"
                 ? "Enter your account email to receive a password recovery link."
                 : "Sign in with your verified email and password to access your private profile, saved bookmarks, and private news tip intake."}
@@ -187,7 +187,7 @@ function AuthPageContent() {
 
             {/* Missing Config / Connection Errors */}
             {(supabaseConfigError || authConnectionError) && (
-              <div className="mt-4 flex items-start gap-2 rounded-2xl border border-[#D94E34]/35 bg-[#D94E34]/10 p-3 text-xs text-[#D94E34]">
+              <div className="mt-4 flex items-start gap-2 rounded-2xl border border-[#E3131B]/35 bg-[#E3131B]/10 p-3 text-xs text-[#E3131B]">
                 <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                 <div>
                   <p className="font-bold">Supabase Connection Status</p>
@@ -202,7 +202,7 @@ function AuthPageContent() {
             {formError && (
               <div
                 role="alert"
-                className="mt-4 flex items-start gap-2 rounded-2xl border border-[#D94E34]/35 bg-[#D94E34]/10 p-3 text-xs font-semibold text-[#D94E34]"
+                className="mt-4 flex items-start gap-2 rounded-2xl border border-[#E3131B]/35 bg-[#E3131B]/10 p-3 text-xs font-semibold text-[#E3131B]"
               >
                 <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                 <span>{formError}</span>
@@ -213,7 +213,7 @@ function AuthPageContent() {
             {confirmationMessage && (
               <div
                 role="status"
-                className="mt-4 flex items-start gap-2 rounded-2xl border border-[#173FBE]/30 bg-[#EEF2FF] p-3 text-xs font-semibold text-[#173FBE]"
+                className="mt-4 flex items-start gap-2 rounded-2xl border border-[#123B78]/30 bg-[#F4F6FA] p-3 text-xs font-semibold text-[#123B78]"
               >
                 <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
                 <span>{confirmationMessage}</span>
@@ -222,16 +222,16 @@ function AuthPageContent() {
 
             {/* Active Real Supabase Session Summary */}
             {authMode === "supabase" && isAuthenticated ? (
-              <div className="mt-6 space-y-4 rounded-2xl border border-[#E2E7F0] bg-[#FFFFFF] p-5">
+              <div className="mt-6 space-y-4 rounded-2xl border border-[#E8EDF5] bg-[#FFFFFF] p-5">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#173FBE] text-white font-bold">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#123B78] text-white font-bold">
                     {currentUser.fullName.slice(0, 1).toUpperCase()}
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-extrabold text-[#111318] truncate">
+                    <p className="text-sm font-extrabold text-[#17243A] truncate">
                       {currentUser.fullName}
                     </p>
-                    <p className="text-xs text-[#5B6472] truncate">
+                    <p className="text-xs text-[#667085] truncate">
                       {authEmail ?? `@${currentUser.username}`} • Supabase Active
                     </p>
                   </div>
@@ -239,14 +239,14 @@ function AuthPageContent() {
                 <div className="flex flex-wrap gap-2">
                   <Link
                     href={nextPath}
-                    className="flex-1 rounded-full bg-[#173FBE] py-2.5 text-center text-xs font-extrabold text-white hover:bg-[#315CFF] transition-colors"
+                    className="flex-1 rounded-full bg-[#123B78] py-2.5 text-center text-xs font-extrabold text-white hover:bg-[#0E2F60] transition-colors"
                   >
                     Continue to App
                   </Link>
                   <button
                     type="button"
                     onClick={signOut}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E7F0] bg-white px-4 py-2.5 text-xs font-bold text-[#111318] hover:border-[#D94E34] hover:text-[#D94E34] transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#E8EDF5] bg-white px-4 py-2.5 text-xs font-bold text-[#17243A] hover:border-[#E3131B] hover:text-[#E3131B] transition-colors"
                   >
                     <LogOut className="h-3.5 w-3.5" />
                     Sign Out
@@ -257,7 +257,7 @@ function AuthPageContent() {
               <form onSubmit={handleSupabaseAuth} className="mt-5 space-y-3">
                 {mode === "signup" && (
                   <div>
-                    <label htmlFor="signup-full-name" className="block text-xs font-bold text-[#111318] mb-1">
+                    <label htmlFor="signup-full-name" className="block text-xs font-bold text-[#17243A] mb-1">
                       Full Name
                     </label>
                     <input
@@ -267,16 +267,16 @@ function AuthPageContent() {
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="Your full name"
-                      className="w-full rounded-xl border border-[#E2E7F0] px-3.5 py-2.5 text-sm outline-none focus:border-[#315CFF]"
+                      className="w-full rounded-xl border border-[#E8EDF5] px-3.5 py-2.5 text-sm outline-none focus:border-[#0E2F60]"
                     />
                   </div>
                 )}
                 <div>
-                  <label htmlFor="auth-email" className="block text-xs font-bold text-[#111318] mb-1">
+                  <label htmlFor="auth-email" className="block text-xs font-bold text-[#17243A] mb-1">
                     Email Address
                   </label>
-                  <div className="flex items-center gap-2 rounded-xl border border-[#E2E7F0] px-3.5 py-2.5 focus-within:border-[#315CFF]">
-                    <Mail className="h-4 w-4 text-[#5B6472]" />
+                  <div className="flex items-center gap-2 rounded-xl border border-[#E8EDF5] px-3.5 py-2.5 focus-within:border-[#0E2F60]">
+                    <Mail className="h-4 w-4 text-[#667085]" />
                     <input
                       id="auth-email"
                       type="email"
@@ -292,7 +292,7 @@ function AuthPageContent() {
                 {mode !== "forgot_password" && (
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label htmlFor="auth-password" className="block text-xs font-bold text-[#111318]">
+                      <label htmlFor="auth-password" className="block text-xs font-bold text-[#17243A]">
                         Password
                       </label>
                       {mode === "signin" && (
@@ -303,14 +303,14 @@ function AuthPageContent() {
                             setConfirmationMessage(null);
                             setMode("forgot_password");
                           }}
-                          className="text-[11px] font-bold text-[#315CFF] hover:underline"
+                          className="text-[11px] font-bold text-[#0E2F60] hover:underline"
                         >
                           Forgot Password?
                         </button>
                       )}
                     </div>
-                    <div className="flex items-center gap-2 rounded-xl border border-[#E2E7F0] px-3.5 py-2.5 focus-within:border-[#315CFF]">
-                      <Lock className="h-4 w-4 text-[#5B6472]" />
+                    <div className="flex items-center gap-2 rounded-xl border border-[#E8EDF5] px-3.5 py-2.5 focus-within:border-[#0E2F60]">
+                      <Lock className="h-4 w-4 text-[#667085]" />
                       <input
                         id="auth-password"
                         type={showPassword ? "text" : "password"}
@@ -326,7 +326,7 @@ function AuthPageContent() {
                       <button
                         type="button"
                         onClick={() => setShowPassword((v) => !v)}
-                        className="text-[#5B6472] hover:text-[#111318]"
+                        className="text-[#667085] hover:text-[#17243A]"
                         aria-label="Toggle password visibility"
                       >
                         {showPassword ? (
@@ -341,7 +341,7 @@ function AuthPageContent() {
                 <button
                   type="submit"
                   disabled={loading || !supabaseReady}
-                  className="w-full rounded-full bg-[#173FBE] py-3 text-xs font-extrabold text-white hover:bg-[#315CFF] transition-colors disabled:opacity-50"
+                  className="w-full rounded-full bg-[#123B78] py-3 text-xs font-extrabold text-white hover:bg-[#0E2F60] transition-colors disabled:opacity-50"
                 >
                   {loading
                     ? "Processing..."
@@ -356,7 +356,7 @@ function AuthPageContent() {
           </div>
 
           {authMode !== "supabase" && (
-            <div className="mt-4 flex flex-col gap-1.5 text-xs font-bold text-[#315CFF]">
+            <div className="mt-4 flex flex-col gap-1.5 text-xs font-bold text-[#0E2F60]">
               {mode === "forgot_password" ? (
                 <button
                   type="button"
@@ -397,7 +397,7 @@ export default function AuthPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-4xl px-4 py-12 text-center text-sm text-[#5B6472]">
+        <div className="mx-auto max-w-4xl px-4 py-12 text-center text-sm text-[#667085]">
           Loading Pethri authentication...
         </div>
       }

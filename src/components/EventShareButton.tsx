@@ -35,7 +35,7 @@ export function EventShareButton({
       type="button"
       onClick={handleShare}
       aria-label={`Share ${title}`}
-      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-[#E2E7F0] bg-white text-[#111318] hover:border-[#315CFF] hover:text-[#315CFF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#315CFF]"
+      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-[#E8EDF5] bg-white text-[#17243A] hover:border-[#0E2F60] hover:text-[#0E2F60] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E2F60]"
     >
       <Share2 className="h-4 w-4" aria-hidden="true" />
     </button>

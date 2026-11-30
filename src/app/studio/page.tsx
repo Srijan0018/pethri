@@ -664,13 +664,13 @@ export default function PrivatePethriStudioPage() {
   // Studio Access Gate (for non-staff or signed-out visitors)
   if (!isStaff) {
     return (
-      <div className="min-h-screen bg-[#173FBE] text-white flex items-center justify-center p-4 bg-primary-grid">
-        <div className="w-full max-w-xl rounded-3xl border border-white/15 bg-[#111318] p-7 sm:p-9 shadow-2xl space-y-6">
+      <div className="min-h-screen bg-[#F4F6FA] text-[#17243A] flex items-center justify-center p-4">
+        <div className="w-full max-w-xl rounded-3xl border border-[#E8EDF5] bg-white p-7 sm:p-9 shadow-sm space-y-6">
           <div className="flex items-center justify-between">
-            <PethriLogo variant="dark" size="sm" />
+            <PethriLogo size="sm" />
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#EEF2FF] hover:text-[#315CFF]"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#123B78] hover:text-[#E3131B]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Public Site
@@ -678,20 +678,20 @@ export default function PrivatePethriStudioPage() {
           </div>
 
           <div className="space-y-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#315CFF] px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-[#111318]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F6FA] px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-[#123B78]">
               <Lock className="h-3 w-3" />
               PRIVATE NEWSROOM STUDIO
             </span>
-            <h1 className="font-display text-2xl sm:text-3xl font-extrabold">
+            <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#17243A]">
               Authorised Staff Access Only
             </h1>
-            <p className="text-xs leading-relaxed text-[#EEF2FF]">
+            <p className="text-xs leading-relaxed text-[#667085]">
               Pethri Studio is restricted to accredited Reporters, Editors, and
               the Website Manager. Sign in with an authorised staff account.
             </p>
           </div>
 
-          <p className="rounded-2xl border border-white/15 bg-white/5 p-4 text-xs text-[#EEF2FF]">
+          <p className="rounded-2xl border border-[#E8EDF5] bg-[#F4F6FA] p-4 text-xs text-[#667085]">
             Access is granted by a Pethri Manager. If you have a staff account,
             sign in through the secure account page.
           </p>
@@ -1426,36 +1426,36 @@ export default function PrivatePethriStudioPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] text-[#111318] flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-[#F4F6FA] text-[#17243A] flex flex-col lg:flex-row">
       {loadError && (
-        <div role="alert" className="fixed bottom-4 right-4 z-50 max-w-md rounded-2xl border border-[#D94E34]/30 bg-white p-4 text-sm text-[#D94E34] shadow-lg">
+        <div role="alert" className="fixed bottom-4 right-4 z-50 max-w-md rounded-2xl border border-[#E3131B]/30 bg-white p-4 text-sm text-[#E3131B] shadow-lg">
           {loadError}
         </div>
       )}
       {/* Studio Sidebar */}
-      <aside className="lg:w-72 shrink-0 bg-[#173FBE] text-white flex flex-col border-r border-white/10">
-        <div className="p-5 border-b border-white/10 flex items-center justify-between">
+      <aside className="lg:w-72 shrink-0 bg-white text-[#17243A] flex flex-col border-r border-[#E8EDF5]">
+        <div className="p-5 border-b border-[#E8EDF5] flex items-center justify-between">
           <div>
-            <PethriLogo variant="dark" size="sm" />
-            <p className="mt-2 font-mono text-[10px] font-bold uppercase tracking-widest text-[#EEF2FF]">
+            <PethriLogo size="sm" />
+            <p className="mt-2 font-mono text-[10px] font-bold uppercase tracking-widest text-[#667085]">
               PRIVATE PETHRI STUDIO
             </p>
           </div>
           <Link
             href="/"
-            className="rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold text-[#EEF2FF] hover:bg-white/20"
+            className="rounded-full bg-[#F4F6FA] px-3 py-1 text-[11px] font-bold text-[#123B78] hover:bg-[#E8EDF5]"
           >
             Public Site
           </Link>
         </div>
 
         {/* Active Staff Role Banner */}
-        <div className="mx-4 mt-4 rounded-2xl border border-white/10 bg-white/5 p-3.5">
+        <div className="mx-4 mt-4 rounded-2xl border border-[#E8EDF5] bg-[#F4F6FA] p-3.5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-extrabold truncate">
               {currentUser.fullName}
             </span>
-            <span className="rounded-full bg-[#315CFF] px-2 py-0.5 text-[10px] font-extrabold text-[#111318]">
+            <span className=            "rounded-full bg-white px-2 py-0.5 text-[10px] font-extrabold text-[#123B78]">
               {studioRole}
             </span>
           </div>
@@ -1464,8 +1464,8 @@ export default function PrivatePethriStudioPage() {
               className={cn(
                 "rounded px-1.5 py-0.5",
                 myPerms.canPublishArticles
-                  ? "bg-[#EEF2FF] text-[#173FBE]"
-                  : "bg-white/10 text-white/50"
+                  ? "bg-[#F4F6FA] text-[#123B78]"
+                  : "bg-[#E8EDF5] text-[#667085]"
               )}
             >
               Publish: {myPerms.canPublishArticles ? "ON" : "LOCKED"}
@@ -1474,8 +1474,8 @@ export default function PrivatePethriStudioPage() {
               className={cn(
                 "rounded px-1.5 py-0.5",
                 myPerms.canUploadOfficialMedia
-                  ? "bg-[#EEF2FF] text-[#173FBE]"
-                  : "bg-white/10 text-white/50"
+                  ? "bg-[#F4F6FA] text-[#123B78]"
+                  : "bg-[#E8EDF5] text-[#667085]"
               )}
             >
               Media: {myPerms.canUploadOfficialMedia ? "ON" : "LOCKED"}
@@ -1484,8 +1484,8 @@ export default function PrivatePethriStudioPage() {
               className={cn(
                 "rounded px-1.5 py-0.5",
                 myPerms.canStartBroadcasts
-                  ? "bg-[#EEF2FF] text-[#173FBE]"
-                  : "bg-white/10 text-white/50"
+                  ? "bg-[#F4F6FA] text-[#123B78]"
+                  : "bg-[#E8EDF5] text-[#667085]"
               )}
             >
               Live: {myPerms.canStartBroadcasts ? "ON" : "LOCKED"}
@@ -1504,8 +1504,8 @@ export default function PrivatePethriStudioPage() {
                 className={cn(
                   "flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-bold transition-colors",
                   activeTab === item.id
-                    ? "bg-[#315CFF] text-white"
-                    : "text-[#EEF2FF] hover:bg-white/10 hover:text-white"
+                    ? "bg-[#F4F6FA] text-[#123B78] border-l-2 border-[#E3131B]"
+                    : "text-[#667085] hover:bg-[#F4F6FA] hover:text-[#123B78]"
                 )}
               >
                 <span className="inline-flex items-center gap-2.5">
@@ -1517,8 +1517,8 @@ export default function PrivatePethriStudioPage() {
                     className={cn(
                       "rounded-full px-2 py-0.5 text-[10px] font-extrabold",
                       activeTab === item.id
-                        ? "bg-[#173FBE] text-white"
-                        : "bg-white/15 text-white"
+                        ? "bg-[#E3131B] text-white"
+                        : "bg-[#E8EDF5] text-[#667085]"
                     )}
                   >
                     {item.badge}
@@ -1533,12 +1533,12 @@ export default function PrivatePethriStudioPage() {
 
       {/* Studio Main Workspace */}
       <div className="flex-1 p-5 sm:p-8 space-y-6 overflow-y-auto">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E2E7F0] pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E8EDF5] pb-4">
           <div>
-            <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#5B6472]">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#667085]">
               PETHRI NEWSROOM OPERATIONS
             </p>
-            <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#111318]">
+            <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#17243A]">
               {STUDIO_NAV.find((n) => n.id === activeTab)?.label}
             </h1>
           </div>
@@ -1546,47 +1546,47 @@ export default function PrivatePethriStudioPage() {
         </div>
 
         {loading ? (
-          <div className="h-64 animate-pulse rounded-3xl bg-white border border-[#E2E7F0]" />
+          <div className="h-64 animate-pulse rounded-3xl bg-white border border-[#E8EDF5]" />
         ) : activeTab === "overview" ? (
           <div className="space-y-6">
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <div className="rounded-2xl border border-[#E2E7F0] bg-white p-5">
-                <p className="text-xs font-bold text-[#5B6472]">
+              <div className="rounded-2xl border border-[#E8EDF5] bg-white p-5">
+                <p className="text-xs font-bold text-[#667085]">
                   Published Articles
                 </p>
-                <p className="mt-2 font-display text-3xl font-extrabold text-[#111318]">
+                <p className="mt-2 font-display text-3xl font-extrabold text-[#17243A]">
                   {publishedArticles.length}
                 </p>
               </div>
-              <div className="rounded-2xl border border-[#E2E7F0] bg-[#EEF2FF] p-5">
-                <p className="text-xs font-bold text-[#111318]">
+              <div className="rounded-2xl border border-[#E8EDF5] bg-[#F4F6FA] p-5">
+                <p className="text-xs font-bold text-[#17243A]">
                   Pending Private Tips
                 </p>
-                <p className="mt-2 font-display text-3xl font-extrabold text-[#111318]">
+                <p className="mt-2 font-display text-3xl font-extrabold text-[#17243A]">
                   {pendingTips.length}
                 </p>
               </div>
-              <div className="rounded-2xl border border-[#E2E7F0] bg-white p-5">
-                <p className="text-xs font-bold text-[#5B6472]">
+              <div className="rounded-2xl border border-[#E8EDF5] bg-white p-5">
+                <p className="text-xs font-bold text-[#667085]">
                   Open Civic / User Reports
                 </p>
-                <p className="mt-2 font-display text-3xl font-extrabold text-[#111318]">
+                <p className="mt-2 font-display text-3xl font-extrabold text-[#17243A]">
                   {openReports.length}
                 </p>
               </div>
-              <div className="rounded-2xl border border-[#E2E7F0] pethri-box-gradient p-5 text-white">
-                <p className="text-xs font-bold text-[#EEF2FF]">
+              <div className="rounded-2xl border border-[#E8EDF5] bg-white p-5">
+                <p className="text-xs font-bold text-[#667085]">
                   Live Broadcast Viewers
                 </p>
-                <p className="mt-2 font-display text-3xl font-extrabold text-white">
+                <p className="mt-2 font-display text-3xl font-extrabold text-[#E3131B]">
                   {broadcast?.isLive ? broadcast.viewerCount : 0}
                 </p>
               </div>
             </div>
 
             <div className="grid gap-6 lg:grid-cols-2">
-              <div className="rounded-2xl border border-[#E2E7F0] bg-white p-5 space-y-3">
-                <h2 className="font-display text-base font-extrabold text-[#111318]">
+              <div className="rounded-2xl border border-[#E8EDF5] bg-white p-5 space-y-3">
+                <h2 className="font-display text-base font-extrabold text-[#17243A]">
                   Karavali Coverage by Locality
                 </h2>
                 <div className="space-y-2.5">
@@ -1604,7 +1604,7 @@ export default function PrivatePethriStudioPage() {
                         <div className="h-2 rounded-full bg-[#FFFFFF] overflow-hidden">
                           <div
                             style={{ width: `${pct}%` }}
-                            className="h-full rounded-full bg-[#173FBE]"
+                            className="h-full rounded-full bg-[#123B78]"
                           />
                         </div>
                       </div>
@@ -1613,9 +1613,9 @@ export default function PrivatePethriStudioPage() {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-[#E2E7F0] bg-white p-5 space-y-3">
+              <div className="rounded-2xl border border-[#E8EDF5] bg-white p-5 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h2 className="font-display text-base font-extrabold text-[#111318]">
+                  <h2 className="font-display text-base font-extrabold text-[#17243A]">
                     Latest Tip Inbox
                   </h2>
                   <button
@@ -1627,19 +1627,19 @@ export default function PrivatePethriStudioPage() {
                   </button>
                 </div>
                 {pendingTips.length === 0 ? (
-                  <p className="text-xs text-[#5B6472]">
+                  <p className="text-xs text-[#667085]">
                     All private tips have been reviewed.
                   </p>
                 ) : (
                   pendingTips.map((tip) => (
                     <div
                       key={tip.id}
-                      className="rounded-xl bg-[#FFFFFF] p-3 border border-[#E2E7F0]"
+                      className="rounded-xl bg-[#FFFFFF] p-3 border border-[#E8EDF5]"
                     >
-                      <p className="text-[10px] font-bold uppercase text-[#5B6472]">
+                      <p className="text-[10px] font-bold uppercase text-[#667085]">
                         {tip.localityName} • @{tip.author.username}
                       </p>
-                      <p className="mt-0.5 text-sm font-bold text-[#111318]">
+                      <p className="mt-0.5 text-sm font-bold text-[#17243A]">
                         {tip.headline}
                       </p>
                     </div>
@@ -1652,10 +1652,10 @@ export default function PrivatePethriStudioPage() {
           <div className="grid gap-6 lg:grid-cols-12 items-start">
             <form
               onSubmit={handleSaveArticle}
-              className="lg:col-span-7 rounded-2xl border border-[#E2E7F0] bg-white p-6 space-y-4"
+              className="lg:col-span-7 rounded-2xl border border-[#E8EDF5] bg-white p-6 space-y-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-display text-lg font-extrabold text-[#111318]">
+                <h2 className="font-display text-lg font-extrabold text-[#17243A]">
                   {editingPostId ? "Edit Article" : "Article Composer"}
                 </h2>
                 <div className="flex items-center gap-2">
@@ -1663,13 +1663,13 @@ export default function PrivatePethriStudioPage() {
                     <button
                       type="button"
                       onClick={resetArticleComposer}
-                      className="rounded-full border border-[#E2E7F0] px-3 py-1 text-[11px] font-bold text-[#5B6472] hover:text-[#111318]"
+                      className="rounded-full border border-[#E8EDF5] px-3 py-1 text-[11px] font-bold text-[#667085] hover:text-[#17243A]"
                     >
                       Cancel Edit
                     </button>
                   )}
                   {!myPerms.canPublishArticles && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#FFFFFF] px-3 py-1 text-[10px] font-bold text-[#111318]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#FFFFFF] px-3 py-1 text-[10px] font-bold text-[#17243A]">
                       <Lock className="h-3 w-3" />
                       Draft Only
                     </span>
@@ -1684,8 +1684,8 @@ export default function PrivatePethriStudioPage() {
                   className={cn(
                     "rounded-full px-4 py-1.5 text-xs font-bold",
                     artMode === "newsroom"
-                      ? "bg-[#173FBE] text-white"
-                      : "bg-[#FFFFFF] text-[#111318] border border-[#E2E7F0]"
+                      ? "bg-[#123B78] text-white"
+                      : "bg-[#FFFFFF] text-[#17243A] border border-[#E8EDF5]"
                   )}
                 >
                   Newsroom Article (saved as draft)
@@ -1696,8 +1696,8 @@ export default function PrivatePethriStudioPage() {
                   className={cn(
                     "rounded-full px-4 py-1.5 text-xs font-bold",
                     artMode === "sponsored"
-                      ? "bg-[#111318] text-white"
-                      : "bg-[#FFFFFF] text-[#5B6472] border border-[#E2E7F0]"
+                      ? "bg-[#17243A] text-white"
+                      : "bg-[#FFFFFF] text-[#667085] border border-[#E8EDF5]"
                   )}
                 >
                   Sponsored Partner Notice
@@ -1711,7 +1711,7 @@ export default function PrivatePethriStudioPage() {
                   value={sponsorName}
                   onChange={(e) => setSponsorName(e.target.value)}
                   placeholder="Sponsor / Partner Name *"
-                  className="w-full rounded-xl border border-[#E2E7F0] px-3.5 py-2.5 text-xs outline-none"
+                  className="w-full rounded-xl border border-[#E8EDF5] px-3.5 py-2.5 text-xs outline-none"
                 />
               )}
 
@@ -1721,7 +1721,7 @@ export default function PrivatePethriStudioPage() {
                 value={artHeadline}
                 onChange={(e) => setArtHeadline(e.target.value)}
                 placeholder="Article Headline (English) *"
-                className="w-full rounded-xl border border-[#E2E7F0] px-3.5 py-2.5 text-sm outline-none focus:border-[#315CFF]"
+                className="w-full rounded-xl border border-[#E8EDF5] px-3.5 py-2.5 text-sm outline-none focus:border-[#0E2F60]"
               />
 
               <input
@@ -1729,7 +1729,7 @@ export default function PrivatePethriStudioPage() {
                 value={artHeadlineKn}
                 onChange={(e) => setArtHeadlineKn(e.target.value)}
                 placeholder="ಶೀರ್ಷಿಕೆ — Article Headline (Kannada, optional)"
-                className="w-full rounded-xl border border-[#E2E7F0] px-3.5 py-2 text-sm outline-none focus:border-[#315CFF]"
+                className="w-full rounded-xl border border-[#E8EDF5] px-3.5 py-2 text-sm outline-none focus:border-[#0E2F60]"
               />
 
               <textarea
@@ -1738,7 +1738,7 @@ export default function PrivatePethriStudioPage() {
                 value={artBody}
                 onChange={(e) => setArtBody(e.target.value)}
                 placeholder="Write verified journalism copy (English summary)..."
-                className="w-full rounded-xl border border-[#E2E7F0] px-3.5 py-2.5 text-sm outline-none focus:border-[#315CFF]"
+                className="w-full rounded-xl border border-[#E8EDF5] px-3.5 py-2.5 text-sm outline-none focus:border-[#0E2F60]"
               />
 
               <textarea
@@ -1746,7 +1746,7 @@ export default function PrivatePethriStudioPage() {
                 value={artBodyKn}
                 onChange={(e) => setArtBodyKn(e.target.value)}
                 placeholder="ಕನ್ನಡ ಸಾರಾಂಶ — Kannada summary translation (optional)..."
-                className="w-full rounded-xl border border-[#E2E7F0] px-3.5 py-2 text-sm outline-none focus:border-[#315CFF]"
+                className="w-full rounded-xl border border-[#E8EDF5] px-3.5 py-2 text-sm outline-none focus:border-[#0E2F60]"
               />
 
               <div className="grid gap-3 sm:grid-cols-2">
@@ -1755,7 +1755,7 @@ export default function PrivatePethriStudioPage() {
                   value={artPublisherName}
                   onChange={(e) => setArtPublisherName(e.target.value)}
                   placeholder="Original publisher (e.g. The Hindu, NMPA, IMD)"
-                  className="rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none focus:border-[#315CFF]"
+                  className="rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs outline-none focus:border-[#0E2F60]"
                 />
                 <input
                   type="url"
@@ -1763,11 +1763,11 @@ export default function PrivatePethriStudioPage() {
                   onChange={(e) => setArtSourceUrl(e.target.value)}
                   placeholder="Direct source article URL (verification required)"
                   disabled={Boolean(editingPostId)}
-                  className="rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none focus:border-[#315CFF]"
+                  className="rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs outline-none focus:border-[#0E2F60]"
                 />
               </div>
               {editingPostId && (
-                <p className="text-[11px] text-[#5B6472]">
+                <p className="text-[11px] text-[#667085]">
                   Change or verify this source in the Review Queue; saving edits never verifies it.
                 </p>
               )}
@@ -1778,14 +1778,14 @@ export default function PrivatePethriStudioPage() {
                   value={artSourceAttribution}
                   onChange={(e) => setArtSourceAttribution(e.target.value)}
                   placeholder="Byline / attribution note"
-                  className="rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none focus:border-[#315CFF]"
+                  className="rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs outline-none focus:border-[#0E2F60]"
                 />
                 <input
                   type="date"
                   aria-label="Original source publication date"
                   value={artOriginalPublishedAt}
                   onChange={(e) => setArtOriginalPublishedAt(e.target.value)}
-                  className="rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none focus:border-[#315CFF]"
+                  className="rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs outline-none focus:border-[#0E2F60]"
                 />
                 <select
                   aria-label="Editorial classification"
@@ -1795,7 +1795,7 @@ export default function PrivatePethriStudioPage() {
                       e.target.value as EditorialClassification
                     )
                   }
-                  className="rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs font-semibold outline-none"
+                  className="rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs font-semibold outline-none"
                 >
                   <option value="REAL">REAL classification (source verification still required)</option>
                   <option value="UNVERIFIED">UNVERIFIED (needs source review)</option>
@@ -1807,7 +1807,7 @@ export default function PrivatePethriStudioPage() {
                 value={artTags}
                 onChange={(e) => setArtTags(e.target.value)}
                 placeholder="Tags (comma-separated, e.g. mangaluru, port, civic)"
-                className="w-full rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none focus:border-[#315CFF]"
+                className="w-full rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs outline-none focus:border-[#0E2F60]"
               />
 
               <div className="grid gap-3 sm:grid-cols-3">
@@ -1816,7 +1816,7 @@ export default function PrivatePethriStudioPage() {
                   onChange={(e) =>
                     setArtCategory(e.target.value as PostCategory)
                   }
-                  className="rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs font-semibold outline-none"
+                  className="rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs font-semibold outline-none"
                 >
                   {(Object.keys(CATEGORY_META) as PostCategory[]).map((k) => (
                     <option key={k} value={k}>
@@ -1827,7 +1827,7 @@ export default function PrivatePethriStudioPage() {
                 <select
                   value={artLocalityId}
                   onChange={(e) => setArtLocalityId(e.target.value)}
-                  className="rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs font-semibold outline-none"
+                  className="rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs font-semibold outline-none"
                 >
                   {localities.map((l) => (
                     <option key={l.id} value={l.id}>
@@ -1838,7 +1838,7 @@ export default function PrivatePethriStudioPage() {
                 <select
                   value={artVerificationTier}
                   disabled
-                  className="rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs font-semibold outline-none"
+                  className="rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs font-semibold outline-none"
                 >
                   <option value="verified" disabled>Verified — set only by Verify Source</option>
                   <option value="reviewed">Reviewed Report</option>
@@ -1850,7 +1850,7 @@ export default function PrivatePethriStudioPage() {
                 <select
                   value={artImageUrl}
                   onChange={(e) => setArtImageUrl(e.target.value)}
-                  className="rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs font-semibold outline-none"
+                  className="rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs font-semibold outline-none"
                 >
                   {mediaLibrary.map((m) => (
                     <option key={m.id} value={m.url}>
@@ -1859,7 +1859,7 @@ export default function PrivatePethriStudioPage() {
                   ))}
                 </select>
 
-                <label className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#315CFF]/50 bg-[#EEF2FF]/60 px-3 py-2 text-xs font-bold text-[#173FBE] hover:bg-[#EEF2FF]">
+                <label className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#0E2F60]/50 bg-[#F4F6FA]/60 px-3 py-2 text-xs font-bold text-[#123B78] hover:bg-[#F4F6FA]">
                   <Upload className="h-3.5 w-3.5" />
                   <span>{uploadingImage ? "Uploading..." : "Upload Image"}</span>
                   <input
@@ -1876,12 +1876,12 @@ export default function PrivatePethriStudioPage() {
               </div>
 
               {artMode === "newsroom" && (
-                <label className="flex items-center gap-2 text-xs font-bold text-[#111318] cursor-pointer">
+                <label className="flex items-center gap-2 text-xs font-bold text-[#17243A] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={artBreaking}
                     onChange={(e) => setArtBreaking(e.target.checked)}
-                    className="accent-[#173FBE]"
+                    className="accent-[#123B78]"
                   />
                   Mark as Official Breaking News
                 </label>
@@ -1891,29 +1891,29 @@ export default function PrivatePethriStudioPage() {
                 <button
                   type="button"
                   onClick={() => setArtPreviewOpen((v) => !v)}
-                  className="rounded-full border border-[#E2E7F0] bg-[#FFFFFF] px-4 py-2 text-xs font-bold text-[#111318] hover:border-[#315CFF]"
+                  className="rounded-full border border-[#E8EDF5] bg-[#FFFFFF] px-4 py-2 text-xs font-bold text-[#17243A] hover:border-[#0E2F60]"
                 >
                   {artPreviewOpen ? "Hide Preview" : "Preview"}
                 </button>
                 <button
                   type="button"
                   onClick={() => void handleSaveArticleDraft()}
-                  className="rounded-full border border-[#E2E7F0] bg-[#FFFFFF] px-4 py-2 text-xs font-bold text-[#111318] hover:border-[#111318]"
+                  className="rounded-full border border-[#E8EDF5] bg-[#FFFFFF] px-4 py-2 text-xs font-bold text-[#17243A] hover:border-[#17243A]"
                 >
                   Save as Draft / Unpublish
                 </button>
                 <button
                   type="submit"
                   disabled={!myPerms.canPublishArticles}
-                  className="rounded-full bg-[#173FBE] px-6 py-2 text-xs font-extrabold text-white disabled:opacity-40"
+                  className="rounded-full bg-[#123B78] px-6 py-2 text-xs font-extrabold text-white disabled:opacity-40"
                 >
                     {myPerms.canPublishArticles ? "Save as Draft" : "Draft Saving Locked"}
                 </button>
               </div>
 
               {artPreviewOpen && (
-                <div className="mt-4 rounded-2xl border border-[#E2E7F0] bg-[#F8FAFC] p-4 space-y-2.5">
-                  <p className="font-mono text-[10px] font-bold uppercase text-[#173FBE]">
+                <div className="mt-4 rounded-2xl border border-[#E8EDF5] bg-[#F4F6FA] p-4 space-y-2.5">
+                  <p className="font-mono text-[10px] font-bold uppercase text-[#123B78]">
                     Article Preview · {artEditorialClassification} · {artVerificationTier}
                   </p>
                   <img
@@ -1921,24 +1921,24 @@ export default function PrivatePethriStudioPage() {
                     alt={artHeadline || "Preview"}
                     className="h-44 w-full rounded-xl object-cover"
                   />
-                  <h3 className="font-editorial text-2xl text-[#111318]">
+                  <h3 className="font-editorial text-2xl text-[#17243A]">
                     {artHeadline || "Headline preview"}
                   </h3>
                   {artHeadlineKn && (
-                    <h4 className="font-display text-base font-bold text-[#173FBE]">
+                    <h4 className="font-display text-base font-bold text-[#123B78]">
                       {artHeadlineKn}
                     </h4>
                   )}
-                  <p className="text-xs leading-relaxed text-[#5B6472] whitespace-pre-line">
+                  <p className="text-xs leading-relaxed text-[#667085] whitespace-pre-line">
                     {artBody || "Article body preview..."}
                   </p>
                   {artBodyKn && (
-                    <p className="text-xs leading-relaxed text-[#5B6472] border-t border-[#E2E7F0] pt-2 whitespace-pre-line">
+                    <p className="text-xs leading-relaxed text-[#667085] border-t border-[#E8EDF5] pt-2 whitespace-pre-line">
                       {artBodyKn}
                     </p>
                   )}
                   {(artPublisherName || artSourceAttribution || artSourceUrl) && (
-                    <div className="text-[11px] font-semibold text-[#173FBE] space-y-1">
+                    <div className="text-[11px] font-semibold text-[#123B78] space-y-1">
                       {(artPublisherName || artSourceAttribution) && (
                         <p>
                           Publisher / Attribution:{" "}
@@ -1964,9 +1964,9 @@ export default function PrivatePethriStudioPage() {
 
             {/* Manage Articles (Real vs Unverified vs Sample, Edit, Publish/Unpublish, Reject, Archive) */}
             <div className="lg:col-span-5 space-y-4">
-              <div className="rounded-2xl border border-[#E2E7F0] bg-white p-5 space-y-3">
+              <div className="rounded-2xl border border-[#E8EDF5] bg-white p-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-display text-sm font-extrabold text-[#111318]">
+                  <h3 className="font-display text-sm font-extrabold text-[#17243A]">
                     Manage Articles ({posts.length})
                   </h3>
                   <div className="flex flex-wrap gap-1 text-[10px] font-bold">
@@ -1978,8 +1978,8 @@ export default function PrivatePethriStudioPage() {
                         className={cn(
                           "rounded-full px-2.5 py-1 uppercase border",
                           artOriginFilter === f
-                            ? "bg-[#111318] border-[#111318] text-white"
-                            : "bg-white border-[#E2E7F0] text-[#5B6472]"
+                            ? "bg-[#17243A] border-[#17243A] text-white"
+                            : "bg-white border-[#E8EDF5] text-[#667085]"
                         )}
                       >
                         {f}
@@ -2018,7 +2018,7 @@ export default function PrivatePethriStudioPage() {
                       return (
                         <div
                           key={p.id}
-                          className="rounded-xl border border-[#E2E7F0] p-3 text-xs space-y-2"
+                          className="rounded-xl border border-[#E8EDF5] p-3 text-xs space-y-2"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-1.5">
                             <div className="flex items-center gap-1.5">
@@ -2029,28 +2029,28 @@ export default function PrivatePethriStudioPage() {
                                     ? "bg-amber-100 text-amber-800"
                                     : classification === "UNVERIFIED"
                                       ? "bg-orange-100 text-orange-800"
-                                      : "bg-[#EEF2FF] text-[#173FBE]"
+                                      : "bg-[#F4F6FA] text-[#123B78]"
                                 )}
                               >
                                 {classification}
                               </span>
                               {p.headlineKn && p.bodyKn && (
-                                <span className="rounded-full bg-[#F8FAFC] border border-[#E2E7F0] px-1.5 py-0.5 text-[9px] font-bold text-[#5B6472]">
+                                <span className="rounded-full bg-[#F4F6FA] border border-[#E8EDF5] px-1.5 py-0.5 text-[9px] font-bold text-[#667085]">
                                   EN+KN
                                 </span>
                               )}
                             </div>
-                            <span className="font-mono text-[10px] uppercase text-[#5B6472]">
+                            <span className="font-mono text-[10px] uppercase text-[#667085]">
                               {p.moderationStatus} · {p.verificationTier}
                             </span>
                           </div>
-                          <p className="font-bold text-[#111318] line-clamp-2">
+                          <p className="font-bold text-[#17243A] line-clamp-2">
                             {p.headline}
                           </p>
                           {(p.publisherName || p.sourceUrl) && (
-                            <div className="flex flex-wrap items-center gap-2 text-[10px] text-[#5B6472]">
+                            <div className="flex flex-wrap items-center gap-2 text-[10px] text-[#667085]">
                               {p.publisherName && (
-                                <span className="font-semibold text-[#111318]">
+                                <span className="font-semibold text-[#17243A]">
                                   {p.publisherName}
                                 </span>
                               )}
@@ -2059,7 +2059,7 @@ export default function PrivatePethriStudioPage() {
                                   href={p.sourceUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 font-bold text-[#315CFF] hover:underline"
+                                  className="inline-flex items-center gap-1 font-bold text-[#0E2F60] hover:underline"
                                 >
                                   <ExternalLink className="h-3 w-3" />
                                   Source
@@ -2071,7 +2071,7 @@ export default function PrivatePethriStudioPage() {
                             <button
                               type="button"
                               onClick={() => handleLoadPostIntoEditor(p)}
-                              className="rounded-full border border-[#E2E7F0] px-2.5 py-1 text-[10px] font-bold text-[#111318] hover:border-[#315CFF]"
+                              className="rounded-full border border-[#E8EDF5] px-2.5 py-1 text-[10px] font-bold text-[#17243A] hover:border-[#0E2F60]"
                             >
                               Edit
                             </button>
@@ -2081,7 +2081,7 @@ export default function PrivatePethriStudioPage() {
                                 onClick={() =>
                                   void handleQuickPostStatus(p.id, "draft")
                                 }
-                                className="rounded-full border border-[#E2E7F0] px-2.5 py-1 text-[10px] font-bold text-[#5B6472] hover:text-[#111318]"
+                                className="rounded-full border border-[#E8EDF5] px-2.5 py-1 text-[10px] font-bold text-[#667085] hover:text-[#17243A]"
                               >
                                 Unpublish
                               </button>
@@ -2096,7 +2096,7 @@ export default function PrivatePethriStudioPage() {
                                 }
                                 title={publishBlockReason ?? undefined}
                                 onClick={() => void handlePublishPost(p.id)}
-                                className="rounded-full bg-[#173FBE] px-2.5 py-1 text-[10px] font-bold text-white disabled:opacity-40"
+                                className="rounded-full bg-[#123B78] px-2.5 py-1 text-[10px] font-bold text-white disabled:opacity-40"
                               >
                                 Approve &amp; Publish
                               </button>
@@ -2118,7 +2118,7 @@ export default function PrivatePethriStudioPage() {
                                 onClick={() =>
                                   void handleQuickPostStatus(p.id, "archived")
                                 }
-                                className="rounded-full border border-[#D94E34]/30 px-2.5 py-1 text-[10px] font-bold text-[#D94E34]"
+                                className="rounded-full border border-[#E3131B]/30 px-2.5 py-1 text-[10px] font-bold text-[#E3131B]"
                               >
                                 Archive
                               </button>
@@ -2130,16 +2130,16 @@ export default function PrivatePethriStudioPage() {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-[#E2E7F0] bg-white p-5 space-y-3">
-                <h3 className="font-display text-sm font-extrabold text-[#111318]">
+              <div className="rounded-2xl border border-[#E8EDF5] bg-white p-5 space-y-3">
+                <h3 className="font-display text-sm font-extrabold text-[#17243A]">
                   Log Correction on Published Story
                 </h3>
                 {publishedArticles.slice(0, 3).map((p) => (
                   <div
                     key={p.id}
-                    className="border-b border-[#E2E7F0] pb-3 last:border-b-0 space-y-2"
+                    className="border-b border-[#E8EDF5] pb-3 last:border-b-0 space-y-2"
                   >
-                    <p className="text-xs font-bold text-[#111318] line-clamp-1">
+                    <p className="text-xs font-bold text-[#17243A] line-clamp-1">
                       {p.headline}
                     </p>
                     <div className="flex gap-2">
@@ -2153,12 +2153,12 @@ export default function PrivatePethriStudioPage() {
                           }))
                         }
                         placeholder="Correction summary..."
-                        className="flex-1 rounded-lg border border-[#E2E7F0] px-2.5 py-1.5 text-xs outline-none"
+                        className="flex-1 rounded-lg border border-[#E8EDF5] px-2.5 py-1.5 text-xs outline-none"
                       />
                       <button
                         type="button"
                         onClick={() => handleLogCorrection(p.id)}
-                        className="inline-flex items-center gap-1 rounded-lg bg-[#173FBE] px-3 py-1.5 text-[11px] font-bold text-white"
+                        className="inline-flex items-center gap-1 rounded-lg bg-[#123B78] px-3 py-1.5 text-[11px] font-bold text-white"
                       >
                         <FileEdit className="h-3 w-3" />
                         Log
@@ -2172,38 +2172,38 @@ export default function PrivatePethriStudioPage() {
         ) : activeTab === "tips" ? (
           <div className="space-y-4">
             {myPerms.canReviewTips && (
-              <section className="rounded-2xl border border-[#E2E7F0] bg-white p-5 space-y-3">
+              <section className="rounded-2xl border border-[#E8EDF5] bg-white p-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h2 className="font-display text-base font-extrabold text-[#111318]">
+                    <h2 className="font-display text-base font-extrabold text-[#17243A]">
                       Reader News Tips Inbox ({newsTips.length})
                     </h2>
-                    <p className="text-xs text-[#5B6472]">
+                    <p className="text-xs text-[#667085]">
                       Private submissions and evidence are visible only to authorised tip reviewers.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => void loadNewsTips()}
-                    className="rounded-full border border-[#E2E7F0] px-3 py-1.5 text-xs font-bold text-[#111318]"
+                    className="rounded-full border border-[#E8EDF5] px-3 py-1.5 text-xs font-bold text-[#17243A]"
                   >
                     Refresh
                   </button>
                 </div>
                 {newsTipsLoading ? (
-                  <p className="text-xs text-[#5B6472]">Loading news tips…</p>
+                  <p className="text-xs text-[#667085]">Loading news tips…</p>
                 ) : newsTips.length === 0 ? (
-                  <p className="rounded-xl bg-[#F8FAFC] p-4 text-xs text-[#5B6472]">
+                  <p className="rounded-xl bg-[#F4F6FA] p-4 text-xs text-[#667085]">
                     No reader news tips are awaiting review.
                   </p>
                 ) : (
                   newsTips.map((tip) => (
                     <article
                       key={tip.id}
-                      className="rounded-xl border border-[#E2E7F0] bg-[#F8FAFC] p-4 space-y-2"
+                      className="rounded-xl border border-[#E8EDF5] bg-[#F4F6FA] p-4 space-y-2"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-[10px] font-bold uppercase text-[#5B6472]">
+                        <p className="text-[10px] font-bold uppercase text-[#667085]">
                           {tip.localityName} · {tip.status.replace(/_/g, " ")}
                         </p>
                         {tip.convertedPostId && (
@@ -2212,14 +2212,14 @@ export default function PrivatePethriStudioPage() {
                           </span>
                         )}
                       </div>
-                      <h3 className="text-sm font-bold text-[#111318]">
+                      <h3 className="text-sm font-bold text-[#17243A]">
                         {tip.headline}
                       </h3>
-                      <p className="text-xs leading-relaxed text-[#5B6472]">
+                      <p className="text-xs leading-relaxed text-[#667085]">
                         {tip.details}
                       </p>
                       {tip.approxLandmark && (
-                        <p className="text-[11px] text-[#5B6472]">
+                        <p className="text-[11px] text-[#667085]">
                           Approximate location: {tip.approxLandmark}
                         </p>
                       )}
@@ -2232,14 +2232,14 @@ export default function PrivatePethriStudioPage() {
                                 href={attachment.signedUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-[11px] font-semibold text-[#173FBE] underline"
+                                className="text-[11px] font-semibold text-[#123B78] underline"
                               >
                                 {attachment.fileName}
                               </a>
                             ) : (
                               <span
                                 key={attachment.id}
-                                className="text-[11px] text-[#5B6472]"
+                                className="text-[11px] text-[#667085]"
                               >
                                 {attachment.fileName} (unavailable)
                               </span>
@@ -2254,7 +2254,7 @@ export default function PrivatePethriStudioPage() {
                           onClick={() =>
                             void handleNewsTipAction(tip.id, "accepted")
                           }
-                          className="rounded-full bg-[#173FBE] px-3.5 py-1.5 text-xs font-bold text-white disabled:opacity-40"
+                          className="rounded-full bg-[#123B78] px-3.5 py-1.5 text-xs font-bold text-white disabled:opacity-40"
                         >
                           Accept
                         </button>
@@ -2274,7 +2274,7 @@ export default function PrivatePethriStudioPage() {
                           onClick={() =>
                             void handleNewsTipAction(tip.id, "convert_to_draft")
                           }
-                          className="rounded-full border border-[#E2E7F0] px-3.5 py-1.5 text-xs font-bold text-[#111318] disabled:opacity-40"
+                          className="rounded-full border border-[#E8EDF5] px-3.5 py-1.5 text-xs font-bold text-[#17243A] disabled:opacity-40"
                         >
                           Convert to Draft
                         </button>
@@ -2284,7 +2284,7 @@ export default function PrivatePethriStudioPage() {
                 )}
               </section>
             )}
-            <h2 className="font-display text-base font-extrabold text-[#111318]">
+            <h2 className="font-display text-base font-extrabold text-[#17243A]">
               Submitted Article Review Queue ({posts.length})
             </h2>
             {posts.map((post) => {
@@ -2293,7 +2293,7 @@ export default function PrivatePethriStudioPage() {
               return (
               <div
                 key={post.id}
-                className="rounded-2xl border border-[#E2E7F0] bg-white p-5"
+                className="rounded-2xl border border-[#E8EDF5] bg-white p-5"
               >
                 <div className="grid gap-5 lg:grid-cols-12">
                   {post.media[0] && (
@@ -2313,13 +2313,13 @@ export default function PrivatePethriStudioPage() {
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2 text-xs">
-                        <span className="rounded-full bg-[#EEF2FF] px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#111318]">
+                        <span className="rounded-full bg-[#F4F6FA] px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#17243A]">
                           {post.moderationStatus}
                         </span>
-                        <span className="font-bold text-[#111318]">
+                        <span className="font-bold text-[#17243A]">
                           {post.localityName}
                         </span>
-                        <span className="text-[#5B6472]">
+                        <span className="text-[#667085]">
                           • @{post.author.username} •{" "}
                           <RelativeTime iso={post.createdAt} />
                         </span>
@@ -2327,10 +2327,10 @@ export default function PrivatePethriStudioPage() {
                       <VerificationBadge tier={post.verificationTier} />
                     </div>
 
-                    <h2 className="font-editorial text-2xl text-[#111318]">
+                    <h2 className="font-editorial text-2xl text-[#17243A]">
                       {post.headline}
                     </h2>
-                    <p className="text-xs leading-relaxed text-[#5B6472]">
+                    <p className="text-xs leading-relaxed text-[#667085]">
                       {post.body}
                     </p>
 
@@ -2344,11 +2344,11 @@ export default function PrivatePethriStudioPage() {
                         }))
                       }
                       placeholder="Editorial note (used for rejection or review)..."
-                      className="w-full rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none"
+                      className="w-full rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs outline-none"
                     />
 
-                    <div className="space-y-2 rounded-xl border border-[#E2E7F0] bg-[#F8FAFC] p-3">
-                      <p className="text-xs font-extrabold text-[#111318]">
+                    <div className="space-y-2 rounded-xl border border-[#E8EDF5] bg-[#F4F6FA] p-3">
+                      <p className="text-xs font-extrabold text-[#17243A]">
                         Stage 1 · Verify the source
                       </p>
                       <input
@@ -2361,7 +2361,7 @@ export default function PrivatePethriStudioPage() {
                           }))
                         }
                         placeholder="Direct HTTPS article permalink (not a homepage)"
-                        className="w-full rounded-lg border border-[#E2E7F0] bg-white px-3 py-2 text-xs outline-none"
+                        className="w-full rounded-lg border border-[#E8EDF5] bg-white px-3 py-2 text-xs outline-none"
                       />
                       {isDirectSourceArticleUrl(
                         sourceUrlByPost[post.id] ?? post.sourceUrl
@@ -2372,7 +2372,7 @@ export default function PrivatePethriStudioPage() {
                           }
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 break-all text-[11px] font-semibold text-[#315CFF] underline"
+                          className="inline-flex items-center gap-1 break-all text-[11px] font-semibold text-[#0E2F60] underline"
                         >
                           <ExternalLink className="h-3 w-3 shrink-0" />
                           Open direct source article
@@ -2392,9 +2392,9 @@ export default function PrivatePethriStudioPage() {
                           }))
                         }
                         placeholder="Explain which key claims the source supports (at least 20 characters)."
-                        className="w-full rounded-lg border border-[#E2E7F0] bg-white px-3 py-2 text-xs outline-none"
+                        className="w-full rounded-lg border border-[#E8EDF5] bg-white px-3 py-2 text-xs outline-none"
                       />
-                      <label className="flex items-start gap-2 text-[11px] leading-relaxed text-[#5B6472]">
+                      <label className="flex items-start gap-2 text-[11px] leading-relaxed text-[#667085]">
                         <input
                           type="checkbox"
                           checked={sourceReviewConfirmedByPost[post.id] === true}
@@ -2404,7 +2404,7 @@ export default function PrivatePethriStudioPage() {
                               [post.id]: e.target.checked,
                             }))
                           }
-                          className="mt-0.5 accent-[#173FBE]"
+                          className="mt-0.5 accent-[#123B78]"
                         />
                         I opened the direct article and confirmed it supports the article’s key claims.
                       </label>
@@ -2417,7 +2417,7 @@ export default function PrivatePethriStudioPage() {
                           post.contentOrigin === "sample"
                         }
                         onClick={() => void handleVerifyPostSource(post.id)}
-                        className="rounded-full border border-[#173FBE] px-3.5 py-1.5 text-xs font-bold text-[#173FBE] disabled:opacity-40"
+                        className="rounded-full border border-[#123B78] px-3.5 py-1.5 text-xs font-bold text-[#123B78] disabled:opacity-40"
                       >
                         Verify Source · Keep Unpublished
                       </button>
@@ -2440,7 +2440,7 @@ export default function PrivatePethriStudioPage() {
                         }
                         title={publishBlockReason ?? undefined}
                         onClick={() => void handlePublishPost(post.id)}
-                        className="inline-flex items-center gap-1 rounded-full bg-[#173FBE] px-3.5 py-1.5 text-xs font-extrabold text-white disabled:opacity-40"
+                        className="inline-flex items-center gap-1 rounded-full bg-[#123B78] px-3.5 py-1.5 text-xs font-extrabold text-white disabled:opacity-40"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         Approve &amp; Publish
@@ -2465,12 +2465,12 @@ export default function PrivatePethriStudioPage() {
           </div>
         ) : activeTab === "media" ? (
           <div className="space-y-5">
-            <div className="rounded-2xl border border-[#E2E7F0] bg-white p-5 flex flex-wrap items-center justify-between gap-4">
+            <div className="rounded-2xl border border-[#E8EDF5] bg-white p-5 flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h2 className="font-display text-base font-extrabold text-[#111318]">
+                <h2 className="font-display text-base font-extrabold text-[#17243A]">
                   Official Newsroom Media Library
                 </h2>
-                <p className="text-xs text-[#5B6472]">
+                <p className="text-xs text-[#667085]">
                   {myPerms.canUploadOfficialMedia
                     ? "Upload verified field photography for articles and broadcasts."
                     : "Locked: Website Manager has not granted official media upload permission to your Reporter account."}
@@ -2480,8 +2480,8 @@ export default function PrivatePethriStudioPage() {
                 className={cn(
                   "inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-extrabold transition-opacity",
                   myPerms.canUploadOfficialMedia
-                    ? "cursor-pointer bg-[#173FBE] text-white hover:opacity-90"
-                    : "cursor-not-allowed bg-[#FFFFFF] text-[#5B6472]"
+                    ? "cursor-pointer bg-[#123B78] text-white hover:opacity-90"
+                    : "cursor-not-allowed bg-[#FFFFFF] text-[#667085]"
                 )}
               >
                 <Upload className="h-4 w-4" />
@@ -2509,7 +2509,7 @@ export default function PrivatePethriStudioPage() {
               {mediaLibrary.map((item) => (
                 <div
                   key={item.id}
-                  className="overflow-hidden rounded-2xl border border-[#E2E7F0] bg-white"
+                  className="overflow-hidden rounded-2xl border border-[#E8EDF5] bg-white"
                 >
                   <img
                     src={item.url}
@@ -2518,10 +2518,10 @@ export default function PrivatePethriStudioPage() {
                   />
                   <div className="p-4 flex items-center justify-between gap-2">
                     <div>
-                      <p className="text-xs font-bold text-[#111318]">
+                      <p className="text-xs font-bold text-[#17243A]">
                         {item.label}
                       </p>
-                      <p className="text-[10px] text-[#5B6472]">{item.tag}</p>
+                      <p className="text-[10px] text-[#667085]">{item.tag}</p>
                     </div>
                     <div className="flex items-center gap-2">
                       <button
@@ -2531,7 +2531,7 @@ export default function PrivatePethriStudioPage() {
                           setActiveTab("articles");
                           showToast("Selected media for article composer");
                         }}
-                        className="rounded-full bg-[#EEF2FF] px-3 py-1 text-[10px] font-bold text-[#111318]"
+                        className="rounded-full bg-[#F4F6FA] px-3 py-1 text-[10px] font-bold text-[#17243A]"
                       >
                         Use
                       </button>
@@ -2569,22 +2569,22 @@ export default function PrivatePethriStudioPage() {
         ) : activeTab === "events" ? (
           <div className="grid gap-6 lg:grid-cols-12 items-start">
             <div className="lg:col-span-7 space-y-4">
-              <h2 className="font-display text-base font-extrabold text-[#111318]">
+              <h2 className="font-display text-base font-extrabold text-[#17243A]">
                 Scheduled Karavali Events ({events.length})
               </h2>
               {events.map((evt) => (
                 <div
                   key={evt.id}
-                  className="rounded-2xl border border-[#E2E7F0] bg-white p-4 flex flex-wrap items-center justify-between gap-4"
+                  className="rounded-2xl border border-[#E8EDF5] bg-white p-4 flex flex-wrap items-center justify-between gap-4"
                 >
                   <div>
-                    <p className="text-[10px] font-bold uppercase text-[#5B6472]">
+                    <p className="text-[10px] font-bold uppercase text-[#667085]">
                       {evt.localityName} • {evt.venue}
                     </p>
-                    <p className="mt-0.5 text-sm font-bold text-[#111318]">
+                    <p className="mt-0.5 text-sm font-bold text-[#17243A]">
                       {evt.title}
                     </p>
-                    <p className="mt-1 text-xs text-[#5B6472]">
+                    <p className="mt-1 text-xs text-[#667085]">
                       {evt.organizer} • {evt.rsvpCount} RSVPs •{" "}
                       {new Intl.DateTimeFormat(undefined, {
                         dateStyle: "medium",
@@ -2593,14 +2593,14 @@ export default function PrivatePethriStudioPage() {
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="rounded-full bg-[#EEF2FF] px-3 py-1 text-[10px] font-bold capitalize text-[#111318]">
+                    <span className="rounded-full bg-[#F4F6FA] px-3 py-1 text-[10px] font-bold capitalize text-[#17243A]">
                       {evt.status ?? "published"}
                     </span>
                     <button
                       type="button"
                       disabled={!myPerms.canManageEvents}
                       onClick={() => handleEditEvent(evt)}
-                      className="rounded-full border border-[#E2E7F0] px-3 py-1 text-[10px] font-bold text-[#111318] disabled:opacity-40"
+                      className="rounded-full border border-[#E8EDF5] px-3 py-1 text-[10px] font-bold text-[#17243A] disabled:opacity-40"
                     >
                       Edit
                     </button>
@@ -2618,21 +2618,21 @@ export default function PrivatePethriStudioPage() {
                 </div>
               ))}
 
-              <h3 className="pt-2 font-display text-sm font-extrabold text-[#111318]">
+              <h3 className="pt-2 font-display text-sm font-extrabold text-[#17243A]">
                 Published Civic Bulletins ({announcements.length})
               </h3>
               {announcements.map((a) => (
                 <div
                   key={a.id}
-                  className="rounded-2xl border border-[#E2E7F0] bg-white p-4"
+                  className="rounded-2xl border border-[#E8EDF5] bg-white p-4"
                 >
-                  <p className="text-[10px] font-bold uppercase text-[#5B6472]">
+                  <p className="text-[10px] font-bold uppercase text-[#667085]">
                     {a.localityName} • {a.urgency}
                   </p>
-                  <p className="mt-1 text-sm font-bold text-[#111318]">
+                  <p className="mt-1 text-sm font-bold text-[#17243A]">
                     {a.title}
                   </p>
-                  <p className="mt-1 text-xs text-[#5B6472]">{a.summary}</p>
+                  <p className="mt-1 text-xs text-[#667085]">{a.summary}</p>
                 </div>
               ))}
             </div>
@@ -2640,56 +2640,56 @@ export default function PrivatePethriStudioPage() {
             <div className="lg:col-span-5 space-y-4">
               <form
                 onSubmit={handleSaveEvent}
-                className="rounded-2xl border border-[#E2E7F0] bg-white p-5 space-y-3"
+                className="rounded-2xl border border-[#E8EDF5] bg-white p-5 space-y-3"
               >
-                <h2 className="font-display text-base font-extrabold text-[#111318]">
+                <h2 className="font-display text-base font-extrabold text-[#17243A]">
                   {eventEditingId ? "Edit Local Event" : "Create Local Event"}
                 </h2>
                 {!myPerms.canManageEvents && (
-                  <p className="text-xs text-[#5B6472]">
+                  <p className="text-xs text-[#667085]">
                     Event management permission has not been granted to your account.
                   </p>
                 )}
-                <input required value={eventTitle} onChange={(e) => setEventTitle(e.target.value)} placeholder="Event title" className="w-full rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none" />
-                <textarea required rows={3} value={eventDescription} onChange={(e) => setEventDescription(e.target.value)} placeholder="Description" className="w-full rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none" />
-                <select required value={eventLocalityId} onChange={(e) => setEventLocalityId(e.target.value)} className="w-full rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs">
+                <input required value={eventTitle} onChange={(e) => setEventTitle(e.target.value)} placeholder="Event title" className="w-full rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs outline-none" />
+                <textarea required rows={3} value={eventDescription} onChange={(e) => setEventDescription(e.target.value)} placeholder="Description" className="w-full rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs outline-none" />
+                <select required value={eventLocalityId} onChange={(e) => setEventLocalityId(e.target.value)} className="w-full rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs">
                   <option value="">Select locality</option>
                   {localities.map((locality) => <option key={locality.id} value={locality.id}>{locality.name}</option>)}
                 </select>
-                <select value={eventCategory} onChange={(e) => setEventCategory(e.target.value as PostCategory)} className="w-full rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs">
+                <select value={eventCategory} onChange={(e) => setEventCategory(e.target.value as PostCategory)} className="w-full rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs">
                   {(Object.keys(CATEGORY_META) as PostCategory[]).map((category) => <option key={category} value={category}>{CATEGORY_META[category].label}</option>)}
                 </select>
                 <div className="grid gap-2 sm:grid-cols-2">
-                  <label className="text-[11px] font-bold text-[#5B6472]">Starts
-                    <input type="datetime-local" required value={eventStartsAt} onChange={(e) => setEventStartsAt(e.target.value)} className="mt-1 w-full rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs" />
+                  <label className="text-[11px] font-bold text-[#667085]">Starts
+                    <input type="datetime-local" required value={eventStartsAt} onChange={(e) => setEventStartsAt(e.target.value)} className="mt-1 w-full rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs" />
                   </label>
-                  <label className="text-[11px] font-bold text-[#5B6472]">Ends (optional)
-                    <input type="datetime-local" value={eventEndsAt} onChange={(e) => setEventEndsAt(e.target.value)} className="mt-1 w-full rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs" />
+                  <label className="text-[11px] font-bold text-[#667085]">Ends (optional)
+                    <input type="datetime-local" value={eventEndsAt} onChange={(e) => setEventEndsAt(e.target.value)} className="mt-1 w-full rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs" />
                   </label>
                 </div>
-                <input required value={eventVenue} onChange={(e) => setEventVenue(e.target.value)} placeholder="Venue" className="w-full rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none" />
-                <input required value={eventOrganizer} onChange={(e) => setEventOrganizer(e.target.value)} placeholder="Organiser" className="w-full rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none" />
-                <input type="url" value={eventImageUrl} onChange={(e) => setEventImageUrl(e.target.value)} placeholder="Cover image URL (optional)" className="w-full rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none" />
-                <select value={eventStatus} onChange={(e) => setEventStatus(e.target.value as "draft" | "published")} className="w-full rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs">
+                <input required value={eventVenue} onChange={(e) => setEventVenue(e.target.value)} placeholder="Venue" className="w-full rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs outline-none" />
+                <input required value={eventOrganizer} onChange={(e) => setEventOrganizer(e.target.value)} placeholder="Organiser" className="w-full rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs outline-none" />
+                <input type="url" value={eventImageUrl} onChange={(e) => setEventImageUrl(e.target.value)} placeholder="Cover image URL (optional)" className="w-full rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs outline-none" />
+                <select value={eventStatus} onChange={(e) => setEventStatus(e.target.value as "draft" | "published")} className="w-full rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs">
                   <option value="draft">Save as draft</option>
                   <option value="published">Publish event</option>
                 </select>
                 <div className="flex gap-2">
-                  <button type="submit" disabled={!myPerms.canManageEvents} className="flex-1 rounded-full bg-[#173FBE] py-2.5 text-xs font-extrabold text-white disabled:opacity-40">
+                  <button type="submit" disabled={!myPerms.canManageEvents} className="flex-1 rounded-full bg-[#123B78] py-2.5 text-xs font-extrabold text-white disabled:opacity-40">
                     {eventEditingId ? "Save Changes" : "Save Event"}
                   </button>
-                  {eventEditingId && <button type="button" onClick={resetEventForm} className="rounded-full border border-[#E2E7F0] px-4 py-2 text-xs font-bold">Cancel edit</button>}
+                  {eventEditingId && <button type="button" onClick={resetEventForm} className="rounded-full border border-[#E8EDF5] px-4 py-2 text-xs font-bold">Cancel edit</button>}
                 </div>
               </form>
-              <form onSubmit={handlePublishBulletin} className="rounded-2xl border border-[#E2E7F0] bg-white p-5 space-y-3">
-                <h3 className="font-display text-sm font-extrabold text-[#111318]">Publish Civic Bulletin</h3>
-                <input type="text" required value={evtTitle} onChange={(e) => setEvtTitle(e.target.value)} placeholder="Notice title" className="w-full rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none" />
-                <textarea rows={3} required value={evtSummary} onChange={(e) => setEvtSummary(e.target.value)} placeholder="Notice details" className="w-full rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none" />
-                <input type="text" required value={evtIssuer} onChange={(e) => setEvtIssuer(e.target.value)} placeholder="Issuer" className="w-full rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none" />
-                <select value={evtUrgency} onChange={(e) => setEvtUrgency(e.target.value as "notice" | "advisory" | "urgent")} className="w-full rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none">
+              <form onSubmit={handlePublishBulletin} className="rounded-2xl border border-[#E8EDF5] bg-white p-5 space-y-3">
+                <h3 className="font-display text-sm font-extrabold text-[#17243A]">Publish Civic Bulletin</h3>
+                <input type="text" required value={evtTitle} onChange={(e) => setEvtTitle(e.target.value)} placeholder="Notice title" className="w-full rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs outline-none" />
+                <textarea rows={3} required value={evtSummary} onChange={(e) => setEvtSummary(e.target.value)} placeholder="Notice details" className="w-full rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs outline-none" />
+                <input type="text" required value={evtIssuer} onChange={(e) => setEvtIssuer(e.target.value)} placeholder="Issuer" className="w-full rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs outline-none" />
+                <select value={evtUrgency} onChange={(e) => setEvtUrgency(e.target.value as "notice" | "advisory" | "urgent")} className="w-full rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs outline-none">
                   <option value="notice">Notice</option><option value="advisory">Advisory</option><option value="urgent">Urgent Alert</option>
                 </select>
-                <button type="submit" className="w-full rounded-full bg-[#173FBE] py-2.5 text-xs font-extrabold text-white">Publish Bulletin</button>
+                <button type="submit" className="w-full rounded-full bg-[#123B78] py-2.5 text-xs font-extrabold text-white">Publish Bulletin</button>
               </form>
             </div>
           </div>
@@ -2701,10 +2701,10 @@ export default function PrivatePethriStudioPage() {
                 <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-amber-800">
                   Pre-Launch Sample Transition
                 </p>
-                <h2 className="font-display text-base font-extrabold text-[#111318]">
+                <h2 className="font-display text-base font-extrabold text-[#17243A]">
                   Manage Sample Content Safely
                 </h2>
-                <p className="mt-1 text-xs text-[#5B6472]">
+                <p className="mt-1 text-xs text-[#667085]">
                   Unpublish or remove only records marked <span className="font-mono font-bold">SAMPLE</span>. Real articles, real users, comments, and bookmarks are never modified.
                 </p>
               </div>
@@ -2712,14 +2712,14 @@ export default function PrivatePethriStudioPage() {
                 <button
                   type="button"
                   onClick={() => void handleSampleCleanup("unpublish")}
-                  className="rounded-full border border-[#111318] bg-white px-4 py-2 text-xs font-bold text-[#111318] hover:bg-[#111318] hover:text-white transition-colors"
+                  className="rounded-full border border-[#17243A] bg-white px-4 py-2 text-xs font-bold text-[#17243A] hover:bg-[#17243A] hover:text-white transition-colors"
                 >
                   Unpublish All Sample Content
                 </button>
                 <button
                   type="button"
                   onClick={() => void handleSampleCleanup("delete")}
-                  className="rounded-full bg-[#D94E34] px-4 py-2 text-xs font-bold text-white hover:bg-[#b83b24] transition-colors"
+                  className="rounded-full bg-[#E3131B] px-4 py-2 text-xs font-bold text-white hover:bg-[#b83b24] transition-colors"
                 >
                   Delete Sample-Only Records
                 </button>
@@ -2729,17 +2729,17 @@ export default function PrivatePethriStudioPage() {
             <div className="grid gap-6 lg:grid-cols-12 items-start">
               <form
                 onSubmit={handleSaveBusiness}
-                className="lg:col-span-5 rounded-2xl border border-[#E2E7F0] bg-white p-6 space-y-3"
+                className="lg:col-span-5 rounded-2xl border border-[#E8EDF5] bg-white p-6 space-y-3"
               >
                 <div className="flex items-center justify-between">
-                  <h3 className="font-display text-base font-extrabold text-[#111318]">
+                  <h3 className="font-display text-base font-extrabold text-[#17243A]">
                     {bizEditingId ? "Edit Business Listing" : "Add Directory Listing"}
                   </h3>
                   {bizEditingId && (
                     <button
                       type="button"
                       onClick={() => setBizEditingId(null)}
-                      className="text-xs font-bold text-[#5B6472] underline"
+                      className="text-xs font-bold text-[#667085] underline"
                     >
                       Cancel
                     </button>
@@ -2751,7 +2751,7 @@ export default function PrivatePethriStudioPage() {
                   value={bizName}
                   onChange={(e) => setBizName(e.target.value)}
                   placeholder="Business Name *"
-                  className="w-full rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none"
+                  className="w-full rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs outline-none"
                 />
                 <div className="grid gap-2 sm:grid-cols-2">
                   <input
@@ -2760,12 +2760,12 @@ export default function PrivatePethriStudioPage() {
                     value={bizCategory}
                     onChange={(e) => setBizCategory(e.target.value)}
                     placeholder="Category *"
-                    className="rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none"
+                    className="rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs outline-none"
                   />
                   <select
                     value={bizLocalityId || localities[0]?.id || ""}
                     onChange={(e) => setBizLocalityId(e.target.value)}
-                    className="rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none"
+                    className="rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs outline-none"
                   >
                     {localities.map((l) => (
                       <option key={l.id} value={l.id}>
@@ -2780,7 +2780,7 @@ export default function PrivatePethriStudioPage() {
                   value={bizDescription}
                   onChange={(e) => setBizDescription(e.target.value)}
                   placeholder="Description *"
-                  className="w-full rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none"
+                  className="w-full rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs outline-none"
                 />
                 <input
                   type="text"
@@ -2788,7 +2788,7 @@ export default function PrivatePethriStudioPage() {
                   value={bizAddress}
                   onChange={(e) => setBizAddress(e.target.value)}
                   placeholder="Address *"
-                  className="w-full rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none"
+                  className="w-full rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs outline-none"
                 />
                 <div className="grid gap-2 sm:grid-cols-2">
                   <input
@@ -2796,42 +2796,42 @@ export default function PrivatePethriStudioPage() {
                     value={bizPhone}
                     onChange={(e) => setBizPhone(e.target.value)}
                     placeholder="Phone"
-                    className="rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none"
+                    className="rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs outline-none"
                   />
                   <input
                     type="text"
                     value={bizHours}
                     onChange={(e) => setBizHours(e.target.value)}
                     placeholder="Hours (e.g. 9 AM – 8 PM)"
-                    className="rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs outline-none"
+                    className="rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs outline-none"
                   />
                 </div>
-                <label className="flex items-center gap-2 text-xs font-bold text-[#111318]">
+                <label className="flex items-center gap-2 text-xs font-bold text-[#17243A]">
                   <input
                     type="checkbox"
                     checked={bizVerified}
                     onChange={(e) => setBizVerified(e.target.checked)}
-                    className="accent-[#173FBE]"
+                    className="accent-[#123B78]"
                   />
                   Verified Local Business
                 </label>
                 <button
                   type="submit"
-                  className="w-full rounded-full bg-[#173FBE] py-2.5 text-xs font-extrabold text-white hover:bg-[#315CFF]"
+                  className="w-full rounded-full bg-[#123B78] py-2.5 text-xs font-extrabold text-white hover:bg-[#0E2F60]"
                 >
                   {bizEditingId ? "Update Listing" : "Add Business"}
                 </button>
               </form>
 
-              <div className="lg:col-span-7 rounded-2xl border border-[#E2E7F0] bg-white p-5 space-y-3">
-                <h3 className="font-display text-base font-extrabold text-[#111318]">
+              <div className="lg:col-span-7 rounded-2xl border border-[#E8EDF5] bg-white p-5 space-y-3">
+                <h3 className="font-display text-base font-extrabold text-[#17243A]">
                   Business Directory ({businesses.length})
                 </h3>
                 <div className="max-h-125 space-y-2.5 overflow-y-auto pr-1">
                   {businesses.map((b) => (
                     <div
                       key={b.id}
-                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E2E7F0] p-3 text-xs"
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E8EDF5] p-3 text-xs"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
@@ -2840,16 +2840,16 @@ export default function PrivatePethriStudioPage() {
                               "rounded-full px-2 py-0.5 font-mono text-[9px] font-bold uppercase",
                               b.contentOrigin === "sample"
                                 ? "bg-amber-100 text-amber-800"
-                                : "bg-[#EEF2FF] text-[#173FBE]"
+                                : "bg-[#F4F6FA] text-[#123B78]"
                             )}
                           >
                             {b.contentOrigin === "sample" ? "SAMPLE" : "REAL"}
                           </span>
-                          <span className="font-bold text-[#111318] truncate">
+                          <span className="font-bold text-[#17243A] truncate">
                             {b.name}
                           </span>
                         </div>
-                        <p className="mt-1 text-[11px] text-[#5B6472]">
+                        <p className="mt-1 text-[11px] text-[#667085]">
                           {b.localityName} · {b.category} · {b.address}
                         </p>
                       </div>
@@ -2868,14 +2868,14 @@ export default function PrivatePethriStudioPage() {
                             setBizVerified(b.isVerified);
                             setBizImageUrl(b.imageUrl ?? "/images/photos/pethri-town.jpg");
                           }}
-                          className="rounded-full border border-[#E2E7F0] px-3 py-1 text-[10px] font-bold text-[#111318]"
+                          className="rounded-full border border-[#E8EDF5] px-3 py-1 text-[10px] font-bold text-[#17243A]"
                         >
                           Edit
                         </button>
                         <button
                           type="button"
                           onClick={() => void handleDeleteBusiness(b.id)}
-                          className="rounded-full border border-[#D94E34]/30 px-3 py-1 text-[10px] font-bold text-[#D94E34]"
+                          className="rounded-full border border-[#E3131B]/30 px-3 py-1 text-[10px] font-bold text-[#E3131B]"
                         >
                           Delete
                         </button>
@@ -2888,27 +2888,27 @@ export default function PrivatePethriStudioPage() {
           </div>
         ) : activeTab === "audit" ? (
           <div className="space-y-6">
-            <div className="rounded-2xl border border-[#E2E7F0] bg-white p-6">
-              <div className="flex items-center justify-between pb-3 border-b border-[#E2E7F0]">
+            <div className="rounded-2xl border border-[#E8EDF5] bg-white p-6">
+              <div className="flex items-center justify-between pb-3 border-b border-[#E8EDF5]">
                 <div>
-                  <h2 className="font-display text-base font-extrabold text-[#111318]">
+                  <h2 className="font-display text-base font-extrabold text-[#17243A]">
                     Security &amp; Publishing Audit Trail
                   </h2>
-                  <p className="text-xs text-[#5B6472]">
+                  <p className="text-xs text-[#667085]">
                     Immutable audit records of all editorial operations, staff permission changes, and publishing events.
                   </p>
                 </div>
-                <span className="rounded-full bg-[#EEF2FF] px-3 py-1 font-mono text-[10px] font-extrabold text-[#173FBE]">
+                <span className="rounded-full bg-[#F4F6FA] px-3 py-1 font-mono text-[10px] font-extrabold text-[#123B78]">
                   {auditLogs.length} Records
                 </span>
               </div>
 
               {auditLogs.length === 0 ? (
-                <p className="mt-4 text-xs text-[#5B6472]">
+                <p className="mt-4 text-xs text-[#667085]">
                   No audit log entries recorded yet.
                 </p>
               ) : (
-                <div className="mt-4 divide-y divide-[#E2E7F0]">
+                <div className="mt-4 divide-y divide-[#E8EDF5]">
                   {auditLogs.map((log) => (
                     <div
                       key={log.id}
@@ -2916,19 +2916,19 @@ export default function PrivatePethriStudioPage() {
                     >
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-[10px] font-bold uppercase rounded bg-[#FFFFFF] px-2 py-0.5 text-[#173FBE] border border-[#E2E7F0]">
+                          <span className="font-mono text-[10px] font-bold uppercase rounded bg-[#FFFFFF] px-2 py-0.5 text-[#123B78] border border-[#E8EDF5]">
                             {log.action}
                           </span>
-                          <span className="font-bold text-[#111318]">
+                          <span className="font-bold text-[#17243A]">
                             {log.entityTable} • ID: {String(log.entityId).slice(0, 16)}
                           </span>
                         </div>
-                        <p className="text-[#5B6472] text-[11px]">
+                        <p className="text-[#667085] text-[11px]">
                           {log.summary || JSON.stringify(log.metadata || {})}
                         </p>
                       </div>
                       <div className="text-right shrink-0">
-                        <span className="font-mono text-[10px] text-[#5B6472]">
+                        <span className="font-mono text-[10px] text-[#667085]">
                           <RelativeTime iso={log.createdAt} />
                         </span>
                       </div>
@@ -2938,12 +2938,12 @@ export default function PrivatePethriStudioPage() {
               )}
             </div>
 
-            <div className="rounded-2xl border border-[#E2E7F0] bg-white p-5 space-y-3">
-              <h3 className="font-display text-sm font-extrabold text-[#111318]">
+            <div className="rounded-2xl border border-[#E8EDF5] bg-white p-5 space-y-3">
+              <h3 className="font-display text-sm font-extrabold text-[#17243A]">
                 Editorial Verification &amp; Status History ({moderationLogs.length})
               </h3>
               {moderationLogs.length === 0 ? (
-                <p className="text-xs text-[#5B6472]">
+                <p className="text-xs text-[#667085]">
                   No source verification or publication actions recorded.
                 </p>
               ) : (
@@ -2951,19 +2951,19 @@ export default function PrivatePethriStudioPage() {
                   {moderationLogs.map((entry) => (
                     <div
                       key={String(entry.id)}
-                      className="rounded-xl border border-[#E2E7F0] p-3 text-xs space-y-1"
+                      className="rounded-xl border border-[#E8EDF5] p-3 text-xs space-y-1"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-bold uppercase text-[#173FBE]">
+                        <span className="font-bold uppercase text-[#123B78]">
                           {String(entry.action ?? "editorial action")}
                         </span>
-                        <span className="font-mono text-[10px] text-[#5B6472]">
+                        <span className="font-mono text-[10px] text-[#667085]">
                           {entry.createdAt ? (
                             <RelativeTime iso={String(entry.createdAt)} />
                           ) : null}
                         </span>
                       </div>
-                      <p className="text-[#5B6472]">
+                      <p className="text-[#667085]">
                         Post {String(entry.targetId ?? "")} · actor{" "}
                         {String(entry.moderatorRole ?? "staff")} ·{" "}
                         {String(entry.previousStatus ?? "—")} →{" "}
@@ -2974,13 +2974,13 @@ export default function PrivatePethriStudioPage() {
                           href={entry.sourceUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="break-all font-semibold text-[#315CFF] underline"
+                          className="break-all font-semibold text-[#0E2F60] underline"
                         >
                           {entry.sourceUrl}
                         </a>
                       )}
                       {typeof entry.evidenceNote === "string" && (
-                        <p className="text-[#5B6472]">{entry.evidenceNote}</p>
+                        <p className="text-[#667085]">{entry.evidenceNote}</p>
                       )}
                     </div>
                   ))}
@@ -2989,21 +2989,21 @@ export default function PrivatePethriStudioPage() {
             </div>
 
             <div className="grid gap-6 lg:grid-cols-2">
-              <div className="rounded-2xl border border-[#E2E7F0] bg-white p-5 space-y-3">
-                <h3 className="font-display text-sm font-extrabold text-[#111318]">
+              <div className="rounded-2xl border border-[#E8EDF5] bg-white p-5 space-y-3">
+                <h3 className="font-display text-sm font-extrabold text-[#17243A]">
                   Permission Grant History ({permissionHistory.length})
                 </h3>
                 {permissionHistory.length === 0 ? (
-                  <p className="text-xs text-[#5B6472]">No permission changes recorded.</p>
+                  <p className="text-xs text-[#667085]">No permission changes recorded.</p>
                 ) : (
                   <div className="space-y-2 max-h-72 overflow-y-auto">
                     {permissionHistory.map((ph) => (
                       <div
                         key={ph.id}
-                        className="rounded-xl bg-[#FFFFFF] p-3 border border-[#E2E7F0] text-xs space-y-1"
+                        className="rounded-xl bg-[#FFFFFF] p-3 border border-[#E8EDF5] text-xs space-y-1"
                       >
-                        <p className="font-bold text-[#111318]">{ph.summary}</p>
-                        <p className="text-[10px] text-[#5B6472] font-mono">
+                        <p className="font-bold text-[#17243A]">{ph.summary}</p>
+                        <p className="text-[10px] text-[#667085] font-mono">
                           <RelativeTime iso={ph.createdAt} />
                         </p>
                       </div>
@@ -3012,24 +3012,24 @@ export default function PrivatePethriStudioPage() {
                 )}
               </div>
 
-              <div className="rounded-2xl border border-[#E2E7F0] bg-white p-5 space-y-3">
-                <h3 className="font-display text-sm font-extrabold text-[#111318]">
+              <div className="rounded-2xl border border-[#E8EDF5] bg-white p-5 space-y-3">
+                <h3 className="font-display text-sm font-extrabold text-[#17243A]">
                   Article Revision &amp; Review Logs ({articleRevisions.length})
                 </h3>
                 {articleRevisions.length === 0 ? (
-                  <p className="text-xs text-[#5B6472]">No article revisions recorded yet.</p>
+                  <p className="text-xs text-[#667085]">No article revisions recorded yet.</p>
                 ) : (
                   <div className="space-y-2 max-h-72 overflow-y-auto">
                     {articleRevisions.map((rev) => (
                       <div
                         key={rev.id}
-                        className="rounded-xl bg-[#FFFFFF] p-3 border border-[#E2E7F0] text-xs space-y-1"
+                        className="rounded-xl bg-[#FFFFFF] p-3 border border-[#E8EDF5] text-xs space-y-1"
                       >
-                        <p className="font-bold text-[#111318]">{rev.headline}</p>
-                        <p className="text-[11px] text-[#5B6472]">
+                        <p className="font-bold text-[#17243A]">{rev.headline}</p>
+                        <p className="text-[11px] text-[#667085]">
                           Rev #{rev.revisionNumber} • Status: {rev.moderationStatus} • Tier: {rev.verificationTier}
                         </p>
-                        <p className="text-[10px] text-[#5B6472] font-mono">
+                        <p className="text-[10px] text-[#667085] font-mono">
                           <RelativeTime iso={rev.createdAt} />
                         </p>
                       </div>
@@ -3043,10 +3043,10 @@ export default function PrivatePethriStudioPage() {
           <div className="space-y-4">
             <section className="space-y-3">
               <div>
-                <h2 className="font-display text-base font-extrabold text-[#111318]">
+                <h2 className="font-display text-base font-extrabold text-[#17243A]">
                   Private Civic Reports ({civicReports.length})
                 </h2>
-                <p className="text-xs text-[#5B6472]">
+                <p className="text-xs text-[#667085]">
                   Reports are private. “Verified” means checked by Pethri; “Forwarded” does not imply official acknowledgement.
                 </p>
               </div>
@@ -3063,26 +3063,26 @@ export default function PrivatePethriStudioPage() {
                   };
                   const next = nextStatus[report.status];
                   return (
-                  <article key={report.id} className="rounded-2xl border border-[#E2E7F0] bg-white p-5 space-y-3">
+                  <article key={report.id} className="rounded-2xl border border-[#E8EDF5] bg-white p-5 space-y-3">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
-                        <p className="text-[10px] font-bold uppercase text-[#173FBE]">{report.localityName}</p>
-                        <h3 className="mt-1 text-sm font-extrabold text-[#111318]">{report.title}</h3>
-                        <p className="mt-1 text-xs leading-relaxed text-[#5B6472]">{report.description}</p>
+                        <p className="text-[10px] font-bold uppercase text-[#123B78]">{report.localityName}</p>
+                        <h3 className="mt-1 text-sm font-extrabold text-[#17243A]">{report.title}</h3>
+                        <p className="mt-1 text-xs leading-relaxed text-[#667085]">{report.description}</p>
                       </div>
-                      <span className="rounded-full bg-[#EEF2FF] px-3 py-1 text-[10px] font-extrabold capitalize text-[#173FBE]">{report.status.replaceAll("_", " ")}</span>
+                      <span className="rounded-full bg-[#F4F6FA] px-3 py-1 text-[10px] font-extrabold capitalize text-[#123B78]">{report.status.replaceAll("_", " ")}</span>
                     </div>
-                    {report.isPublicVerified && <p className="text-xs font-bold text-[#173FBE]">Pethri editorial verification recorded.</p>}
-                    {report.officialAcknowledgedAt && <p className="text-xs font-bold text-[#173FBE]">Official acknowledgement confirmed by {report.authorityName}.</p>}
+                    {report.isPublicVerified && <p className="text-xs font-bold text-[#123B78]">Pethri editorial verification recorded.</p>}
+                    {report.officialAcknowledgedAt && <p className="text-xs font-bold text-[#123B78]">Official acknowledgement confirmed by {report.authorityName}.</p>}
                     {report.attachments.map((attachment) => (
-                      <a key={attachment.id} href={attachment.url} target="_blank" rel="noreferrer" className="mr-2 inline-flex rounded-full border border-[#E2E7F0] px-3 py-1 text-[10px] font-bold text-[#173FBE] hover:border-[#315CFF]">{attachment.fileName}</a>
+                      <a key={attachment.id} href={attachment.url} target="_blank" rel="noreferrer" className="mr-2 inline-flex rounded-full border border-[#E8EDF5] px-3 py-1 text-[10px] font-bold text-[#123B78] hover:border-[#0E2F60]">{attachment.fileName}</a>
                     ))}
-                    <label className="block text-[11px] font-bold text-[#5B6472]">
+                    <label className="block text-[11px] font-bold text-[#667085]">
                       Assigned reporter
                       <select
                         value={assignmentByReport[report.id] ?? report.assignedTo ?? ""}
                         onChange={(event) => setAssignmentByReport((previous) => ({ ...previous, [report.id]: event.target.value }))}
-                        className="mt-1 w-full rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs"
+                        className="mt-1 w-full rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs"
                       >
                         <option value="">Unassigned</option>
                         {profiles.filter((profile) => ["correspondent", "journalist", "editor", "admin"].includes(profile.role) && !profile.isSuspended).map((profile) => (
@@ -3095,31 +3095,31 @@ export default function PrivatePethriStudioPage() {
                       value={notesByPost[report.id] ?? report.resolutionNotes ?? ""}
                       onChange={(event) => setNotesByPost((previous) => ({ ...previous, [report.id]: event.target.value }))}
                       placeholder="Private status update / resolution note"
-                      className="w-full rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs"
+                      className="w-full rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs"
                     />
                     <div className="grid gap-2 sm:grid-cols-2">
                       <input
                         value={authorityByReport[report.id] ?? ""}
                         onChange={(event) => setAuthorityByReport((previous) => ({ ...previous, [report.id]: event.target.value }))}
                         placeholder="Authority name (only after confirmed response)"
-                        className="rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs"
+                        className="rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs"
                       />
                       <input
                         value={referenceByReport[report.id] ?? ""}
                         onChange={(event) => setReferenceByReport((previous) => ({ ...previous, [report.id]: event.target.value }))}
                         placeholder="Official confirmation reference"
-                        className="rounded-xl border border-[#E2E7F0] px-3 py-2 text-xs"
+                        className="rounded-xl border border-[#E8EDF5] px-3 py-2 text-xs"
                       />
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {next && (
-                        <button type="button" onClick={() => handleCivicStatus(report.id, next)} className="rounded-full border border-[#E2E7F0] px-3 py-1.5 text-[10px] font-bold capitalize text-[#173FBE] hover:border-[#315CFF]">
+                        <button type="button" onClick={() => handleCivicStatus(report.id, next)} className="rounded-full border border-[#E8EDF5] px-3 py-1.5 text-[10px] font-bold capitalize text-[#123B78] hover:border-[#0E2F60]">
                           Move to {next.replaceAll("_", " ")}
                         </button>
                       )}
                     </div>
                     {report.history.length > 0 && (
-                      <p className="text-[10px] text-[#5B6472]">
+                      <p className="text-[10px] text-[#667085]">
                         Latest update: {new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(report.history[report.history.length - 1].created_at))}
                       </p>
                     )}
@@ -3127,20 +3127,20 @@ export default function PrivatePethriStudioPage() {
                 );
               })
               ) : (
-                <div className="rounded-2xl border border-[#E2E7F0] bg-white p-4 text-xs text-[#5B6472]">
+                <div className="rounded-2xl border border-[#E8EDF5] bg-white p-4 text-xs text-[#667085]">
                   Civic report review permission has not been granted to your account.
                 </div>
               )}
             </section>
             {reports.length === 0 ? (
-              <div className="rounded-2xl border border-[#E2E7F0] bg-white p-10 text-center text-sm text-[#5B6472]">
+              <div className="rounded-2xl border border-[#E8EDF5] bg-white p-10 text-center text-sm text-[#667085]">
                 No civic or user flags open.
               </div>
             ) : (
               reports.map((rep) => (
                 <div
                   key={rep.id}
-                  className="rounded-2xl border border-[#E2E7F0] bg-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  className="rounded-2xl border border-[#E8EDF5] bg-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
@@ -3148,39 +3148,39 @@ export default function PrivatePethriStudioPage() {
                         className={cn(
                           "rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase",
                           rep.status === "open"
-                            ? "bg-[#315CFF] text-white"
-                            : "bg-[#EEF2FF] text-[#173FBE]"
+                            ? "bg-[#0E2F60] text-white"
+                            : "bg-[#F4F6FA] text-[#123B78]"
                         )}
                       >
                         {rep.status}
                       </span>
-                      <span className="text-xs font-bold text-[#111318]">
+                      <span className="text-xs font-bold text-[#17243A]">
                         {rep.reason}
                       </span>
-                      <span className="text-[11px] text-[#5B6472]">
+                      <span className="text-[11px] text-[#667085]">
                         by @{rep.reporterUsername} •{" "}
                         <RelativeTime iso={rep.createdAt} />
                       </span>
                     </div>
-                    <p className="text-sm font-bold text-[#111318]">
+                    <p className="text-sm font-bold text-[#17243A]">
                       {rep.postHeadline}
                     </p>
                     {rep.details && (
-                      <p className="text-xs text-[#5B6472]">{rep.details}</p>
+                      <p className="text-xs text-[#667085]">{rep.details}</p>
                     )}
                   </div>
                   <div className="flex shrink-0 gap-2">
                     <button
                       type="button"
                       onClick={() => handleResolveReport(rep.id, "resolved")}
-                      className="rounded-full bg-[#173FBE] px-4 py-1.5 text-xs font-bold text-white"
+                      className="rounded-full bg-[#123B78] px-4 py-1.5 text-xs font-bold text-white"
                     >
                       Resolve
                     </button>
                     <button
                       type="button"
                       onClick={() => handleResolveReport(rep.id, "dismissed")}
-                      className="rounded-full border border-[#E2E7F0] px-4 py-1.5 text-xs font-bold text-[#111318]"
+                      className="rounded-full border border-[#E8EDF5] px-4 py-1.5 text-xs font-bold text-[#17243A]"
                     >
                       Dismiss
                     </button>
@@ -3192,11 +3192,11 @@ export default function PrivatePethriStudioPage() {
         ) : activeTab === "comments" ? (
           <div className="space-y-3">
             {commentsLoading ? (
-              <div className="rounded-2xl border border-[#E2E7F0] bg-white p-10 text-center text-sm text-[#5B6472]">
+              <div className="rounded-2xl border border-[#E8EDF5] bg-white p-10 text-center text-sm text-[#667085]">
                 Loading comments…
               </div>
             ) : allComments.length === 0 ? (
-              <div className="rounded-2xl border border-[#E2E7F0] bg-white p-10 text-center text-sm text-[#5B6472]">
+              <div className="rounded-2xl border border-[#E8EDF5] bg-white p-10 text-center text-sm text-[#667085]">
                 No reader comments to moderate.
               </div>
             ) : (
@@ -3209,18 +3209,18 @@ export default function PrivatePethriStudioPage() {
                       "rounded-2xl border p-4 flex flex-wrap items-center justify-between gap-4",
                       isHidden
                         ? "border-amber-200 bg-amber-50/50 opacity-75"
-                        : "border-[#E2E7F0] bg-white"
+                        : "border-[#E8EDF5] bg-white"
                     )}
                   >
                     <div className="space-y-1 max-w-2xl">
-                      <p className="text-[10px] font-bold uppercase text-[#5B6472]">
+                      <p className="text-[10px] font-bold uppercase text-[#667085]">
                         On: {c.postHeadline}
                       </p>
-                      <p className="text-xs font-bold text-[#111318]">
+                      <p className="text-xs font-bold text-[#17243A]">
                         {c.authorName} (@{c.authorUsername}) •{" "}
                         <RelativeTime iso={c.createdAt} />
                       </p>
-                      <p className="text-sm text-[#111318]/85">{c.content}</p>
+                      <p className="text-sm text-[#17243A]/85">{c.content}</p>
                     </div>
                     <button
                       type="button"
@@ -3228,8 +3228,8 @@ export default function PrivatePethriStudioPage() {
                       className={cn(
                         "rounded-full px-4 py-1.5 text-xs font-bold",
                         isHidden
-                          ? "bg-[#EEF2FF] text-[#173FBE]"
-                          : "bg-[#173FBE] text-white"
+                          ? "bg-[#F4F6FA] text-[#123B78]"
+                          : "bg-[#123B78] text-white"
                       )}
                     >
                       {isHidden ? "Restore Comment" : "Hide Comment"}
@@ -3243,8 +3243,8 @@ export default function PrivatePethriStudioPage() {
           /* Staff & Permission Management (Website Manager full control) */
           <div className="space-y-4">
             {!isManager && (
-              <div className="rounded-2xl border border-[#E2E7F0] bg-[#FFFFFF] p-4 flex items-center justify-between gap-4">
-                <div className="flex items-center gap-2 text-xs font-semibold text-[#111318]">
+              <div className="rounded-2xl border border-[#E8EDF5] bg-[#FFFFFF] p-4 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#17243A]">
                   <ShieldAlert className="h-4 w-4" />
                   <span>
                     Only the <strong>Website Manager</strong> can grant or
@@ -3275,7 +3275,7 @@ export default function PrivatePethriStudioPage() {
                 return (
                   <div
                     key={prof.id}
-                    className="rounded-2xl border border-[#E2E7F0] bg-white p-5 space-y-3"
+                    className="rounded-2xl border border-[#E8EDF5] bg-white p-5 space-y-3"
                   >
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3">
@@ -3285,22 +3285,22 @@ export default function PrivatePethriStudioPage() {
                           className="h-11 w-11 rounded-full object-cover"
                         />
                         <div>
-                          <p className="text-sm font-bold text-[#111318]">
+                          <p className="text-sm font-bold text-[#17243A]">
                             {prof.fullName}
                           </p>
-                          <p className="text-xs text-[#5B6472]">
+                          <p className="text-xs text-[#667085]">
                             @{prof.username} • {prof.homeLocalityName}
                           </p>
                         </div>
                       </div>
-                      <span className="rounded-full bg-[#EEF2FF] px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-[#111318]">
+                      <span className="rounded-full bg-[#F4F6FA] px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-[#17243A]">
                         {getStudioRoleLabel(prof.role)}
                       </span>
                     </div>
 
-                    <div className="border-t border-[#E2E7F0] pt-3 space-y-2.5">
+                    <div className="border-t border-[#E8EDF5] pt-3 space-y-2.5">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-[#5B6472]">
+                        <span className="text-xs font-bold text-[#667085]">
                           Assigned Role
                         </span>
                         <select
@@ -3313,7 +3313,7 @@ export default function PrivatePethriStudioPage() {
                               e.target.value as UserRole
                             )
                           }
-                          className="rounded-lg border border-[#E2E7F0] bg-[#FFFFFF] px-2.5 py-1 text-xs font-bold outline-none disabled:opacity-50"
+                          className="rounded-lg border border-[#E8EDF5] bg-[#FFFFFF] px-2.5 py-1 text-xs font-bold outline-none disabled:opacity-50"
                         >
                           <option value="citizen">Public Member</option>
                           <option value="correspondent">
@@ -3333,7 +3333,7 @@ export default function PrivatePethriStudioPage() {
                         className={cn(
                           "rounded-full px-3 py-1.5 text-[10px] font-bold disabled:opacity-40",
                           prof.isSuspended
-                            ? "bg-[#EEF2FF] text-[#173FBE]"
+                            ? "bg-[#F4F6FA] text-[#123B78]"
                             : "border border-red-200 bg-red-50 text-red-700"
                         )}
                       >
@@ -3387,8 +3387,8 @@ export default function PrivatePethriStudioPage() {
                             className={cn(
                               "rounded-full px-3 py-1 text-[10px] font-bold transition-colors disabled:opacity-40",
                               perms[perm.key]
-                                ? "bg-[#173FBE] text-white"
-                                : "bg-[#FFFFFF] text-[#5B6472] border border-[#E2E7F0]"
+                                ? "bg-[#123B78] text-white"
+                                : "bg-[#FFFFFF] text-[#667085] border border-[#E8EDF5]"
                             )}
                           >
                             {perms[perm.key] ? "✓ " : "+ "}

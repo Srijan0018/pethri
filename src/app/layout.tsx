@@ -85,7 +85,7 @@ export default function RootLayout({
       lang="en"
       className={`${jakarta.variable} ${kannada.variable} ${syne.variable} ${instrument.variable} ${jetbrains.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-white text-[#111318]">
+      <body className="min-h-full flex flex-col bg-white text-[#17243A]">
         <Suspense fallback={<div className="min-h-screen bg-[#FFFFFF]" />}>
           <PethriProvider>
             <AppShell>{children}</AppShell>

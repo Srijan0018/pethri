@@ -1,16 +1,27 @@
 @import "tailwindcss";
 
 :root {
-  --pethri-linen: #ffffff;
-  --pethri-surface: #ffffff;
-  --pethri-basalt: #111318;
-  --pethri-primary: #173fbe;
-  --pethri-blue: #315cff;
-  --pethri-pebble: #e2e7f0;
-  --pethri-terracotta: #d94e34;
-  --pethri-sage: #eef2ff;
-  --pethri-muted: #5b6472;
-  --pethri-champagne: #c5a572;
+  --pethri-white: #ffffff;
+  --pethri-navy: #123b78;
+  --pethri-red: #e3131b;
+  --pethri-cool-mist: #f4f6fa;
+  --pethri-soft-blue-grey: #e8edf5;
+  --pethri-deep-ink: #17243a;
+  --pethri-muted-slate: #667085;
+  --pethri-success: #16845b;
+  --pethri-sea-glass: #e8f5f5;
+  --pethri-coastal-sand: #f8f1e6;
+  --pethri-coral-tint: #fff0ee;
+  --pethri-linen: var(--pethri-white);
+  --pethri-surface: var(--pethri-white);
+  --pethri-basalt: var(--pethri-deep-ink);
+  --pethri-primary: var(--pethri-navy);
+  --pethri-blue: var(--pethri-navy);
+  --pethri-pebble: var(--pethri-soft-blue-grey);
+  --pethri-terracotta: var(--pethri-red);
+  --pethri-sage: var(--pethri-cool-mist);
+  --pethri-muted: var(--pethri-muted-slate);
+  --pethri-champagne: var(--pethri-red);
 }
 
 @theme inline {
@@ -18,6 +29,16 @@
   --font-display: var(--font-syne), var(--font-kannada), ui-sans-serif, system-ui, sans-serif;
   --font-editorial: var(--font-instrument), var(--font-kannada), Georgia, serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --color-brand-navy: var(--pethri-navy);
+  --color-brand-red: var(--pethri-red);
+  --color-cool-mist: var(--pethri-cool-mist);
+  --color-soft-blue-grey: var(--pethri-soft-blue-grey);
+  --color-deep-ink: var(--pethri-deep-ink);
+  --color-muted-slate: var(--pethri-muted-slate);
+  --color-brand-success: var(--pethri-success);
+  --color-sea-glass: var(--pethri-sea-glass);
+  --color-coastal-sand: var(--pethri-coastal-sand);
+  --color-coral-tint: var(--pethri-coral-tint);
 }
 
 html {
@@ -31,41 +52,120 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--pethri-red);
+  outline-offset: 3px;
+}
+
+:where(
+  a[href]:not([aria-disabled="true"]),
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  .pethri-card
+) {
+  transform-origin: center;
+  transition: scale 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(
+    a[href]:not([aria-disabled="true"]),
+    button:not(:disabled),
+    [role="button"]:not([aria-disabled="true"]),
+    .pethri-card
+  ):active {
+    scale: 1.035;
+  }
+
+  :where(
+    a[href]:not([aria-disabled="true"]),
+    button:not(:disabled),
+    [role="button"]:not([aria-disabled="true"]),
+    .pethri-card
+  ):focus-visible {
+    scale: 1.025;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :where(
+    a[href]:not([aria-disabled="true"]),
+    button:not(:disabled),
+    [role="button"]:not([aria-disabled="true"]),
+    .pethri-card
+  ):hover {
+    scale: 1.025;
+  }
+}
+
+.pethri-card {
+  border: 1px solid var(--pethri-soft-blue-grey);
+  border-radius: 1rem;
+  background: var(--pethri-white);
+  box-shadow: 0 12px 32px -28px rgb(23 36 58 / 28%);
+}
+
+.pethri-button-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  border-radius: 9999px;
+  background: var(--pethri-navy);
+  padding: 0.625rem 1.25rem;
+  color: var(--pethri-white);
+  font-weight: 700;
+  transition:
+    background-color 160ms ease,
+    transform 160ms ease;
+}
+
+.pethri-button-primary:hover {
+  background: #0e2f60;
+}
+
+.pethri-box-gradient {
+  background: var(--pethri-navy);
+}
+
 .bg-linen-dots {
-  background-image: radial-gradient(rgba(49, 92, 255, 0.08) 1px, transparent 1px);
+  background-image: radial-gradient(rgb(18 59 120 / 5%) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 
 .bg-primary-grid {
   background-image:
-    linear-gradient(to right, rgba(238, 242, 255, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(238, 242, 255, 0.08) 1px, transparent 1px);
+    linear-gradient(to right, rgb(18 59 120 / 4%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(18 59 120 / 4%) 1px, transparent 1px);
   background-size: 40px 40px;
 }
 
 .bg-ink-grid {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    linear-gradient(to right, rgb(18 59 120 / 4%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(18 59 120 / 4%) 1px, transparent 1px);
   background-size: 44px 44px;
 }
 
 .electric-glow {
   box-shadow:
-    0 0 0 1px rgba(49, 92, 255, 0.25),
-    0 8px 24px -8px rgba(49, 92, 255, 0.32);
+    0 0 0 1px rgb(18 59 120 / 16%),
+    0 8px 24px -8px rgb(18 59 120 / 18%);
 }
 
 .electric-ring:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(49, 92, 255, 0.28);
-  border-color: var(--pethri-blue);
-}
-
-.pethri-box-gradient {
-  background:
-    radial-gradient(circle at 85% 90%, rgba(49, 92, 255, 0.55) 0%, transparent 55%),
-    linear-gradient(180deg, #0b1f66 0%, #173fbe 54%, #2b56eb 100%);
+  outline: 2px solid var(--pethri-red);
+  outline-offset: 2px;
+  border-color: var(--pethri-red);
 }
 
 .editorial-dropcap::first-letter {
@@ -78,12 +178,37 @@ body {
   color: var(--pethri-primary);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 @keyframes pethri-marquee {
   0% {
     transform: translateX(0%);
   }
   100% {
     transform: translateX(-50%);
+  }
+}
+
+.pethri-drift {
+  animation: pethri-drift 9s ease-in-out infinite;
+}
+
+@keyframes pethri-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
   }
 }
 

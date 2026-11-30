@@ -88,14 +88,14 @@ export function MomentLightbox({
       aria-label="Pethri Moment viewer"
       ref={dialogRef}
       tabIndex={-1}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#111318]/92 p-3 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#17243A]/92 p-3 backdrop-blur-xs"
     >
       <button
         type="button"
         ref={closeButtonRef}
         onClick={onClose}
         aria-label="Close moment viewer"
-        className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white hover:bg-[#315CFF] transition-colors"
+        className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white hover:bg-[#0E2F60] transition-colors"
       >
         <X className="h-5 w-5" />
       </button>
@@ -104,7 +104,7 @@ export function MomentLightbox({
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.96 }}
-        className="relative flex w-full max-w-md flex-col overflow-hidden rounded-2xl bg-[#111318] text-white shadow-2xl ring-1 ring-white/15 h-[84vh] max-h-190"
+        className="relative flex w-full max-w-md flex-col overflow-hidden rounded-2xl bg-[#17243A] text-white shadow-2xl ring-1 ring-white/15 h-[84vh] max-h-190"
       >
         {/* Story Progress Bars */}
         <div className="flex gap-1.5 px-3 pt-3 z-10">
@@ -119,7 +119,7 @@ export function MomentLightbox({
               <div
                 className={cn(
                   "h-full rounded-full transition-all",
-                  idx <= index ? "w-full bg-[#315CFF]" : "w-0"
+                  idx <= index ? "w-full bg-[#0E2F60]" : "w-0"
                 )}
               />
             </button>
@@ -135,14 +135,14 @@ export function MomentLightbox({
               width={36}
               height={36}
               unoptimized={!isLocalImageSrc(current.author.avatarUrl)}
-              className="h-9 w-9 rounded-full object-cover ring-2 ring-[#315CFF]"
+              className="h-9 w-9 rounded-full object-cover ring-2 ring-[#0E2F60]"
             />
             <div className="min-w-0">
               <p className="text-xs font-bold truncate">
                 {current.author.fullName}
               </p>
-              <p className="flex items-center gap-1 text-[11px] text-[#EEF2FF]">
-                <MapPin className="h-3 w-3 text-[#315CFF]" />
+              <p className="flex items-center gap-1 text-[11px] text-[#F4F6FA]">
+                <MapPin className="h-3 w-3 text-[#0E2F60]" />
                 {current.localityName} • <RelativeTime iso={current.createdAt} />
               </p>
             </div>
@@ -202,7 +202,7 @@ export function MomentLightbox({
               type="button"
               aria-label="Previous moment"
               onClick={() => setIndex((i) => i - 1)}
-              className="absolute left-2 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white hover:bg-[#315CFF] transition-colors"
+              className="absolute left-2 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white hover:bg-[#0E2F60] transition-colors"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -212,7 +212,7 @@ export function MomentLightbox({
               type="button"
               aria-label="Next moment"
               onClick={() => setIndex((i) => i + 1)}
-              className="absolute right-2 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white hover:bg-[#315CFF] transition-colors"
+              className="absolute right-2 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white hover:bg-[#0E2F60] transition-colors"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
@@ -231,12 +231,12 @@ export function MomentLightbox({
                 <button
                   type="button"
                   onClick={() => onLike?.(current.id)}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-xs font-bold text-white hover:bg-[#315CFF] transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-xs font-bold text-white hover:bg-[#0E2F60] transition-colors"
                 >
                   <Heart
                     className={cn(
                       "h-4 w-4",
-                      current.likedByMe && "fill-[#315CFF] text-[#315CFF]"
+                      current.likedByMe && "fill-[#0E2F60] text-[#0E2F60]"
                     )}
                   />
                   <span>{current.likesCount}</span>
@@ -244,13 +244,13 @@ export function MomentLightbox({
                 <Link
                   href={`/article/${current.id}`}
                   onClick={onClose}
-                  className="inline-flex items-center gap-1 rounded-full bg-[#173FBE] px-3.5 py-1.5 text-xs font-extrabold text-white hover:bg-[#315CFF] transition-colors"
+                  className="inline-flex items-center gap-1 rounded-full bg-[#123B78] px-3.5 py-1.5 text-xs font-extrabold text-white hover:bg-[#0E2F60] transition-colors"
                 >
                   <Share2 className="h-3.5 w-3.5" />
                   <span>Read Full Article</span>
                 </Link>
               </div>
-              <span className="text-[10px] font-mono text-[#EEF2FF]">
+              <span className="text-[10px] font-mono text-[#F4F6FA]">
                 {index + 1} / {moments.length}
               </span>
             </div>

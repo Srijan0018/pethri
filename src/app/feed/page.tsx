@@ -189,8 +189,8 @@ function FeedContent() {
       <div className="grid gap-6 lg:grid-cols-12 items-start">
         {/* LEFT RAIL */}
         <aside className="hidden lg:block lg:col-span-3 sticky top-20 space-y-4">
-          <div className="rounded-2xl border border-[#E2E7F0] bg-white p-4">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#173FBE]">
+          <div className="rounded-2xl border border-[#E8EDF5] bg-white p-4">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#123B78]">
               Editorial Desk Filter
             </p>
             <div className="mt-2.5 space-y-1">
@@ -209,21 +209,21 @@ function FeedContent() {
                   className={cn(
                     "flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-bold transition-colors",
                     sourceKind === src.id
-                      ? "bg-[#173FBE] text-white"
-                      : "text-[#111318] hover:bg-[#EEF2FF]"
+                      ? "bg-[#123B78] text-white"
+                      : "text-[#17243A] hover:bg-[#F4F6FA]"
                   )}
                 >
                   <span>{src.label}</span>
                   {sourceKind === src.id && (
-                    <span className="h-2 w-2 rounded-full bg-[#315CFF]" />
+                    <span className="h-2 w-2 rounded-full bg-[#0E2F60]" />
                   )}
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#E2E7F0] bg-white p-4">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#173FBE]">
+          <div className="rounded-2xl border border-[#E8EDF5] bg-white p-4">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#123B78]">
               Filter by Beat
             </p>
             <div className="mt-2.5 space-y-1">
@@ -233,8 +233,8 @@ function FeedContent() {
                 className={cn(
                   "flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-bold transition-colors",
                   category === "all"
-                    ? "bg-[#173FBE] text-white"
-                    : "text-[#111318] hover:bg-[#EEF2FF]"
+                    ? "bg-[#123B78] text-white"
+                    : "text-[#17243A] hover:bg-[#F4F6FA]"
                 )}
               >
                 <span>All Beats</span>
@@ -247,8 +247,8 @@ function FeedContent() {
                   className={cn(
                     "flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold transition-colors",
                     category === cat
-                      ? "bg-[#EEF2FF] text-[#173FBE] font-bold"
-                      : "text-[#5B6472] hover:bg-[#FFFFFF] hover:text-[#111318]"
+                      ? "bg-[#F4F6FA] text-[#123B78] font-bold"
+                      : "text-[#667085] hover:bg-[#FFFFFF] hover:text-[#17243A]"
                   )}
                 >
                   <span>
@@ -261,8 +261,8 @@ function FeedContent() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#E2E7F0] bg-white p-4">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#173FBE]">
+          <div className="rounded-2xl border border-[#E8EDF5] bg-white p-4">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#123B78]">
               Verification Tier
             </p>
             <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -275,8 +275,8 @@ function FeedContent() {
                     className={cn(
                       "rounded-full px-3 py-1 text-[11px] font-bold capitalize border transition-colors",
                       verification === tier
-                        ? "bg-[#315CFF] border-[#315CFF] text-white"
-                        : "bg-[#FFFFFF] border-[#E2E7F0] text-[#111318] hover:border-[#315CFF]"
+                        ? "bg-[#0E2F60] border-[#0E2F60] text-white"
+                        : "bg-[#FFFFFF] border-[#E8EDF5] text-[#17243A] hover:border-[#0E2F60]"
                     )}
                   >
                     {tier === "all" ? "All Tiers" : tier}
@@ -290,14 +290,14 @@ function FeedContent() {
         {/* CENTER STREAM */}
         <section className="lg:col-span-6 space-y-4">
           <div className="space-y-2.5">
-            <div className="flex items-center gap-2 rounded-full border border-[#E2E7F0] bg-white px-4 py-2.5 focus-within:border-[#315CFF] focus-within:ring-2 focus-within:ring-[#315CFF]/15 transition-all">
-              <Search className="h-4 w-4 text-[#5B6472]" />
+            <div className="flex items-center gap-2 rounded-full border border-[#E8EDF5] bg-white px-4 py-2.5 focus-within:border-[#0E2F60] focus-within:ring-2 focus-within:ring-[#0E2F60]/15 transition-all">
+              <Search className="h-4 w-4 text-[#667085]" />
               <input
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={dict.searchPlaceholder}
-                className="flex-1 bg-transparent text-sm text-[#111318] outline-none"
+                className="flex-1 bg-transparent text-sm text-[#17243A] outline-none"
               />
             </div>
 
@@ -317,8 +317,8 @@ function FeedContent() {
                   className={cn(
                     "shrink-0 rounded-full px-3.5 py-1 text-xs font-bold border",
                     sourceKind === src.id
-                      ? "bg-[#173FBE] border-[#173FBE] text-white"
-                      : "bg-white border-[#E2E7F0] text-[#111318]"
+                      ? "bg-[#123B78] border-[#123B78] text-white"
+                      : "bg-white border-[#E8EDF5] text-[#17243A]"
                   )}
                 >
                   {src.label}
@@ -332,22 +332,22 @@ function FeedContent() {
               {[0, 1].map((skeleton) => (
                 <div
                   key={skeleton}
-                  className="h-80 animate-pulse rounded-2xl border border-[#E2E7F0] bg-white p-5"
+                  className="h-80 animate-pulse rounded-2xl border border-[#E8EDF5] bg-white p-5"
                 >
-                  <div className="h-4 w-1/3 rounded bg-[#EEF2FF]" />
-                  <div className="mt-4 h-6 w-3/4 rounded bg-[#EEF2FF]/70" />
+                  <div className="h-4 w-1/3 rounded bg-[#F4F6FA]" />
+                  <div className="mt-4 h-6 w-3/4 rounded bg-[#F4F6FA]/70" />
                   <div className="mt-4 h-44 rounded-xl bg-[#FFFFFF]" />
                 </div>
               ))}
             </div>
           ) : loadError ? (
-            <div role="alert" className="rounded-2xl border border-[#D94E34]/30 bg-white p-5 text-sm text-[#D94E34]">
+            <div role="alert" className="rounded-2xl border border-[#E3131B]/30 bg-white p-5 text-sm text-[#E3131B]">
               {loadError}
             </div>
           ) : posts.length === 0 ? (
-            <div className="rounded-2xl border border-[#E2E7F0] bg-white p-10 text-center">
-              <MapPin className="mx-auto h-10 w-10 text-[#5B6472]/40" />
-              <h3 className="mt-3 font-display text-lg font-bold text-[#111318]">
+            <div className="rounded-2xl border border-[#E8EDF5] bg-white p-10 text-center">
+              <MapPin className="mx-auto h-10 w-10 text-[#667085]/40" />
+              <h3 className="mt-3 font-display text-lg font-bold text-[#17243A]">
                 No published dispatches match these filters
               </h3>
               <div className="mt-4 flex justify-center gap-3">
@@ -360,7 +360,7 @@ function FeedContent() {
                     setVerification("all");
                     setSearch("");
                   }}
-                  className="rounded-full border border-[#E2E7F0] px-4 py-2 text-xs font-bold text-[#173FBE] hover:border-[#315CFF] hover:text-[#315CFF]"
+                  className="rounded-full border border-[#E8EDF5] px-4 py-2 text-xs font-bold text-[#123B78] hover:border-[#0E2F60] hover:text-[#0E2F60]"
                 >
                   Reset Filters
                 </button>
@@ -379,23 +379,23 @@ function FeedContent() {
             </div>
           )}
           {!loading && !loadError && totalPosts > 20 && (
-            <nav aria-label="News pages" className="flex items-center justify-between rounded-2xl border border-[#E2E7F0] bg-white p-3">
+            <nav aria-label="News pages" className="flex items-center justify-between rounded-2xl border border-[#E8EDF5] bg-white p-3">
               <button
                 type="button"
                 disabled={offset === 0}
                 onClick={() => setOffset((current) => Math.max(0, current - 20))}
-                className="rounded-full border border-[#E2E7F0] px-4 py-2 text-xs font-bold text-[#173FBE] disabled:opacity-40"
+                className="rounded-full border border-[#E8EDF5] px-4 py-2 text-xs font-bold text-[#123B78] disabled:opacity-40"
               >
                 Newer
               </button>
-              <span className="text-xs text-[#5B6472]">
+              <span className="text-xs text-[#667085]">
                 {offset + 1}–{Math.min(offset + posts.length, totalPosts)} of {totalPosts}
               </span>
               <button
                 type="button"
                 disabled={offset + 20 >= totalPosts}
                 onClick={() => setOffset((current) => current + 20)}
-                className="rounded-full border border-[#E2E7F0] px-4 py-2 text-xs font-bold text-[#173FBE] disabled:opacity-40"
+                className="rounded-full border border-[#E8EDF5] px-4 py-2 text-xs font-bold text-[#123B78] disabled:opacity-40"
               >
                 Older
               </button>
@@ -404,25 +404,25 @@ function FeedContent() {
 
           {/* MOBILE & TABLET DIRECTORY + CIVIC ADVISORIES */}
           <div className="lg:hidden space-y-4 pt-2">
-            <div className="rounded-2xl border border-[#E2E7F0] bg-white p-4 space-y-3">
+            <div className="rounded-2xl border border-[#E8EDF5] bg-white p-4 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#173FBE]">
+                <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#123B78]">
                   <Megaphone className="h-4 w-4" />
                   <span>Civic Advisories</span>
                 </div>
                 <Link
                   href="/directory?tab=announcements"
-                  className="text-[11px] font-bold text-[#315CFF] hover:underline"
+                  className="text-[11px] font-bold text-[#0E2F60] hover:underline"
                 >
                   All Notices →
                 </Link>
               </div>
               {directoryLoading ? (
-                <div className="h-16 animate-pulse rounded-xl bg-[#F8FAFC]" />
+                <div className="h-16 animate-pulse rounded-xl bg-[#F4F6FA]" />
               ) : directoryError ? (
                 <div
                   role="alert"
-                  className="rounded-xl border border-[#D94E34]/30 bg-[#FFF9F7] p-3 text-xs text-[#D94E34] flex items-center justify-between gap-2"
+                  className="rounded-xl border border-[#E3131B]/30 bg-[#FFF5F5] p-3 text-xs text-[#E3131B] flex items-center justify-between gap-2"
                 >
                   <span>{directoryError}</span>
                   <button
@@ -434,7 +434,7 @@ function FeedContent() {
                   </button>
                 </div>
               ) : announcements.length === 0 ? (
-                <p className="text-xs text-[#5B6472]">
+                <p className="text-xs text-[#667085]">
                   No active civic advisories for this locality.
                 </p>
               ) : (
@@ -445,21 +445,21 @@ function FeedContent() {
                       className={cn(
                         "rounded-xl border bg-[#FFFFFF] p-3",
                         ann.urgency === "urgent"
-                          ? "border-[#D94E34]/40"
-                          : "border-[#E2E7F0]"
+                          ? "border-[#E3131B]/40"
+                          : "border-[#E8EDF5]"
                       )}
                     >
                       <span
                         className={cn(
                           "text-[10px] font-bold uppercase",
                           ann.urgency === "urgent"
-                            ? "text-[#D94E34]"
-                            : "text-[#5B6472]"
+                            ? "text-[#E3131B]"
+                            : "text-[#667085]"
                         )}
                       >
                         {ann.localityName} • {ann.urgency}
                       </span>
-                      <p className="mt-0.5 text-xs font-bold text-[#111318]">
+                      <p className="mt-0.5 text-xs font-bold text-[#17243A]">
                         {ann.title}
                       </p>
                     </div>
@@ -468,25 +468,25 @@ function FeedContent() {
               )}
             </div>
 
-            <div className="rounded-2xl border border-[#E2E7F0] pethri-box-gradient p-4 text-white space-y-3">
+            <div className="rounded-2xl border border-[#E8EDF5] bg-white p-4 text-[#17243A] space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#EEF2FF]">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#123B78]">
                   <Store className="h-4 w-4" />
                   <span>Karavali Directory ({businesses.length})</span>
                 </div>
                 <Link
                   href="/directory?tab=businesses"
-                  className="text-xs font-bold text-white underline hover:text-[#EEF2FF]"
+                  className="text-xs font-bold text-[#123B78] underline hover:text-[#E3131B]"
                 >
                   View All →
                 </Link>
               </div>
               {directoryLoading ? (
-                <div className="h-20 animate-pulse rounded-xl bg-white/15" />
+                <div className="h-20 animate-pulse rounded-xl bg-[#E8EDF5]" />
               ) : directoryError ? (
-                <p className="text-xs text-[#EEF2FF]">{directoryError}</p>
+                <p className="text-xs text-[#667085]">{directoryError}</p>
               ) : businesses.length === 0 ? (
-                <p className="text-xs text-[#EEF2FF]/85">
+                <p className="text-xs text-[#667085]">
                   No businesses listed in this locality yet.
                 </p>
               ) : (
@@ -494,15 +494,15 @@ function FeedContent() {
                   {businesses.slice(0, 4).map((biz) => (
                     <div
                       key={biz.id}
-                      className="rounded-xl border border-white/15 bg-white/10 p-3"
+                      className="rounded-xl border border-[#E8EDF5] bg-[#F4F6FA] p-3"
                     >
-                      <p className="text-xs font-extrabold text-white">
+                      <p className="text-xs font-extrabold text-[#17243A]">
                         {biz.name}
                       </p>
-                      <p className="mt-0.5 text-[10px] font-semibold uppercase text-[#EEF2FF]/80">
+                      <p className="mt-0.5 text-[10px] font-semibold uppercase text-[#667085]">
                         {biz.category} · {biz.localityName}
                       </p>
-                      <p className="mt-1 text-[11px] text-[#EEF2FF]/90 line-clamp-2">
+                      <p className="mt-1 text-[11px] text-[#667085] line-clamp-2">
                         {biz.description}
                       </p>
                     </div>
@@ -511,7 +511,7 @@ function FeedContent() {
               )}
               <Link
                 href="/directory?tab=businesses"
-                className="inline-block text-xs font-bold text-white underline hover:text-[#EEF2FF]"
+                className="inline-block text-xs font-bold text-[#123B78] underline hover:text-[#E3131B]"
               >
                 Browse All Businesses →
               </Link>
@@ -521,8 +521,8 @@ function FeedContent() {
 
         {/* RIGHT RAIL */}
         <aside className="hidden lg:block lg:col-span-3 sticky top-20 space-y-4">
-          <div className="rounded-2xl border border-[#E2E7F0] bg-white p-4">
-            <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#173FBE]">
+          <div className="rounded-2xl border border-[#E8EDF5] bg-white p-4">
+            <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#123B78]">
               <Flame className="h-4 w-4" />
               <span>Karavali Localities</span>
             </div>
@@ -540,10 +540,10 @@ function FeedContent() {
                       )
                     }
                     className={cn(
-                      "font-semibold text-left hover:text-[#315CFF] transition-colors",
+                      "font-semibold text-left hover:text-[#0E2F60] transition-colors",
                       activeLocalityId === loc.id
-                        ? "text-[#315CFF] font-extrabold underline"
-                        : "text-[#5B6472]"
+                        ? "text-[#0E2F60] font-extrabold underline"
+                        : "text-[#667085]"
                     )}
                   >
                     {language === "kn" && loc.nameKn ? loc.nameKn : loc.name}
@@ -554,8 +554,8 @@ function FeedContent() {
                     className={cn(
                       "rounded-full px-2.5 py-0.5 text-[10px] font-bold transition-colors border",
                       followedLocalities[loc.id]
-                        ? "bg-[#173FBE] border-[#173FBE] text-white"
-                        : "bg-[#EEF2FF] border-[#E2E7F0] text-[#173FBE] hover:border-[#315CFF]"
+                        ? "bg-[#123B78] border-[#123B78] text-white"
+                        : "bg-[#F4F6FA] border-[#E8EDF5] text-[#123B78] hover:border-[#0E2F60]"
                     )}
                   >
                     {followedLocalities[loc.id]
@@ -568,45 +568,45 @@ function FeedContent() {
           </div>
 
           {/* Private News Tip Intake Box */}
-          <div className="rounded-2xl border border-[#E2E7F0] bg-[#EEF2FF] p-4 space-y-2">
-            <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#173FBE]">
+          <div className="rounded-2xl border border-[#E8EDF5] bg-[#F4F6FA] p-4 space-y-2">
+            <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#123B78]">
               <FileText className="h-4 w-4" />
               <span>Have a Verified Tip?</span>
             </div>
-            <p className="text-[11px] leading-relaxed text-[#5B6472]">
+            <p className="text-[11px] leading-relaxed text-[#667085]">
               News tips and civic reports are reviewed confidentially by our
               newsroom before publication.
             </p>
             <Link
               href="/report"
-              className="inline-block rounded-full bg-[#173FBE] px-4 py-1.5 text-[11px] font-extrabold text-white hover:bg-[#315CFF] transition-colors"
+              className="inline-block rounded-full bg-[#123B78] px-4 py-1.5 text-[11px] font-extrabold text-white hover:bg-[#0E2F60] transition-colors"
             >
               Submit Private Tip →
             </Link>
           </div>
 
-          <div className="rounded-2xl border border-[#E2E7F0] bg-white p-4">
+          <div className="rounded-2xl border border-[#E8EDF5] bg-white p-4">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#173FBE]">
+              <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#123B78]">
                 <Megaphone className="h-4 w-4" />
                 <span>Civic Advisories</span>
               </div>
               <Link
                 href="/directory?tab=announcements"
-                className="text-[10px] font-bold text-[#315CFF] hover:underline"
+                className="text-[10px] font-bold text-[#0E2F60] hover:underline"
               >
                 All →
               </Link>
             </div>
             {directoryLoading ? (
               <div className="mt-3 space-y-2">
-                <div className="h-14 animate-pulse rounded-xl bg-[#F8FAFC]" />
-                <div className="h-14 animate-pulse rounded-xl bg-[#F8FAFC]" />
+                <div className="h-14 animate-pulse rounded-xl bg-[#F4F6FA]" />
+                <div className="h-14 animate-pulse rounded-xl bg-[#F4F6FA]" />
               </div>
             ) : directoryError ? (
               <div
                 role="alert"
-                className="mt-3 rounded-xl border border-[#D94E34]/30 bg-[#FFF9F7] p-3 text-xs text-[#D94E34] space-y-1.5"
+                className="mt-3 rounded-xl border border-[#E3131B]/30 bg-[#FFF5F5] p-3 text-xs text-[#E3131B] space-y-1.5"
               >
                 <p>{directoryError}</p>
                 <button
@@ -618,7 +618,7 @@ function FeedContent() {
                 </button>
               </div>
             ) : announcements.length === 0 ? (
-              <p className="mt-3 text-xs text-[#5B6472]">
+              <p className="mt-3 text-xs text-[#667085]">
                 No active civic advisories in this area.
               </p>
             ) : (
@@ -629,21 +629,21 @@ function FeedContent() {
                     className={cn(
                       "rounded-xl border bg-[#FFFFFF] p-3",
                       ann.urgency === "urgent"
-                        ? "border-[#D94E34]/40"
-                        : "border-[#E2E7F0]"
+                        ? "border-[#E3131B]/40"
+                        : "border-[#E8EDF5]"
                     )}
                   >
                     <span
                       className={cn(
                         "text-[10px] font-bold uppercase",
                         ann.urgency === "urgent"
-                          ? "text-[#D94E34]"
-                          : "text-[#5B6472]"
+                          ? "text-[#E3131B]"
+                          : "text-[#667085]"
                       )}
                     >
                       {ann.localityName} • {ann.urgency}
                     </span>
-                    <p className="mt-0.5 text-xs font-bold text-[#111318]">
+                    <p className="mt-0.5 text-xs font-bold text-[#17243A]">
                       {ann.title}
                     </p>
                   </div>
@@ -652,25 +652,25 @@ function FeedContent() {
             )}
           </div>
 
-          <div className="rounded-2xl border border-[#E2E7F0] pethri-box-gradient p-4 text-white space-y-3">
+          <div className="rounded-2xl border border-[#E8EDF5] bg-white p-4 text-[#17243A] space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#EEF2FF]">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#123B78]">
                 <Store className="h-4 w-4" />
                 <span>Karavali Directory</span>
               </div>
-              <span className="rounded-full bg-white/15 px-2 py-0.5 font-mono text-[10px] font-bold text-white">
+              <span className="rounded-full bg-[#F4F6FA] px-2 py-0.5 font-mono text-[10px] font-bold text-[#667085]">
                 {businesses.length}
               </span>
             </div>
             {directoryLoading ? (
               <div className="space-y-2">
-                <div className="h-16 animate-pulse rounded-xl bg-white/15" />
-                <div className="h-16 animate-pulse rounded-xl bg-white/15" />
+                <div className="h-16 animate-pulse rounded-xl bg-[#E8EDF5]" />
+                <div className="h-16 animate-pulse rounded-xl bg-[#E8EDF5]" />
               </div>
             ) : directoryError ? (
-              <p className="text-xs text-[#EEF2FF]">{directoryError}</p>
+              <p className="text-xs text-[#667085]">{directoryError}</p>
             ) : businesses.length === 0 ? (
-              <p className="text-xs text-[#EEF2FF]/85">
+              <p className="text-xs text-[#667085]">
                 No verified businesses listed in this locality yet.
               </p>
             ) : (
@@ -678,15 +678,15 @@ function FeedContent() {
                 {businesses.slice(0, 3).map((biz) => (
                   <div
                     key={biz.id}
-                    className="rounded-xl border border-white/15 bg-white/10 p-3"
+                    className="rounded-xl border border-[#E8EDF5] bg-[#F4F6FA] p-3"
                   >
-                    <p className="text-xs font-extrabold text-white">
+                    <p className="text-xs font-extrabold text-[#17243A]">
                       {biz.name}
                     </p>
-                    <p className="mt-0.5 text-[10px] font-semibold uppercase text-[#EEF2FF]/80">
+                    <p className="mt-0.5 text-[10px] font-semibold uppercase text-[#667085]">
                       {biz.category} · {biz.localityName}
                     </p>
-                    <p className="mt-1 text-[11px] text-[#EEF2FF]/85 line-clamp-2">
+                    <p className="mt-1 text-[11px] text-[#667085] line-clamp-2">
                       {biz.description}
                     </p>
                   </div>
@@ -695,7 +695,7 @@ function FeedContent() {
             )}
             <Link
               href="/directory?tab=businesses"
-              className="inline-block text-xs font-bold text-white underline hover:text-[#EEF2FF]"
+              className="inline-block text-xs font-bold text-[#123B78] underline hover:text-[#E3131B]"
             >
               View All Businesses ({businesses.length}) →
             </Link>
@@ -711,7 +711,7 @@ export default function FeedPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-3xl px-4 py-12 text-center text-sm text-[#5B6472]">
+        <div className="mx-auto max-w-3xl px-4 py-12 text-center text-sm text-[#667085]">
           Loading Pethri Karavali feed...
         </div>
       }

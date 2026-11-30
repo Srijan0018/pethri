@@ -302,16 +302,16 @@ export default function EditorialDashboardPage() {
     return (
       <div className="mx-auto max-w-2xl px-4 py-12">
         <div className="rounded-2xl border border-amber-200 bg-white p-8 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#173FBE]/10 text-[#111318]">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#123B78]/10 text-[#17243A]">
             <Lock className="h-7 w-7" />
           </div>
-          <h1 className="mt-4 font-display text-2xl font-extrabold text-[#111318]">
+          <h1 className="mt-4 font-display text-2xl font-extrabold text-[#17243A]">
             Authorized Newsroom Access Required
           </h1>
           <p className="mt-2 text-sm text-slate-600">
             You are signed in as{" "}
             <span className="font-bold">{currentUser.fullName}</span> (role:{" "}
-            <span className="font-bold uppercase text-[#D94E34]">
+            <span className="font-bold uppercase text-[#E3131B]">
               {currentUser.role}
             </span>
             ). Only authorized Newsroom Journalists, Editors, and Admins can
@@ -321,13 +321,13 @@ export default function EditorialDashboardPage() {
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
               href="/auth?next=/editorial"
-              className="rounded-full bg-[#173FBE] px-6 py-2.5 text-xs font-extrabold text-white hover:bg-[#315CFF] transition-colors"
+              className="rounded-full bg-[#123B78] px-6 py-2.5 text-xs font-extrabold text-white hover:bg-[#0E2F60] transition-colors"
             >
               Sign In with Staff Account
             </Link>
             <Link
               href="/studio"
-              className="rounded-full border border-[#E2E7F0] bg-white px-6 py-2.5 text-xs font-extrabold text-[#111318] hover:border-[#315CFF] hover:text-[#173FBE] transition-colors"
+              className="rounded-full border border-[#E8EDF5] bg-white px-6 py-2.5 text-xs font-extrabold text-[#17243A] hover:border-[#0E2F60] hover:text-[#123B78] transition-colors"
             >
               Open Pethri Studio
             </Link>
@@ -342,10 +342,10 @@ export default function EditorialDashboardPage() {
     <div className="mx-auto max-w-7xl px-4 py-6 space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-[#D94E34]">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#E3131B]">
             Newsroom Governance &amp; Broadcast Control
           </p>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#111318]">
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#17243A]">
             Pethri Newsroom &amp; Editorial Desk
           </h1>
         </div>
@@ -354,7 +354,7 @@ export default function EditorialDashboardPage() {
             <Clock className="h-3.5 w-3.5" />
             {pendingCount} Pending Review
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-red-100 px-3 py-1 font-bold text-[#D94E34]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-red-100 px-3 py-1 font-bold text-[#E3131B]">
             <Flag className="h-3.5 w-3.5" />
             {openReportsCount} Open Reports
           </span>
@@ -369,7 +369,7 @@ export default function EditorialDashboardPage() {
           className={cn(
             "inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-colors",
             tab === "queue"
-              ? "bg-[#173FBE] text-white"
+              ? "bg-[#123B78] text-white"
               : "bg-white border border-slate-200 text-slate-700"
           )}
         >
@@ -382,7 +382,7 @@ export default function EditorialDashboardPage() {
           className={cn(
             "inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-colors",
             tab === "publish"
-              ? "bg-[#D94E34] text-white"
+              ? "bg-[#E3131B] text-white"
               : "bg-white border border-slate-200 text-slate-700"
           )}
         >
@@ -395,7 +395,7 @@ export default function EditorialDashboardPage() {
           className={cn(
             "inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-colors",
             tab === "reports"
-              ? "bg-[#D94E34] text-white"
+              ? "bg-[#E3131B] text-white"
               : "bg-white border border-slate-200 text-slate-700"
           )}
         >
@@ -408,7 +408,7 @@ export default function EditorialDashboardPage() {
           className={cn(
             "inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-colors",
             tab === "users"
-              ? "bg-[#173FBE] text-white"
+              ? "bg-[#123B78] text-white"
               : "bg-white border border-slate-200 text-slate-700"
           )}
         >
@@ -427,10 +427,10 @@ export default function EditorialDashboardPage() {
             className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-6 space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-lg font-extrabold text-[#111318]">
+              <h2 className="font-display text-lg font-extrabold text-[#17243A]">
                 Official Newsroom &amp; Partner Publisher
               </h2>
-              <span className="rounded-full bg-[#173FBE] px-2.5 py-0.5 text-[10px] font-bold uppercase text-white">
+              <span className="rounded-full bg-[#123B78] px-2.5 py-0.5 text-[10px] font-bold uppercase text-white">
                 {currentUser.role}
               </span>
             </div>
@@ -442,7 +442,7 @@ export default function EditorialDashboardPage() {
                 className={cn(
                   "rounded-full px-4 py-1.5 text-xs font-bold",
                   pubMode === "newsroom"
-                    ? "bg-[#173FBE] text-white"
+                    ? "bg-[#123B78] text-white"
                     : "bg-slate-100 text-slate-700"
                 )}
               >
@@ -479,7 +479,7 @@ export default function EditorialDashboardPage() {
               value={pubHeadline}
               onChange={(e) => setPubHeadline(e.target.value)}
               placeholder="Headline *"
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#173FBE]"
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#123B78]"
             />
 
             <textarea
@@ -488,7 +488,7 @@ export default function EditorialDashboardPage() {
               value={pubBody}
               onChange={(e) => setPubBody(e.target.value)}
               placeholder="Full newsroom report or partner message *"
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#173FBE]"
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#123B78]"
             />
 
             <div className="grid gap-3 sm:grid-cols-2">
@@ -517,12 +517,12 @@ export default function EditorialDashboardPage() {
             </div>
 
             {pubMode === "newsroom" && (
-              <label className="flex items-center gap-2 text-xs font-bold text-[#D94E34] cursor-pointer">
+              <label className="flex items-center gap-2 text-xs font-bold text-[#E3131B] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={pubBreaking}
                   onChange={(e) => setPubBreaking(e.target.checked)}
-                  className="accent-[#D94E34]"
+                  className="accent-[#E3131B]"
                 />
                 Publish as Official Breaking News Alert
               </label>
@@ -530,7 +530,7 @@ export default function EditorialDashboardPage() {
 
             <button
               type="submit"
-              className="rounded-full bg-[#D94E34] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#B81621]"
+              className="rounded-full bg-[#E3131B] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#B81621]"
             >
               {pubMode === "sponsored"
                 ? "Publish Clearly Marked Sponsored Notice"
@@ -539,9 +539,9 @@ export default function EditorialDashboardPage() {
           </form>
 
           {/* Official Live Broadcast Control */}
-          <div className="lg:col-span-5 rounded-2xl border border-slate-200 bg-[#173FBE] p-6 text-white space-y-4">
+          <div className="lg:col-span-5 rounded-2xl border border-[#E8EDF5] bg-white p-6 text-[#17243A] space-y-4">
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-amber-300">
+              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#123B78]">
                 <Radio className="h-4 w-4" />
                 Live Broadcast Control
               </span>
@@ -549,8 +549,8 @@ export default function EditorialDashboardPage() {
                 className={cn(
                   "rounded px-2 py-0.5 text-[10px] font-extrabold uppercase",
                   broadcast?.isLive
-                    ? "bg-[#D94E34] text-white"
-                    : "bg-white/15 text-slate-300"
+                    ? "bg-[#E3131B] text-white"
+                    : "bg-[#F4F6FA] text-[#667085]"
                 )}
               >
                 {broadcast?.isLive ? "ON AIR" : "OFF AIR"}
@@ -561,27 +561,27 @@ export default function EditorialDashboardPage() {
               value={liveTitle}
               onChange={(e) => setLiveTitle(e.target.value)}
               placeholder="Live broadcast title"
-              className="w-full rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs text-white placeholder:text-slate-400 outline-none"
+              className="w-full rounded-xl border border-[#E8EDF5] bg-white px-3 py-2 text-xs text-[#17243A] placeholder:text-[#667085] outline-none focus-visible:border-[#123B78]"
             />
             <textarea
               rows={3}
               value={liveSummary}
               onChange={(e) => setLiveSummary(e.target.value)}
               placeholder="Broadcast briefing summary"
-              className="w-full rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs text-white placeholder:text-slate-400 outline-none"
+              className="w-full rounded-xl border border-[#E8EDF5] bg-white px-3 py-2 text-xs text-[#17243A] placeholder:text-[#667085] outline-none focus-visible:border-[#123B78]"
             />
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => handleToggleBroadcast(true)}
-                className="flex-1 rounded-full bg-[#D94E34] py-2.5 text-xs font-bold text-white hover:bg-[#B81621]"
+                className="flex-1 rounded-full bg-[#E3131B] py-2.5 text-xs font-bold text-white hover:bg-[#B81621]"
               >
                 Go Live Now
               </button>
               <button
                 type="button"
                 onClick={() => handleToggleBroadcast(false)}
-                className="rounded-full border border-white/25 px-4 py-2.5 text-xs font-bold text-white hover:bg-white/10"
+                className="rounded-full border border-[#E8EDF5] px-4 py-2.5 text-xs font-bold text-[#123B78] hover:bg-[#F4F6FA]"
               >
                 End Stream
               </button>
@@ -599,7 +599,7 @@ export default function EditorialDashboardPage() {
                 className={cn(
                   "rounded-full px-3.5 py-1 text-xs font-bold capitalize",
                   statusFilter === s
-                    ? "bg-[#D94E34] text-white"
+                    ? "bg-[#E3131B] text-white"
                     : "bg-white border border-slate-200 text-slate-600"
                 )}
               >
@@ -637,10 +637,10 @@ export default function EditorialDashboardPage() {
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2 text-xs">
-                          <span className="rounded bg-[#173FBE]/10 px-2 py-0.5 text-[10px] font-bold uppercase text-[#111318]">
+                          <span className="rounded bg-[#123B78]/10 px-2 py-0.5 text-[10px] font-bold uppercase text-[#17243A]">
                             {post.sourceKind}
                           </span>
-                          <span className="font-bold text-[#D94E34]">
+                          <span className="font-bold text-[#E3131B]">
                             {post.localityName}
                           </span>
                           <span className="rounded-full bg-slate-100 px-2 py-0.5 font-semibold text-slate-700">
@@ -654,7 +654,7 @@ export default function EditorialDashboardPage() {
                         <VerificationBadge tier={post.verificationTier} />
                       </div>
 
-                      <h2 className="font-editorial text-2xl text-[#111318]">
+                      <h2 className="font-editorial text-2xl text-[#17243A]">
                         {post.headline}
                       </h2>
                       <p className="text-xs leading-relaxed text-slate-600">
@@ -674,7 +674,7 @@ export default function EditorialDashboardPage() {
                             }))
                           }
                           placeholder="Add verification source or editorial note..."
-                          className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-[#173FBE]"
+                          className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-[#123B78]"
                         />
 
                         <div className="flex flex-wrap gap-2">
@@ -692,7 +692,7 @@ export default function EditorialDashboardPage() {
                             onClick={() =>
                               handleReview(post.id, "approved", "reviewed")
                             }
-                            className="inline-flex items-center gap-1 rounded-full bg-[#173FBE] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#08245B]"
+                            className="inline-flex items-center gap-1 rounded-full bg-[#123B78] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#08245B]"
                           >
                             <CheckCircle2 className="h-3.5 w-3.5" />
                             Approve &amp; Mark Reviewed
@@ -717,7 +717,7 @@ export default function EditorialDashboardPage() {
                             onClick={() =>
                               handleReview(post.id, "rejected", "community")
                             }
-                            className="inline-flex items-center gap-1 rounded-full bg-red-50 px-3.5 py-1.5 text-xs font-bold text-[#D94E34] hover:bg-red-100"
+                            className="inline-flex items-center gap-1 rounded-full bg-red-50 px-3.5 py-1.5 text-xs font-bold text-[#E3131B] hover:bg-red-100"
                           >
                             <XCircle className="h-3.5 w-3.5" />
                             Reject
@@ -741,7 +741,7 @@ export default function EditorialDashboardPage() {
                           <button
                             type="button"
                             onClick={() => handleLogCorrection(post.id)}
-                            className="inline-flex items-center gap-1 rounded-xl bg-[#173FBE] px-3 py-1.5 text-xs font-bold text-white"
+                            className="inline-flex items-center gap-1 rounded-xl bg-[#123B78] px-3 py-1.5 text-xs font-bold text-white"
                           >
                             <FileEdit className="h-3.5 w-3.5" />
                             Log Correction
@@ -773,13 +773,13 @@ export default function EditorialDashboardPage() {
                       className={cn(
                         "rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase",
                         rep.status === "open"
-                          ? "bg-[#D94E34] text-white"
+                          ? "bg-[#E3131B] text-white"
                           : "bg-emerald-100 text-emerald-800"
                       )}
                     >
                       {rep.status}
                     </span>
-                    <span className="text-xs font-bold text-[#111318]">
+                    <span className="text-xs font-bold text-[#17243A]">
                       {rep.reason}
                     </span>
                     <span className="text-[11px] text-slate-400">
@@ -829,7 +829,7 @@ export default function EditorialDashboardPage() {
                     className="h-11 w-11 rounded-full object-cover"
                   />
                   <div>
-                    <p className="text-sm font-bold text-[#111318]">
+                    <p className="text-sm font-bold text-[#17243A]">
                       {prof.fullName}
                     </p>
                     <p className="text-xs text-slate-500">
@@ -837,7 +837,7 @@ export default function EditorialDashboardPage() {
                     </p>
                   </div>
                 </div>
-                <span className="rounded-full bg-[#173FBE]/10 px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#111318]">
+                <span className="rounded-full bg-[#123B78]/10 px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#17243A]">
                   {prof.role}
                 </span>
               </div>
@@ -888,8 +888,8 @@ export default function EditorialDashboardPage() {
                     className={cn(
                       "rounded-full px-3 py-1 text-[11px] font-bold",
                       prof.isSuspended
-                        ? "bg-[#D94E34] text-white"
-                        : "bg-red-50 text-[#D94E34]"
+                        ? "bg-[#E3131B] text-white"
+                        : "bg-red-50 text-[#E3131B]"
                     )}
                   >
                     {prof.isSuspended ? "Suspended" : "Suspend"}

@@ -189,10 +189,10 @@ export function ArticleReaderClient() {
       <div className="mx-auto max-w-4xl px-4 py-12 space-y-5">
         <div role="status" aria-live="polite">
           <span className="sr-only">Loading article</span>
-          <div className="h-6 w-48 animate-pulse bg-[#EEF2FF] rounded" />
+          <div className="h-6 w-48 animate-pulse bg-[#F4F6FA] rounded" />
         </div>
-        <div className="h-14 w-full animate-pulse bg-[#EEF2FF]/60 rounded" />
-        <div className="h-80 w-full animate-pulse bg-[#E2E7F0] rounded-2xl" />
+        <div className="h-14 w-full animate-pulse bg-[#F4F6FA]/60 rounded" />
+        <div className="h-80 w-full animate-pulse bg-[#E8EDF5] rounded-2xl" />
       </div>
     );
   }
@@ -200,10 +200,10 @@ export function ArticleReaderClient() {
   if (!post) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-16 text-center">
-        <h1 className="font-editorial text-3xl text-[#111318]">
+        <h1 className="font-editorial text-3xl text-[#17243A]">
           {loadError ? "Unable to load this article" : "Article not found"}
         </h1>
-        <p className="mt-2 text-sm text-[#5B6472]">
+        <p className="mt-2 text-sm text-[#667085]">
           {loadError
             ? "Check your connection and try again."
             : "This submission may still be in private editorial review."}
@@ -216,14 +216,14 @@ export function ArticleReaderClient() {
               setLoadError(false);
               setReloadKey((key) => key + 1);
             }}
-            className="mt-5 min-h-11 rounded-full border border-[#E2E7F0] bg-white px-5 text-xs font-bold text-[#111318] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#315CFF]"
+            className="mt-5 min-h-11 rounded-full border border-[#E8EDF5] bg-white px-5 text-xs font-bold text-[#17243A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E2F60]"
           >
             Try again
           </button>
         )}
         <Link
           href="/"
-          className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#173FBE] px-5 py-2.5 text-xs font-extrabold text-white hover:bg-[#315CFF] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#315CFF]"
+          className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#123B78] px-5 py-2.5 text-xs font-extrabold text-white hover:bg-[#0E2F60] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E2F60]"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Pethri Pulse
@@ -242,17 +242,17 @@ export function ArticleReaderClient() {
 
   return (
     <article className="bg-[#FFFFFF] min-h-screen">
-      <div className="border-b border-[#E2E7F0] bg-white">
+      <div className="border-b border-[#E8EDF5] bg-white">
         <div className="mx-auto max-w-5xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
           <Link
             href="/feed"
-            className="inline-flex items-center gap-1.5 font-bold text-[#315CFF] hover:underline"
+            className="inline-flex items-center gap-1.5 font-bold text-[#0E2F60] hover:underline"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>{dict.sections.backToNews}</span>
           </Link>
-          <div className="flex items-center gap-2 font-mono text-[11px] text-[#5B6472]">
-            <span className="font-bold text-[#173FBE] uppercase">
+          <div className="flex items-center gap-2 font-mono text-[11px] text-[#667085]">
+            <span className="font-bold text-[#123B78] uppercase">
               {post.localityName}
             </span>
             <span>/</span>
@@ -268,21 +268,21 @@ export function ArticleReaderClient() {
       <header className="mx-auto max-w-4xl px-4 pt-8 pb-6">
         <div className="flex flex-wrap items-center gap-2.5 mb-4">
           {post.isBreaking && isNewsroom && (
-            <span className="rounded-full bg-[#D94E34] px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-white">
+            <span className="rounded-full bg-[#E3131B] px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-white">
               Breaking News
             </span>
           )}
           {isNewsroom ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#173FBE] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#123B78] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
               <ShieldCheck className="h-3.5 w-3.5" />
               Verified Editorial Reporting
             </span>
           ) : isSponsored ? (
-            <span className="rounded-full bg-[#EEF2FF] border border-[#E2E7F0] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#111318]">
+            <span className="rounded-full bg-[#F4F6FA] border border-[#E8EDF5] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#17243A]">
               Sponsored Partner • {post.sponsorInfo?.advertiserName}
             </span>
           ) : (
-            <span className="rounded-full bg-[#EEF2FF] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#173FBE]">
+            <span className="rounded-full bg-[#F4F6FA] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#123B78]">
               Editorially Reviewed Tip
             </span>
           )}
@@ -291,12 +291,12 @@ export function ArticleReaderClient() {
         </div>
 
         <MaskedHeadlineReveal>
-          <h1 className="font-editorial text-4xl sm:text-5xl lg:text-[54px] leading-[1.08] tracking-tight text-[#111318]">
+          <h1 className="font-editorial text-4xl sm:text-5xl lg:text-[54px] leading-[1.08] tracking-tight text-[#17243A]">
             {title}
           </h1>
         </MaskedHeadlineReveal>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-y border-[#E2E7F0] py-4">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-y border-[#E8EDF5] py-4">
           <div className="flex items-center gap-3">
             <Link href={`/profile?user=${post.author.username}`}>
               <Image
@@ -305,23 +305,23 @@ export function ArticleReaderClient() {
                 width={48}
                 height={48}
                 unoptimized={!isLocalImageSrc(post.author.avatarUrl)}
-                className="h-12 w-12 rounded-full object-cover ring-1 ring-[#E2E7F0]"
+                className="h-12 w-12 rounded-full object-cover ring-1 ring-[#E8EDF5]"
               />
             </Link>
             <div>
               <div className="flex items-center gap-2">
                 <Link
                   href={`/profile?user=${post.author.username}`}
-                  className="text-sm font-extrabold text-[#111318] hover:text-[#315CFF] transition-colors"
+                  className="text-sm font-extrabold text-[#17243A] hover:text-[#0E2F60] transition-colors"
                 >
                   {post.author.fullName}
                 </Link>
-                <span className="text-[11px] font-semibold uppercase text-[#5B6472]">
+                <span className="text-[11px] font-semibold uppercase text-[#667085]">
                   • {post.author.role}
                 </span>
               </div>
-              <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[#5B6472]">
-                <span className="inline-flex items-center gap-1 font-bold text-[#173FBE]">
+              <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[#667085]">
+                <span className="inline-flex items-center gap-1 font-bold text-[#123B78]">
                   <MapPin className="h-3 w-3" />
                   {post.localityName}
                   {post.approxLandmark ? ` (${post.approxLandmark})` : ""}
@@ -343,8 +343,8 @@ export function ArticleReaderClient() {
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold transition-colors border",
                   followingAuthor
-                    ? "bg-[#173FBE] border-[#173FBE] text-white"
-                    : "border-[#E2E7F0] bg-white text-[#111318] hover:border-[#315CFF] hover:text-[#315CFF]"
+                    ? "bg-[#123B78] border-[#123B78] text-white"
+                    : "border-[#E8EDF5] bg-white text-[#17243A] hover:border-[#0E2F60] hover:text-[#0E2F60]"
                 )}
               >
                 {followingAuthor ? (
@@ -367,8 +367,8 @@ export function ArticleReaderClient() {
               className={cn(
                 "inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors",
                 post.bookmarkedByMe
-                  ? "border-[#315CFF] bg-[#315CFF] text-white"
-                  : "border-[#E2E7F0] bg-white text-[#111318] hover:border-[#315CFF] hover:text-[#315CFF]"
+                  ? "border-[#0E2F60] bg-[#0E2F60] text-white"
+                  : "border-[#E8EDF5] bg-white text-[#17243A] hover:border-[#0E2F60] hover:text-[#0E2F60]"
               )}
             >
               <Bookmark className="h-4 w-4" />
@@ -377,7 +377,7 @@ export function ArticleReaderClient() {
               type="button"
               onClick={handleShare}
               aria-label="Share article"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E2E7F0] bg-white text-[#111318] hover:border-[#315CFF] hover:text-[#315CFF] transition-colors"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E8EDF5] bg-white text-[#17243A] hover:border-[#0E2F60] hover:text-[#0E2F60] transition-colors"
             >
               <Share2 className="h-4 w-4" />
             </button>
@@ -387,7 +387,7 @@ export function ArticleReaderClient() {
 
       {activeMedia && (
         <div className="mx-auto max-w-5xl px-4">
-          <div className="relative overflow-hidden rounded-3xl border border-[#E2E7F0] bg-[#111318]">
+          <div className="relative overflow-hidden rounded-3xl border border-[#E8EDF5] bg-[#17243A]">
             {activeMedia.mediaType === "video" ? (
               <video
                 src={activeMedia.url}
@@ -417,7 +417,7 @@ export function ArticleReaderClient() {
                       (i) => (i - 1 + post.media.length) % post.media.length
                     )
                   }
-                  className="absolute left-3 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full bg-[#111318]/75 text-white hover:bg-[#315CFF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full bg-[#17243A]/75 text-white hover:bg-[#0E2F60] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
@@ -427,14 +427,14 @@ export function ArticleReaderClient() {
                   onClick={() =>
                     setSlideIndex((i) => (i + 1) % post.media.length)
                   }
-                  className="absolute right-3 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full bg-[#111318]/75 text-white hover:bg-[#315CFF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full bg-[#17243A]/75 text-white hover:bg-[#0E2F60] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
               </>
             )}
           </div>
-          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5B6472]">
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#667085]">
             <span className="italic">
               {activeMedia.caption ?? "Field photograph from Pethri network"}
             </span>
@@ -453,7 +453,7 @@ export function ArticleReaderClient() {
             post.sourceUrl ||
             post.sourceAttribution ||
             post.editorialClassification) && (
-            <div className="rounded-2xl border border-[#E2E7F0] bg-[#F8FAFC] p-4 text-xs space-y-2">
+            <div className="rounded-2xl border border-[#E8EDF5] bg-[#F4F6FA] p-4 text-xs space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <span
@@ -464,23 +464,23 @@ export function ArticleReaderClient() {
                         ? "bg-amber-100 text-amber-900"
                         : post.editorialClassification === "UNVERIFIED"
                           ? "bg-orange-100 text-orange-900"
-                          : "bg-[#EEF2FF] text-[#173FBE]"
+                          : "bg-[#F4F6FA] text-[#123B78]"
                     )}
                   >
                     {post.editorialClassification ??
                       (post.contentOrigin === "sample" ? "SAMPLE" : "REAL")}
                   </span>
-                  <span className="font-bold text-[#111318]">
+                  <span className="font-bold text-[#17243A]">
                     Pethri Editorial Summary
                   </span>
                   {post.headlineKn && post.bodyKn && (
-                    <span className="rounded-full border border-[#E2E7F0] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#5B6472]">
+                    <span className="rounded-full border border-[#E8EDF5] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#667085]">
                       EN / ಕನ್ನಡ Bilingual
                     </span>
                   )}
                 </div>
                 {post.originalPublishedAt && (
-                  <span className="font-mono text-[11px] text-[#5B6472]">
+                  <span className="font-mono text-[11px] text-[#667085]">
                     Source date:{" "}
                     {new Intl.DateTimeFormat("en-IN", {
                       dateStyle: "medium",
@@ -490,9 +490,9 @@ export function ArticleReaderClient() {
               </div>
 
               {(post.publisherName || post.sourceAttribution) && (
-                <p className="text-[#5B6472]">
+                <p className="text-[#667085]">
                   Original publisher:{" "}
-                  <span className="font-semibold text-[#111318]">
+                  <span className="font-semibold text-[#17243A]">
                     {post.publisherName ?? post.sourceAttribution}
                   </span>
                   {post.needsUrlVerification && (
@@ -508,7 +508,7 @@ export function ArticleReaderClient() {
                   href={post.sourceUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 font-bold text-[#173FBE] hover:underline break-all"
+                  className="inline-flex items-center gap-1.5 font-bold text-[#123B78] hover:underline break-all"
                 >
                   <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                   <span>Inspect source portal ({post.sourceUrl})</span>
@@ -518,31 +518,31 @@ export function ArticleReaderClient() {
           )}
 
           <EditorialReveal>
-            <p className="editorial-dropcap text-base sm:text-lg leading-[1.82] text-[#111318] whitespace-pre-line">
+            <p className="editorial-dropcap text-base sm:text-lg leading-[1.82] text-[#17243A] whitespace-pre-line">
               {bodyText}
             </p>
           </EditorialReveal>
 
           {post.corrections && post.corrections.length > 0 && (
-            <div className="rounded-2xl border border-[#E2E7F0] bg-[#EEF2FF] p-4 text-xs">
-              <div className="flex items-center gap-1.5 font-extrabold uppercase tracking-wider text-[#173FBE]">
+            <div className="rounded-2xl border border-[#E8EDF5] bg-[#F4F6FA] p-4 text-xs">
+              <div className="flex items-center gap-1.5 font-extrabold uppercase tracking-wider text-[#123B78]">
                 <FileEdit className="h-4 w-4" />
                 <span>Editorial Correction History</span>
               </div>
-              <div className="mt-2 space-y-2 text-[#111318]">
+              <div className="mt-2 space-y-2 text-[#17243A]">
                 {post.corrections.map((c) => (
                   <div key={c.id}>
                     <p className="font-bold">
                       {c.correctedBy} • <RelativeTime iso={c.correctedAt} />
                     </p>
-                    <p className="mt-0.5 text-[#5B6472]">{c.summary}</p>
+                    <p className="mt-0.5 text-[#667085]">{c.summary}</p>
                   </div>
                 ))}
               </div>
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-4 border-y border-[#E2E7F0] py-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-y border-[#E8EDF5] py-4">
             <div className="flex items-center gap-5">
               <button
                 type="button"
@@ -550,19 +550,19 @@ export function ArticleReaderClient() {
                 className={cn(
                   "inline-flex items-center gap-2 text-sm font-bold transition-colors",
                   post.likedByMe
-                    ? "text-[#315CFF]"
-                    : "text-[#5B6472] hover:text-[#315CFF]"
+                    ? "text-[#0E2F60]"
+                    : "text-[#667085] hover:text-[#0E2F60]"
                 )}
               >
                 <Heart
                   className={cn(
                     "h-5 w-5",
-                    post.likedByMe && "fill-[#315CFF] text-[#315CFF]"
+                    post.likedByMe && "fill-[#0E2F60] text-[#0E2F60]"
                   )}
                 />
                 <span>{post.likesCount} Reactions</span>
               </button>
-              <span className="inline-flex items-center gap-2 text-sm font-bold text-[#5B6472]">
+              <span className="inline-flex items-center gap-2 text-sm font-bold text-[#667085]">
                 <MessageCircle className="h-5 w-5" />
                 <span>{post.commentsCount} Comments</span>
               </span>
@@ -574,7 +574,7 @@ export function ArticleReaderClient() {
                 if (!requireAuth("request a correction or flag content")) return;
                 setReportOpen((v) => !v);
               }}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#5B6472] hover:text-[#D94E34] transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#667085] hover:text-[#E3131B] transition-colors"
             >
               <Flag className="h-4 w-4" />
               Request Fact-Check / Report
@@ -584,15 +584,15 @@ export function ArticleReaderClient() {
           {reportOpen && (
             <form
               onSubmit={handleReportSubmit}
-              className="rounded-2xl border border-[#E2E7F0] bg-white p-4 space-y-2.5"
+              className="rounded-2xl border border-[#E8EDF5] bg-white p-4 space-y-2.5"
             >
-              <p className="text-xs font-bold text-[#111318]">
+              <p className="text-xs font-bold text-[#17243A]">
                 Submit Correction Request or Flag
               </p>
               <select
                 value={reportReason}
                 onChange={(e) => setReportReason(e.target.value)}
-                className="w-full rounded-xl border border-[#E2E7F0] bg-[#FFFFFF] px-3 py-2 text-xs outline-none focus:border-[#315CFF]"
+                className="w-full rounded-xl border border-[#E8EDF5] bg-[#FFFFFF] px-3 py-2 text-xs outline-none focus:border-[#0E2F60]"
               >
                 <option>Needs fact-check</option>
                 <option>Inaccurate timing or locality</option>
@@ -604,11 +604,11 @@ export function ArticleReaderClient() {
                 value={reportDetails}
                 onChange={(e) => setReportDetails(e.target.value)}
                 placeholder="Explain what should be reviewed..."
-                className="w-full rounded-xl border border-[#E2E7F0] bg-[#FFFFFF] px-3 py-2 text-xs outline-none focus:border-[#315CFF]"
+                className="w-full rounded-xl border border-[#E8EDF5] bg-[#FFFFFF] px-3 py-2 text-xs outline-none focus:border-[#0E2F60]"
               />
               <button
                 type="submit"
-                className="rounded-full bg-[#D94E34] px-4 py-1.5 text-xs font-extrabold text-white"
+                className="rounded-full bg-[#E3131B] px-4 py-1.5 text-xs font-extrabold text-white"
               >
                 Send to Editors
               </button>
@@ -616,7 +616,7 @@ export function ArticleReaderClient() {
           )}
 
           <section className="space-y-4 pt-2">
-            <h2 className="font-display text-lg font-extrabold text-[#111318]">
+            <h2 className="font-display text-lg font-extrabold text-[#17243A]">
               {dict.sections.communityDiscussion} ({post.comments.length})
             </h2>
 
@@ -642,12 +642,12 @@ export function ArticleReaderClient() {
                     ? dict.sections.writeComment
                     : dict.sections.signInToComment
                 }
-                className="flex-1 rounded-full border border-[#E2E7F0] bg-white px-4 py-2.5 text-sm outline-none focus:border-[#315CFF]"
+                className="flex-1 rounded-full border border-[#E8EDF5] bg-white px-4 py-2.5 text-sm outline-none focus:border-[#0E2F60]"
               />
               <button
                 type="submit"
                 disabled={!commentText.trim() || submittingComment}
-                className="rounded-full bg-[#173FBE] px-5 py-2.5 text-xs font-extrabold text-white hover:bg-[#315CFF] disabled:opacity-50 transition-colors"
+                className="rounded-full bg-[#123B78] px-5 py-2.5 text-xs font-extrabold text-white hover:bg-[#0E2F60] disabled:opacity-50 transition-colors"
               >
                 {submittingComment
                   ? dict.sections.posting
@@ -659,7 +659,7 @@ export function ArticleReaderClient() {
               {post.comments.map((c) => (
                 <div
                   key={c.id}
-                  className="flex items-start gap-3 rounded-2xl border border-[#E2E7F0] bg-white p-3.5"
+                  className="flex items-start gap-3 rounded-2xl border border-[#E8EDF5] bg-white p-3.5"
                 >
                   <Image
                     src={c.authorAvatar}
@@ -670,13 +670,13 @@ export function ArticleReaderClient() {
                     className="h-8 w-8 rounded-full object-cover"
                   />
                   <div>
-                    <p className="text-xs font-bold text-[#111318]">
+                    <p className="text-xs font-bold text-[#17243A]">
                       {c.authorName}{" "}
-                      <span className="font-normal text-[#5B6472]">
+                      <span className="font-normal text-[#667085]">
                         • <RelativeTime iso={c.createdAt} />
                       </span>
                     </p>
-                    <p className="mt-1 text-sm text-[#5B6472]">{c.content}</p>
+                    <p className="mt-1 text-sm text-[#667085]">{c.content}</p>
                   </div>
                 </div>
               ))}
@@ -684,35 +684,35 @@ export function ArticleReaderClient() {
           </section>
         </div>
 
-        <aside className="lg:col-span-4 space-y-5 lg:border-l lg:border-[#E2E7F0] lg:pl-6">
-          <div className="border-b border-[#E2E7F0] pb-2">
-            <p className="font-mono text-[10px] font-extrabold uppercase tracking-widest text-[#173FBE]">
+        <aside className="lg:col-span-4 space-y-5 lg:border-l lg:border-[#E8EDF5] lg:pl-6">
+          <div className="border-b border-[#E8EDF5] pb-2">
+            <p className="font-mono text-[10px] font-extrabold uppercase tracking-widest text-[#123B78]">
               {dict.sections.relatedDispatches}
             </p>
-            <h2 className="font-display text-lg font-extrabold text-[#111318]">
+            <h2 className="font-display text-lg font-extrabold text-[#17243A]">
               {dict.sections.moreFrom} {post.localityName}
             </h2>
           </div>
 
-          <div className="divide-y divide-[#E2E7F0]">
+          <div className="divide-y divide-[#E8EDF5]">
             {related.map((item) => (
               <Link
                 key={item.id}
                 href={`/article/${item.id}`}
                 className="block py-4 first:pt-0 group"
               >
-                <p className="text-[10px] font-bold uppercase text-[#173FBE]">
+                <p className="text-[10px] font-bold uppercase text-[#123B78]">
                   {item.localityName} •{" "}
                   {language === "kn"
                     ? CATEGORY_META[item.category].labelKn
                     : CATEGORY_META[item.category].short}
                 </p>
-                <h3 className="mt-1 font-editorial text-xl leading-snug text-[#111318] group-hover:text-[#315CFF] transition-colors">
+                <h3 className="mt-1 font-editorial text-xl leading-snug text-[#17243A] group-hover:text-[#0E2F60] transition-colors">
                   {language === "kn" && item.headlineKn
                     ? item.headlineKn
                     : item.headline}
                 </h3>
-                <p className="mt-1 text-[11px] text-[#5B6472]">
+                <p className="mt-1 text-[11px] text-[#667085]">
                   {item.author.fullName} • <RelativeTime iso={item.createdAt} />
                 </p>
               </Link>

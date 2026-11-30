@@ -60,25 +60,25 @@ function UpdatePasswordContent() {
 
   return (
     <div className="mx-auto max-w-md px-4 py-16">
-      <div className="rounded-3xl border border-[#E2E7F0] bg-white p-7 shadow-sm">
+      <div className="rounded-3xl border border-[#E8EDF5] bg-white p-7 shadow-sm">
         <PethriLogo variant="light" size="md" />
         <div className="mt-5 flex items-center justify-between">
-          <h1 className="font-display text-2xl font-extrabold text-[#111318]">
+          <h1 className="font-display text-2xl font-extrabold text-[#17243A]">
             Set New Password
           </h1>
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#EEF2FF] px-2.5 py-1 text-[10px] font-extrabold text-[#173FBE]">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#F4F6FA] px-2.5 py-1 text-[10px] font-extrabold text-[#123B78]">
             <ShieldCheck className="h-3 w-3" />
             Security
           </span>
         </div>
-        <p className="mt-1 text-xs text-[#5B6472]">
+        <p className="mt-1 text-xs text-[#667085]">
           Use at least 12 characters for your Pethri.com password.
         </p>
 
         {error && (
           <div
             role="alert"
-            className="mt-4 flex items-start gap-2 rounded-2xl border border-[#D94E34]/35 bg-[#D94E34]/10 p-3 text-xs font-semibold text-[#D94E34]"
+            className="mt-4 flex items-start gap-2 rounded-2xl border border-[#E3131B]/35 bg-[#E3131B]/10 p-3 text-xs font-semibold text-[#E3131B]"
           >
             <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
             <span>{error}</span>
@@ -88,7 +88,7 @@ function UpdatePasswordContent() {
         {success && (
           <div
             role="status"
-            className="mt-4 flex items-start gap-2 rounded-2xl border border-[#173FBE]/30 bg-[#EEF2FF] p-3 text-xs font-semibold text-[#173FBE]"
+            className="mt-4 flex items-start gap-2 rounded-2xl border border-[#123B78]/30 bg-[#F4F6FA] p-3 text-xs font-semibold text-[#123B78]"
           >
             <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
             <span>Password successfully updated! Redirecting to your profile...</span>
@@ -98,11 +98,11 @@ function UpdatePasswordContent() {
         {!success && (
           <form onSubmit={handleUpdate} className="mt-5 space-y-3.5">
             <div>
-              <label htmlFor="new-password" className="block text-xs font-bold text-[#111318] mb-1">
+              <label htmlFor="new-password" className="block text-xs font-bold text-[#17243A] mb-1">
                 New Password
               </label>
-              <div className="flex items-center gap-2 rounded-xl border border-[#E2E7F0] px-3.5 py-2.5 focus-within:border-[#315CFF]">
-                <Lock className="h-4 w-4 text-[#5B6472]" />
+              <div className="flex items-center gap-2 rounded-xl border border-[#E8EDF5] px-3.5 py-2.5 focus-within:border-[#0E2F60]">
+                <Lock className="h-4 w-4 text-[#667085]" />
                 <input
                   id="new-password"
                   type={showPassword ? "text" : "password"}
@@ -115,7 +115,7 @@ function UpdatePasswordContent() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  className="text-[#5B6472] hover:text-[#111318]"
+                  className="text-[#667085] hover:text-[#17243A]"
                   aria-label="Toggle password visibility"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -124,11 +124,11 @@ function UpdatePasswordContent() {
             </div>
 
             <div>
-              <label htmlFor="confirm-new-password" className="block text-xs font-bold text-[#111318] mb-1">
+              <label htmlFor="confirm-new-password" className="block text-xs font-bold text-[#17243A] mb-1">
                 Confirm New Password
               </label>
-              <div className="flex items-center gap-2 rounded-xl border border-[#E2E7F0] px-3.5 py-2.5 focus-within:border-[#315CFF]">
-                <Lock className="h-4 w-4 text-[#5B6472]" />
+              <div className="flex items-center gap-2 rounded-xl border border-[#E8EDF5] px-3.5 py-2.5 focus-within:border-[#0E2F60]">
+                <Lock className="h-4 w-4 text-[#667085]" />
                 <input
                   id="confirm-new-password"
                   type={showPassword ? "text" : "password"}
@@ -144,7 +144,7 @@ function UpdatePasswordContent() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-full bg-[#173FBE] py-3 text-xs font-extrabold text-white hover:bg-[#315CFF] transition-colors disabled:opacity-50"
+              className="w-full rounded-full bg-[#123B78] py-3 text-xs font-extrabold text-white hover:bg-[#0E2F60] transition-colors disabled:opacity-50"
             >
               {loading ? "Updating Password..." : "Update Password"}
             </button>
@@ -159,7 +159,7 @@ export default function UpdatePasswordPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-md px-4 py-16 text-center text-sm text-[#5B6472]">
+        <div className="mx-auto max-w-md px-4 py-16 text-center text-sm text-[#667085]">
           Loading password update...
         </div>
       }

@@ -607,7 +607,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
 
   if (loadingPost) {
     return (
-      <div className="rounded-2xl border border-[#E5E3DC] bg-white p-12 text-center text-sm text-[#5E605A]">
+      <div className="rounded-2xl border border-[#E8EDF5] bg-white p-12 text-center text-sm text-[#667085]">
         Loading article into Studio Composer…
       </div>
     );
@@ -616,7 +616,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
   return (
     <div className="space-y-6">
       {savedPost && !canEditLoadedPost ? (
-        <div className="rounded-2xl border border-[#EDC8BC] bg-[#FBEFEB] p-4 text-sm text-[#9D4E36]">
+        <div className="rounded-2xl border border-[#F2C2C5] bg-[#FFF5F5] p-4 text-sm text-[#9D4E36]">
           You are viewing another reporter&apos;s article without{" "}
           <strong>Edit All Articles</strong> permission. Switch to{" "}
           <Link href="/studio/review" className="underline font-semibold">
@@ -637,7 +637,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
             <button
               type="button"
               onClick={() => setUnpublishOpen(true)}
-              className="rounded-xl bg-[#B65E43] px-4 py-2 text-xs font-semibold text-white hover:bg-[#9D4E36]"
+              className="rounded-xl bg-[#E3131B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#9D4E36]"
             >
               Unpublish to Draft
             </button>
@@ -648,9 +648,9 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Main Editorial Editor */}
         <div className="space-y-5 lg:col-span-8">
-          <div className="rounded-2xl border border-[#E5E3DC] bg-white p-5 sm:p-6 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E3DC] pb-3">
-              <div className="flex items-center gap-1 rounded-xl bg-[#F8F7F4] p-1 border border-[#E5E3DC]">
+          <div className="rounded-2xl border border-[#E8EDF5] bg-white p-5 sm:p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8EDF5] pb-3">
+              <div className="flex items-center gap-1 rounded-xl bg-[#F4F6FA] p-1 border border-[#E8EDF5]">
                 {(
                   [
                     ["en", "English"],
@@ -665,8 +665,8 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                     className={cn(
                       "rounded-lg px-3 py-1.5 text-xs font-semibold transition",
                       langTab === mode
-                        ? "bg-white text-[#181917] shadow-xs"
-                        : "text-[#5E605A] hover:text-[#181917]"
+                        ? "bg-white text-[#17243A] shadow-xs"
+                        : "text-[#667085] hover:text-[#17243A]"
                     )}
                   >
                     {label}
@@ -674,14 +674,14 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                 ))}
               </div>
 
-              <div className="flex items-center gap-3 font-mono text-[11px] text-[#5E605A]">
+              <div className="flex items-center gap-3 font-mono text-[11px] text-[#667085]">
                 <span>{wordStats.enWords + wordStats.knWords} words</span>
                 <span>•</span>
                 <span>{wordStats.readTimeMinutes} min read</span>
                 {autosaveStatus ? (
                   <>
                     <span>•</span>
-                    <span className="text-[#1B5E43]">{autosaveStatus}</span>
+                    <span className="text-[#123B78]">{autosaveStatus}</span>
                   </>
                 ) : null}
               </div>
@@ -696,7 +696,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
             >
               {langTab !== "kn" ? (
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#5E605A] mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#667085] mb-1.5">
                     Headline (English) *
                   </label>
                   <input
@@ -708,14 +708,14 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                       setDirty(true);
                     }}
                     placeholder="Clear, factual hyperlocal headline…"
-                    className="w-full rounded-xl border border-[#E5E3DC] bg-[#F8F7F4]/50 px-3.5 py-2.5 font-editorial text-2xl text-[#181917] focus:border-[#1B5E43] focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-[#E8EDF5] bg-[#F4F6FA]/50 px-3.5 py-2.5 font-editorial text-2xl text-[#17243A] focus:border-[#123B78] focus:bg-white focus:outline-none"
                   />
                 </div>
               ) : null}
 
               {langTab !== "en" ? (
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#5E605A] mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#667085] mb-1.5">
                     ಶೀರ್ಷಿಕೆ (Kannada Headline)
                   </label>
                   <input
@@ -727,7 +727,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                       setDirty(true);
                     }}
                     placeholder="ಕನ್ನಡದಲ್ಲಿ ಸುದ್ದಿಯ ಶೀರ್ಷಿಕೆ…"
-                    className="w-full rounded-xl border border-[#E5E3DC] bg-[#F8F7F4]/50 px-3.5 py-2.5 font-kannada text-lg text-[#181917] focus:border-[#1B5E43] focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-[#E8EDF5] bg-[#F4F6FA]/50 px-3.5 py-2.5 font-kannada text-lg text-[#17243A] focus:border-[#123B78] focus:bg-white focus:outline-none"
                   />
                 </div>
               ) : null}
@@ -735,12 +735,12 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
 
             {/* Formatting Toolbar */}
             {langTab !== "kn" ? (
-              <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[#E5E3DC] bg-[#F8F7F4] p-1.5">
+              <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[#E8EDF5] bg-[#F4F6FA] p-1.5">
                 <button
                   type="button"
                   title="Subheading"
                   onClick={() => insertFormatting("\n## ", "")}
-                  className="rounded-lg p-1.5 text-[#454742] hover:bg-white hover:text-[#181917]"
+                  className="rounded-lg p-1.5 text-[#17243A] hover:bg-white hover:text-[#17243A]"
                 >
                   <Heading2 className="h-4 w-4" />
                 </button>
@@ -748,7 +748,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                   type="button"
                   title="Bold"
                   onClick={() => insertFormatting("**", "**")}
-                  className="rounded-lg p-1.5 text-[#454742] hover:bg-white hover:text-[#181917]"
+                  className="rounded-lg p-1.5 text-[#17243A] hover:bg-white hover:text-[#17243A]"
                 >
                   <Bold className="h-4 w-4" />
                 </button>
@@ -756,7 +756,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                   type="button"
                   title="Italic"
                   onClick={() => insertFormatting("*", "*")}
-                  className="rounded-lg p-1.5 text-[#454742] hover:bg-white hover:text-[#181917]"
+                  className="rounded-lg p-1.5 text-[#17243A] hover:bg-white hover:text-[#17243A]"
                 >
                   <Italic className="h-4 w-4" />
                 </button>
@@ -764,7 +764,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                   type="button"
                   title="Bullet list"
                   onClick={() => insertFormatting("\n- ", "")}
-                  className="rounded-lg p-1.5 text-[#454742] hover:bg-white hover:text-[#181917]"
+                  className="rounded-lg p-1.5 text-[#17243A] hover:bg-white hover:text-[#17243A]"
                 >
                   <List className="h-4 w-4" />
                 </button>
@@ -772,7 +772,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                   type="button"
                   title="Quote"
                   onClick={() => insertFormatting("\n> ", "")}
-                  className="rounded-lg p-1.5 text-[#454742] hover:bg-white hover:text-[#181917]"
+                  className="rounded-lg p-1.5 text-[#17243A] hover:bg-white hover:text-[#17243A]"
                 >
                   <Quote className="h-4 w-4" />
                 </button>
@@ -780,7 +780,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                   type="button"
                   title="Insert link"
                   onClick={() => insertFormatting("[", "](https://)")}
-                  className="rounded-lg p-1.5 text-[#454742] hover:bg-white hover:text-[#181917]"
+                  className="rounded-lg p-1.5 text-[#17243A] hover:bg-white hover:text-[#17243A]"
                 >
                   <Link2 className="h-4 w-4" />
                 </button>
@@ -796,7 +796,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                     );
                     setDirty(true);
                   }}
-                  className="ml-auto rounded-lg px-2.5 py-1 font-mono text-[11px] font-medium text-[#5E605A] hover:bg-white"
+                  className="ml-auto rounded-lg px-2.5 py-1 font-mono text-[11px] font-medium text-[#667085] hover:bg-white"
                 >
                   Clean Spacing
                 </button>
@@ -812,7 +812,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
             >
               {langTab !== "kn" ? (
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#5E605A] mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#667085] mb-1.5">
                     Article Body (English) *
                   </label>
                   <textarea
@@ -825,14 +825,14 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                       setDirty(true);
                     }}
                     placeholder="Write the full report with verified dates, places, names, and context…"
-                    className="w-full rounded-xl border border-[#E5E3DC] bg-white p-3.5 text-sm leading-relaxed text-[#181917] focus:border-[#1B5E43] focus:outline-none"
+                    className="w-full rounded-xl border border-[#E8EDF5] bg-white p-3.5 text-sm leading-relaxed text-[#17243A] focus:border-[#123B78] focus:outline-none"
                   />
                 </div>
               ) : null}
 
               {langTab !== "en" ? (
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#5E605A] mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#667085] mb-1.5">
                     ವಿವರಣೆ (Kannada Article Body)
                   </label>
                   <textarea
@@ -844,7 +844,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                       setDirty(true);
                     }}
                     placeholder="ಕನ್ನಡದಲ್ಲಿ ಸಂಪೂರ್ಣ ವರದಿಯನ್ನು ಬರೆಯಿರಿ…"
-                    className="w-full rounded-xl border border-[#E5E3DC] bg-white p-3.5 font-kannada text-sm leading-relaxed text-[#181917] focus:border-[#1B5E43] focus:outline-none"
+                    className="w-full rounded-xl border border-[#E8EDF5] bg-white p-3.5 font-kannada text-sm leading-relaxed text-[#17243A] focus:border-[#123B78] focus:outline-none"
                   />
                 </div>
               ) : null}
@@ -852,12 +852,12 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
           </div>
 
           {/* Source Type Panel (3 workflows) */}
-          <div className="rounded-2xl border border-[#E5E3DC] bg-white p-5 sm:p-6 space-y-4">
+          <div className="rounded-2xl border border-[#E8EDF5] bg-white p-5 sm:p-6 space-y-4">
             <div>
-              <h2 className="text-base font-semibold text-[#181917]">
+              <h2 className="text-base font-semibold text-[#17243A]">
                 Sourcing & Evidence Record
               </h2>
-              <p className="text-xs text-[#5E605A]">
+              <p className="text-xs text-[#667085]">
                 Select how this story is sourced. Original Pethri Reporting and
                 Official Sources never require third-party news permalinks.
               </p>
@@ -874,16 +874,16 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                 className={cn(
                   "flex items-start gap-2.5 rounded-xl border p-3 text-left transition",
                   sourceType === "external_article"
-                    ? "border-[#1B5E43] bg-[#EAF2EE]"
-                    : "border-[#E5E3DC] bg-[#F8F7F4] hover:bg-white"
+                    ? "border-[#123B78] bg-[#EAF4EF]"
+                    : "border-[#E8EDF5] bg-[#F4F6FA] hover:bg-white"
                 )}
               >
-                <Globe className="h-4 w-4 shrink-0 text-[#1B5E43] mt-0.5" />
+                <Globe className="h-4 w-4 shrink-0 text-[#123B78] mt-0.5" />
                 <div>
-                  <p className="text-xs font-semibold text-[#181917]">
+                  <p className="text-xs font-semibold text-[#17243A]">
                     External Article
                   </p>
-                  <p className="text-[11px] text-[#5E605A]">
+                  <p className="text-[11px] text-[#667085]">
                     Direct HTTPS article link + publisher
                   </p>
                 </div>
@@ -899,16 +899,16 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                 className={cn(
                   "flex items-start gap-2.5 rounded-xl border p-3 text-left transition",
                   sourceType === "original_reporting"
-                    ? "border-[#1B5E43] bg-[#EAF2EE]"
-                    : "border-[#E5E3DC] bg-[#F8F7F4] hover:bg-white"
+                    ? "border-[#123B78] bg-[#EAF4EF]"
+                    : "border-[#E8EDF5] bg-[#F4F6FA] hover:bg-white"
                 )}
               >
-                <Newspaper className="h-4 w-4 shrink-0 text-[#1B5E43] mt-0.5" />
+                <Newspaper className="h-4 w-4 shrink-0 text-[#123B78] mt-0.5" />
                 <div>
-                  <p className="text-xs font-semibold text-[#181917]">
+                  <p className="text-xs font-semibold text-[#17243A]">
                     Original Pethri Reporting
                   </p>
-                  <p className="text-[11px] text-[#5E605A]">
+                  <p className="text-[11px] text-[#667085]">
                     On-ground notes, interviews & photos
                   </p>
                 </div>
@@ -924,16 +924,16 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                 className={cn(
                   "flex items-start gap-2.5 rounded-xl border p-3 text-left transition",
                   sourceType === "official_source"
-                    ? "border-[#1B5E43] bg-[#EAF2EE]"
-                    : "border-[#E5E3DC] bg-[#F8F7F4] hover:bg-white"
+                    ? "border-[#123B78] bg-[#EAF4EF]"
+                    : "border-[#E8EDF5] bg-[#F4F6FA] hover:bg-white"
                 )}
               >
-                <Landmark className="h-4 w-4 shrink-0 text-[#1B5E43] mt-0.5" />
+                <Landmark className="h-4 w-4 shrink-0 text-[#123B78] mt-0.5" />
                 <div>
-                  <p className="text-xs font-semibold text-[#181917]">
+                  <p className="text-xs font-semibold text-[#17243A]">
                     Official Source
                   </p>
-                  <p className="text-[11px] text-[#5E605A]">
+                  <p className="text-[11px] text-[#667085]">
                     Authority circular, notice or bulletin
                   </p>
                 </div>
@@ -943,7 +943,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
             {sourceType === "external_article" ? (
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-medium text-[#181917] mb-1">
+                  <label className="block text-xs font-medium text-[#17243A] mb-1">
                     Source Publisher Name
                   </label>
                   <input
@@ -955,11 +955,11 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                       setDirty(true);
                     }}
                     placeholder="e.g., Deccan Herald / Udayavani / Press Trust"
-                    className="w-full rounded-xl border border-[#E5E3DC] bg-white px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-[#E8EDF5] bg-white px-3 py-2 text-sm"
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-medium text-[#181917] mb-1">
+                  <label className="block text-xs font-medium text-[#17243A] mb-1">
                     Direct Source Article URL (required during editorial verification)
                   </label>
                   <input
@@ -971,10 +971,10 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                       setDirty(true);
                     }}
                     placeholder="https://publisher.com/news/specific-article-slug"
-                    className="w-full rounded-xl border border-[#E5E3DC] bg-white px-3 py-2 text-sm disabled:bg-[#F8F7F4]"
+                    className="w-full rounded-xl border border-[#E8EDF5] bg-white px-3 py-2 text-sm disabled:bg-[#F4F6FA]"
                   />
                   {savedPost ? (
-                    <p className="mt-1 text-[11px] text-[#5E605A]">
+                    <p className="mt-1 text-[11px] text-[#667085]">
                       Use Stage 1 Verify Source below to update/confirm the direct HTTPS URL on an existing draft.
                     </p>
                   ) : sourceUrl.trim() && !isDirectSourceArticleUrl(sourceUrl) ? (
@@ -984,7 +984,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                   ) : null}
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#181917] mb-1">
+                  <label className="block text-xs font-medium text-[#17243A] mb-1">
                     Original Published Timestamp
                   </label>
                   <input
@@ -995,11 +995,11 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                       setOriginalPublishedAt(e.target.value);
                       setDirty(true);
                     }}
-                    className="w-full rounded-xl border border-[#E5E3DC] bg-white px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-[#E8EDF5] bg-white px-3 py-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#181917] mb-1">
+                  <label className="block text-xs font-medium text-[#17243A] mb-1">
                     Source Attribution Credit
                   </label>
                   <input
@@ -1011,7 +1011,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                       setDirty(true);
                     }}
                     placeholder="Byline / wire credit"
-                    className="w-full rounded-xl border border-[#E5E3DC] bg-white px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-[#E8EDF5] bg-white px-3 py-2 text-sm"
                   />
                 </div>
               </div>
@@ -1020,7 +1020,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
             {sourceType === "original_reporting" ? (
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-medium text-[#181917] mb-1">
+                  <label className="block text-xs font-medium text-[#17243A] mb-1">
                     Reporter / Correspondent Name *
                   </label>
                   <input
@@ -1034,11 +1034,11 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                       }));
                       setDirty(true);
                     }}
-                    className="w-full rounded-xl border border-[#E5E3DC] bg-white px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-[#E8EDF5] bg-white px-3 py-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#181917] mb-1">
+                  <label className="block text-xs font-medium text-[#17243A] mb-1">
                     Reporting Location / Grama
                   </label>
                   <input
@@ -1053,11 +1053,11 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                       setDirty(true);
                     }}
                     placeholder="e.g., Cherkady Bridge / Pethri Junction"
-                    className="w-full rounded-xl border border-[#E5E3DC] bg-white px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-[#E8EDF5] bg-white px-3 py-2 text-sm"
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-medium text-[#181917] mb-1">
+                  <label className="block text-xs font-medium text-[#17243A] mb-1">
                     Field Observations & Reporting Notes
                   </label>
                   <textarea
@@ -1072,11 +1072,11 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                       setDirty(true);
                     }}
                     placeholder="Document on-site facts, exact time visited, civic conditions, and photographic evidence…"
-                    className="w-full rounded-xl border border-[#E5E3DC] bg-white px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-[#E8EDF5] bg-white px-3 py-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#181917] mb-1">
+                  <label className="block text-xs font-medium text-[#17243A] mb-1">
                     Interviews Conducted
                   </label>
                   <input
@@ -1091,11 +1091,11 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                       setDirty(true);
                     }}
                     placeholder="Names / designations of residents or officials"
-                    className="w-full rounded-xl border border-[#E5E3DC] bg-white px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-[#E8EDF5] bg-white px-3 py-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#181917] mb-1">
+                  <label className="block text-xs font-medium text-[#17243A] mb-1">
                     Evidence Reference / File Note
                   </label>
                   <input
@@ -1110,7 +1110,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                       setDirty(true);
                     }}
                     placeholder="Raw photo batch / voice memo ID"
-                    className="w-full rounded-xl border border-[#E5E3DC] bg-white px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-[#E8EDF5] bg-white px-3 py-2 text-sm"
                   />
                 </div>
               </div>
@@ -1119,7 +1119,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
             {sourceType === "official_source" ? (
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-medium text-[#181917] mb-1">
+                  <label className="block text-xs font-medium text-[#17243A] mb-1">
                     Issuing Organisation / Authority *
                   </label>
                   <input
@@ -1134,11 +1134,11 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                       setDirty(true);
                     }}
                     placeholder="e.g., Udupi Deputy Commissioner / Brahmavar Police"
-                    className="w-full rounded-xl border border-[#E5E3DC] bg-white px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-[#E8EDF5] bg-white px-3 py-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#181917] mb-1">
+                  <label className="block text-xs font-medium text-[#17243A] mb-1">
                     Circular / Order Reference No.
                   </label>
                   <input
@@ -1152,11 +1152,11 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                       }));
                       setDirty(true);
                     }}
-                    className="w-full rounded-xl border border-[#E5E3DC] bg-white px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-[#E8EDF5] bg-white px-3 py-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#181917] mb-1">
+                  <label className="block text-xs font-medium text-[#17243A] mb-1">
                     Document Issue Date
                   </label>
                   <input
@@ -1170,11 +1170,11 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                       }));
                       setDirty(true);
                     }}
-                    className="w-full rounded-xl border border-[#E5E3DC] bg-white px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-[#E8EDF5] bg-white px-3 py-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#181917] mb-1">
+                  <label className="block text-xs font-medium text-[#17243A] mb-1">
                     Official Notice HTTPS URL
                   </label>
                   <input
@@ -1186,7 +1186,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                       setDirty(true);
                     }}
                     placeholder="https://udupi.nic.in/..."
-                    className="w-full rounded-xl border border-[#E5E3DC] bg-white px-3 py-2 text-sm disabled:bg-[#F8F7F4]"
+                    className="w-full rounded-xl border border-[#E8EDF5] bg-white px-3 py-2 text-sm disabled:bg-[#F4F6FA]"
                   />
                 </div>
               </div>
@@ -1194,13 +1194,13 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
           </div>
 
           {/* Multi-Image Gallery & Media Picker */}
-          <div className="rounded-2xl border border-[#E5E3DC] bg-white p-5 sm:p-6 space-y-4">
+          <div className="rounded-2xl border border-[#E8EDF5] bg-white p-5 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-base font-semibold text-[#181917]">
+                <h2 className="text-base font-semibold text-[#17243A]">
                   Story Media & Cover Image
                 </h2>
-                <p className="text-xs text-[#5E605A]">
+                <p className="text-xs text-[#667085]">
                   First image is the lead cover card. Upload JPG, PNG, or WebP
                   (up to 5 MB) or reuse from the newsroom library.
                 </p>
@@ -1210,7 +1210,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                   type="button"
                   disabled={isPublishedLock || !canEditLoadedPost}
                   onClick={() => void openLibraryPicker()}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E3DC] bg-[#F8F7F4] px-3 py-2 text-xs font-semibold text-[#181917] hover:bg-[#EFECE4]"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8EDF5] bg-[#F4F6FA] px-3 py-2 text-xs font-semibold text-[#17243A] hover:bg-[#F4F6FA]"
                 >
                   <ImageIcon className="h-3.5 w-3.5" />
                   Browse Library
@@ -1222,7 +1222,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                       uploadingMedia || isPublishedLock || !canEditLoadedPost
                     }
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#181917] px-3 py-2 text-xs font-semibold text-white hover:bg-black disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#17243A] px-3 py-2 text-xs font-semibold text-white hover:bg-black disabled:opacity-50"
                   >
                     <Upload className="h-3.5 w-3.5" />
                     {uploadingMedia ? "Uploading…" : "Upload Photo"}
@@ -1243,20 +1243,20 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
             </div>
 
             {can("upload_media") ? (
-              <div className="grid gap-2.5 sm:grid-cols-2 rounded-xl border border-[#E5E3DC] bg-[#F8F7F4] p-3">
+              <div className="grid gap-2.5 sm:grid-cols-2 rounded-xl border border-[#E8EDF5] bg-[#F4F6FA] p-3">
                 <input
                   type="text"
                   value={uploadCaption}
                   onChange={(e) => setUploadCaption(e.target.value)}
                   placeholder="Optional caption for next upload…"
-                  className="rounded-lg border border-[#E5E3DC] bg-white px-2.5 py-1.5 text-xs"
+                  className="rounded-lg border border-[#E8EDF5] bg-white px-2.5 py-1.5 text-xs"
                 />
                 <input
                   type="text"
                   value={uploadAttribution}
                   onChange={(e) => setUploadAttribution(e.target.value)}
                   placeholder="Photo credit / attribution for next upload…"
-                  className="rounded-lg border border-[#E5E3DC] bg-white px-2.5 py-1.5 text-xs"
+                  className="rounded-lg border border-[#E8EDF5] bg-white px-2.5 py-1.5 text-xs"
                 />
               </div>
             ) : null}
@@ -1265,12 +1265,12 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
               {media.map((item, idx) => (
                 <div
                   key={`${item.url}-${idx}`}
-                  className="flex flex-col gap-3 rounded-xl border border-[#E5E3DC] bg-[#F8F7F4]/60 p-3 sm:flex-row sm:items-start"
+                  className="flex flex-col gap-3 rounded-xl border border-[#E8EDF5] bg-[#F4F6FA]/60 p-3 sm:flex-row sm:items-start"
                 >
                   <img
                     src={item.url}
                     alt={item.caption || "Article visual"}
-                    className="h-24 w-full rounded-lg object-cover border border-[#E5E3DC] sm:w-36 shrink-0"
+                    className="h-24 w-full rounded-lg object-cover border border-[#E8EDF5] sm:w-36 shrink-0"
                   />
                   <div className="flex-1 grid gap-2 sm:grid-cols-2">
                     <input
@@ -1287,7 +1287,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                         setDirty(true);
                       }}
                       placeholder="Image caption…"
-                      className="rounded-lg border border-[#E5E3DC] bg-white px-2.5 py-1.5 text-xs"
+                      className="rounded-lg border border-[#E8EDF5] bg-white px-2.5 py-1.5 text-xs"
                     />
                     <input
                       type="text"
@@ -1303,10 +1303,10 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                         setDirty(true);
                       }}
                       placeholder="Photo credit / attribution…"
-                      className="rounded-lg border border-[#E5E3DC] bg-white px-2.5 py-1.5 text-xs"
+                      className="rounded-lg border border-[#E8EDF5] bg-white px-2.5 py-1.5 text-xs"
                     />
                     <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-mono text-[10px] text-[#5E605A]">
+                      <span className="font-mono text-[10px] text-[#667085]">
                         {idx === 0 ? "★ Cover Image" : `Gallery #${idx + 1}`}
                       </span>
                       <div className="flex items-center gap-2">
@@ -1322,9 +1322,9 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                               });
                               setDirty(true);
                             }}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#E5E3DC] bg-white px-2 py-1 text-[11px] font-medium hover:bg-[#EAF2EE]"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#E8EDF5] bg-white px-2 py-1 text-[11px] font-medium hover:bg-[#EAF4EF]"
                           >
-                            <Star className="h-3 w-3 text-[#1B5E43]" /> Make Cover
+                            <Star className="h-3 w-3 text-[#123B78]" /> Make Cover
                           </button>
                         ) : null}
                         {media.length > 1 ? (
@@ -1336,7 +1336,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                               );
                               setDirty(true);
                             }}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#EDC8BC] bg-white px-2 py-1 text-[11px] font-medium text-[#B65E43] hover:bg-[#FBEFEB]"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#F2C2C5] bg-white px-2 py-1 text-[11px] font-medium text-[#E3131B] hover:bg-[#FFF5F5]"
                           >
                             <Trash2 className="h-3 w-3" /> Remove
                           </button>
@@ -1364,9 +1364,9 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
 
         {/* Right Sticky Publish & Classification Column */}
         <div className="space-y-5 lg:col-span-4">
-          <div className="rounded-2xl border border-[#E5E3DC] bg-white p-5 space-y-4 sticky top-20">
-            <div className="flex items-center justify-between border-b border-[#E5E3DC] pb-3">
-              <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#5E605A]">
+          <div className="rounded-2xl border border-[#E8EDF5] bg-white p-5 space-y-4 sticky top-20">
+            <div className="flex items-center justify-between border-b border-[#E8EDF5] pb-3">
+              <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#667085]">
                 Story Settings
               </span>
               {savedPost ? (
@@ -1380,7 +1380,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#181917] mb-1">
+              <label className="block text-xs font-semibold text-[#17243A] mb-1">
                 Locality *
               </label>
               <select
@@ -1390,7 +1390,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                   setLocalityId(e.target.value);
                   setDirty(true);
                 }}
-                className="w-full rounded-xl border border-[#E5E3DC] bg-white px-3 py-2 text-sm text-[#181917]"
+                className="w-full rounded-xl border border-[#E8EDF5] bg-white px-3 py-2 text-sm text-[#17243A]"
               >
                 {localities.map((loc) => (
                   <option key={loc.id} value={loc.id}>
@@ -1402,7 +1402,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-[#181917] mb-1">
+                <label className="block text-xs font-semibold text-[#17243A] mb-1">
                   Category *
                 </label>
                 <select
@@ -1412,7 +1412,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                     setCategory(e.target.value as PostCategory);
                     setDirty(true);
                   }}
-                  className="w-full rounded-xl border border-[#E5E3DC] bg-white px-3 py-2 text-sm text-[#181917]"
+                  className="w-full rounded-xl border border-[#E8EDF5] bg-white px-3 py-2 text-sm text-[#17243A]"
                 >
                   {Object.entries(CATEGORY_META).map(([key, meta]) => (
                     <option key={key} value={key}>
@@ -1422,7 +1422,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#181917] mb-1">
+                <label className="block text-xs font-semibold text-[#17243A] mb-1">
                   Format
                 </label>
                 <select
@@ -1432,7 +1432,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                     setFormat(e.target.value as PostFormat);
                     setDirty(true);
                   }}
-                  className="w-full rounded-xl border border-[#E5E3DC] bg-white px-3 py-2 text-sm text-[#181917]"
+                  className="w-full rounded-xl border border-[#E8EDF5] bg-white px-3 py-2 text-sm text-[#17243A]"
                 >
                   <option value="article">Article</option>
                   <option value="dispatch">Dispatch</option>
@@ -1443,7 +1443,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#181917] mb-1">
+              <label className="block text-xs font-semibold text-[#17243A] mb-1">
                 Landmark / Area Label
               </label>
               <input
@@ -1455,12 +1455,12 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                   setDirty(true);
                 }}
                 placeholder="e.g., Near Brahmavar Bus Stand"
-                className="w-full rounded-xl border border-[#E5E3DC] bg-white px-3 py-2 text-sm"
+                className="w-full rounded-xl border border-[#E8EDF5] bg-white px-3 py-2 text-sm"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#181917] mb-1">
+              <label className="block text-xs font-semibold text-[#17243A] mb-1">
                 Tags (comma separated)
               </label>
               <input
@@ -1472,12 +1472,12 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                   setDirty(true);
                 }}
                 placeholder="karavali, water, monsoon, roads"
-                className="w-full rounded-xl border border-[#E5E3DC] bg-white px-3 py-2 text-sm"
+                className="w-full rounded-xl border border-[#E8EDF5] bg-white px-3 py-2 text-sm"
               />
             </div>
 
-            <div className="space-y-2 rounded-xl border border-[#E5E3DC] bg-[#F8F7F4] p-3">
-              <label className="flex items-center justify-between gap-2 text-xs font-medium text-[#181917] cursor-pointer">
+            <div className="space-y-2 rounded-xl border border-[#E8EDF5] bg-[#F4F6FA] p-3">
+              <label className="flex items-center justify-between gap-2 text-xs font-medium text-[#17243A] cursor-pointer">
                 <span>Mark as Developing Story</span>
                 <input
                   type="checkbox"
@@ -1487,14 +1487,14 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                     setIsDeveloping(e.target.checked);
                     setDirty(true);
                   }}
-                  className="accent-[#1B5E43]"
+                  className="accent-[#123B78]"
                 />
               </label>
 
               <label
                 className={cn(
                   "flex items-center justify-between gap-2 text-xs font-medium cursor-pointer",
-                  can("breaking") ? "text-[#181917]" : "text-[#8A8D84]"
+                  can("breaking") ? "text-[#17243A]" : "text-[#8A8D84]"
                 )}
               >
                 <span>Mark as Breaking News</span>
@@ -1508,12 +1508,12 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                     setIsBreaking(e.target.checked);
                     setDirty(true);
                   }}
-                  className="accent-[#B65E43]"
+                  className="accent-[#E3131B]"
                 />
               </label>
 
               {can("publish") && !savedPost ? (
-                <label className="flex items-center justify-between gap-2 text-xs font-medium text-[#181917] cursor-pointer">
+                <label className="flex items-center justify-between gap-2 text-xs font-medium text-[#17243A] cursor-pointer">
                   <span>Sponsored Dispatch</span>
                   <input
                     type="checkbox"
@@ -1523,7 +1523,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                         e.target.checked ? "sponsored" : "newsroom"
                       )
                     }
-                    className="accent-[#1B5E43]"
+                    className="accent-[#123B78]"
                   />
                 </label>
               ) : null}
@@ -1533,7 +1533,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
               <button
                 type="button"
                 onClick={() => setPreviewOpen(true)}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#E5E3DC] bg-white px-4 py-2.5 text-xs font-semibold text-[#181917] hover:bg-[#F8F7F4]"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#E8EDF5] bg-white px-4 py-2.5 text-xs font-semibold text-[#17243A] hover:bg-[#F4F6FA]"
               >
                 <Eye className="h-4 w-4" />
                 Live Editorial Preview
@@ -1545,7 +1545,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                     type="button"
                     disabled={savingAction !== null}
                     onClick={() => void handleSave("draft")}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#181917] bg-white px-4 py-2.5 text-xs font-semibold text-[#181917] hover:bg-[#EFECE4] disabled:opacity-50"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#17243A] bg-white px-4 py-2.5 text-xs font-semibold text-[#17243A] hover:bg-[#F4F6FA] disabled:opacity-50"
                   >
                     <Save className="h-4 w-4" />
                     {savingAction === "draft"
@@ -1559,7 +1559,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                     type="button"
                     disabled={savingAction !== null}
                     onClick={() => void handleSave("pending")}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#1B5E43] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#144733] disabled:opacity-50"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#123B78] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0E2F60] disabled:opacity-50"
                   >
                     <Send className="h-4 w-4" />
                     {savingAction === "pending"
@@ -1576,15 +1576,15 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
       {/* Media Library Picker Modal */}
       {libraryOpen ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4">
-          <div className="max-h-[82vh] w-full max-w-3xl overflow-hidden rounded-2xl border border-[#E5E3DC] bg-white shadow-xl flex flex-col">
-            <div className="flex items-center justify-between border-b border-[#E5E3DC] px-5 py-4">
-              <h3 className="text-base font-semibold text-[#181917]">
+          <div className="max-h-[82vh] w-full max-w-3xl overflow-hidden rounded-2xl border border-[#E8EDF5] bg-white shadow-xl flex flex-col">
+            <div className="flex items-center justify-between border-b border-[#E8EDF5] px-5 py-4">
+              <h3 className="text-base font-semibold text-[#17243A]">
                 Select Image from Newsroom Library
               </h3>
               <button
                 type="button"
                 onClick={() => setLibraryOpen(false)}
-                className="rounded-lg p-1 text-[#5E605A] hover:bg-[#F8F7F4]"
+                className="rounded-lg p-1 text-[#667085] hover:bg-[#F4F6FA]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1634,7 +1634,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                     setDirty(true);
                     setLibraryOpen(false);
                   }}
-                  className="group overflow-hidden rounded-xl border border-[#E5E3DC] bg-[#F8F7F4] text-left hover:border-[#1B5E43]"
+                  className="group overflow-hidden rounded-xl border border-[#E8EDF5] bg-[#F4F6FA] text-left hover:border-[#123B78]"
                 >
                   <img
                     src={asset.url}
@@ -1642,10 +1642,10 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                     className="h-28 w-full object-cover"
                   />
                   <div className="p-2 flex items-center justify-between gap-1">
-                    <span className="text-xs font-medium text-[#181917] truncate">
+                    <span className="text-xs font-medium text-[#17243A] truncate">
                       {asset.label}
                     </span>
-                    <Check className="h-3.5 w-3.5 text-[#1B5E43] opacity-0 group-hover:opacity-100" />
+                    <Check className="h-3.5 w-3.5 text-[#123B78] opacity-0 group-hover:opacity-100" />
                   </div>
                 </button>
               ))}
@@ -1657,11 +1657,11 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
       {/* Live Preview Modal */}
       {previewOpen ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#E5E3DC] bg-white p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-[#E5E3DC] pb-3">
+          <div className="max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#E8EDF5] bg-white p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-[#E8EDF5] pb-3">
               <div className="flex items-center gap-2">
-                <FileText className="h-4 w-4 text-[#1B5E43]" />
-                <span className="text-sm font-semibold text-[#181917]">
+                <FileText className="h-4 w-4 text-[#123B78]" />
+                <span className="text-sm font-semibold text-[#17243A]">
                   Public Reader Preview
                 </span>
               </div>
@@ -1672,7 +1672,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                     onClick={() =>
                       setPreviewLang((l) => (l === "en" ? "kn" : "en"))
                     }
-                    className="rounded-lg border border-[#E5E3DC] px-2.5 py-1 text-xs font-semibold"
+                    className="rounded-lg border border-[#E8EDF5] px-2.5 py-1 text-xs font-semibold"
                   >
                     {previewLang === "en" ? "Switch to ಕನ್ನಡ" : "Switch to EN"}
                   </button>
@@ -1680,7 +1680,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                 <button
                   type="button"
                   onClick={() => setPreviewOpen(false)}
-                  className="rounded-lg p-1 text-[#5E605A] hover:bg-[#F8F7F4]"
+                  className="rounded-lg p-1 text-[#667085] hover:bg-[#F4F6FA]"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -1695,8 +1695,8 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
               />
             ) : null}
 
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[#5E605A]">
-              <span className="font-semibold text-[#1B5E43] uppercase">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[#667085]">
+              <span className="font-semibold text-[#123B78] uppercase">
                 {CATEGORY_META[category]?.label ?? category}
               </span>
               <span>•</span>
@@ -1704,12 +1704,12 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
                 {localities.find((l) => l.id === localityId)?.name ?? "Karavali"}
               </span>
               {isDeveloping ? (
-                <span className="rounded-full bg-[#EEF4FF] px-2 py-0.5 text-[10px] font-semibold text-[#1D54B5]">
+                <span className="rounded-full bg-[#F4F6FA] px-2 py-0.5 text-[10px] font-semibold text-[#123B78]">
                   Developing Story
                 </span>
               ) : null}
               {isBreaking ? (
-                <span className="rounded-full bg-[#FBEFEB] px-2 py-0.5 text-[10px] font-semibold text-[#B65E43]">
+                <span className="rounded-full bg-[#FFF5F5] px-2 py-0.5 text-[10px] font-semibold text-[#E3131B]">
                   Breaking
                 </span>
               ) : null}
@@ -1717,7 +1717,7 @@ export function ArticleComposer({ editPostId }: { editPostId?: string | null }) 
 
             <h2
               className={cn(
-                "text-3xl text-[#181917]",
+                "text-3xl text-[#17243A]",
                 previewLang === "kn" ? "font-kannada font-bold" : "font-editorial"
               )}
             >

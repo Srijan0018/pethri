@@ -22,7 +22,7 @@ if (typeof window !== "undefined") {
 export const EASE_EDITORIAL: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 /**
- * Motion for React: Reading progress bar in Electric Blue (#315CFF).
+ * Motion for React: Reading progress bar in Electric Blue (#0E2F60).
  */
 export function ScrollProgressBar() {
   const { scrollYProgress } = useScroll();
@@ -36,7 +36,7 @@ export function ScrollProgressBar() {
     <motion.div
       aria-hidden="true"
       style={{ scaleX }}
-      className="fixed top-0 left-0 right-0 z-50 h-[2.5px] origin-left bg-[#315CFF] shadow-[0_0_12px_rgba(57,139,255,0.65)] pointer-events-none"
+      className="fixed top-0 left-0 right-0 z-50 h-[2.5px] origin-left bg-[#0E2F60] shadow-[0_0_12px_rgba(57,139,255,0.65)] pointer-events-none"
     />
   );
 }
@@ -121,7 +121,7 @@ export function MaskedHeadlineReveal({
 }
 
 /**
- * Strictly uses Terracotta (#D94E34) for urgent live broadcast status only,
+ * Strictly uses Terracotta (#E3131B) for urgent live broadcast status only,
  * featuring concentric beacon + animated broadcast waveform bars.
  */
 export function AnimatedLiveIndicator({
@@ -138,7 +138,7 @@ export function AnimatedLiveIndicator({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full bg-[#D94E34] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-white shadow-xs",
+        "inline-flex items-center gap-1.5 rounded-full bg-[#E3131B] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-white shadow-xs",
         className
       )}
     >
@@ -363,7 +363,7 @@ export function AnimatedNavPill({
       layoutId={layoutId}
       transition={{ type: "spring", stiffness: 460, damping: 36 }}
       className={cn(
-        "absolute inset-0 rounded-full bg-[#173FBE] shadow-xs -z-10",
+        "absolute inset-0 rounded-full bg-[#123B78] shadow-xs -z-10",
         className
       )}
     />
@@ -441,7 +441,7 @@ export function GsapImageMask({
   return (
     <div
       ref={containerRef}
-      className={cn("group relative overflow-hidden bg-[#111318]", className)}
+      className={cn("group relative overflow-hidden bg-[#17243A]", className)}
     >
       <Image
         ref={imgRef}
@@ -482,12 +482,12 @@ export function HorizontalCarousel({
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             {subtitle && (
-              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#173FBE]">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#123B78]">
                 {subtitle}
               </p>
             )}
             {title && (
-              <h2 className="font-display text-xl sm:text-2xl font-extrabold text-[#111318]">
+              <h2 className="font-display text-xl sm:text-2xl font-extrabold text-[#17243A]">
                 {title}
               </h2>
             )}
@@ -501,7 +501,7 @@ export function HorizontalCarousel({
                 whileTap={{ scale: 0.92 }}
                 aria-label="Scroll carousel left"
                 onClick={() => scrollByAmount(-1)}
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-[#E2E7F0] bg-white text-[#111318] transition-colors hover:border-[#315CFF] hover:text-[#315CFF]"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-[#E8EDF5] bg-white text-[#17243A] transition-colors hover:border-[#0E2F60] hover:text-[#0E2F60]"
               >
                 <ChevronLeft className="h-4 w-4" />
               </motion.button>
@@ -511,7 +511,7 @@ export function HorizontalCarousel({
                 whileTap={{ scale: 0.92 }}
                 aria-label="Scroll carousel right"
                 onClick={() => scrollByAmount(1)}
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-[#E2E7F0] bg-white text-[#111318] transition-colors hover:border-[#315CFF] hover:text-[#315CFF]"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-[#E8EDF5] bg-white text-[#17243A] transition-colors hover:border-[#0E2F60] hover:text-[#0E2F60]"
               >
                 <ChevronRight className="h-4 w-4" />
               </motion.button>
