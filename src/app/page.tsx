@@ -1,10 +1,13 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
   ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Compass,
   FileEdit,
@@ -65,6 +68,15 @@ export default function PethriPulseHomePage() {
   const [selectedCategory, setSelectedCategory] = useState<
     PostCategory | "all"
   >("all");
+  const [featuredSelection, setFeaturedSelection] = useState({
+    scope: "",
+    index: 0,
+  });
+  const [slideDirection, setSlideDirection] = useState(1);
+  const [isCarouselHovered, setIsCarouselHovered] = useState(false);
+  const [isCarouselFocused, setIsCarouselFocused] = useState(false);
+  const touchStartXRef = useRef<number | null>(null);
+  const featuredScopeKey = `${activeLocalityId}:${selectedCategory}`;
 
   // Load events only when locality changes
   useEffect(() => {
@@ -141,14 +153,29 @@ export default function PethriPulseHomePage() {
     () => scopedPosts.filter((p) => p.sourceKind === "sponsored"),
     [scopedPosts]
   );
+  const nonSponsoredPosts = scopedPosts.filter(
+    (p) => p.sourceKind !== "sponsored"
+  );
 
   const leadStory =
     newsroomPosts.find((p) => p.isBreaking) ??
     newsroomPosts[0] ??
-    scopedPosts[0];
-  const secondaryNewsroom = newsroomPosts
-    .filter((p) => p.id !== leadStory?.id)
-    .slice(0, 3);
+    nonSponsoredPosts[0];
+  const featuredStories = leadStory
+    ? [
+        leadStory,
+        ...nonSponsoredPosts
+          .filter((p) => p.id !== leadStory.id)
+          .slice(0, 3),
+      ]
+    : [];
+  const requestedFeaturedIndex =
+    featuredSelection.scope === featuredScopeKey ? featuredSelection.index : 0;
+  const featuredIndex = Math.min(
+    requestedFeaturedIndex,
+    Math.max(featuredStories.length - 1, 0)
+  );
+  const activeFeaturedStory = featuredStories[featuredIndex] ?? featuredStories[0];
   const latestWire = scopedPosts
     .filter((p) => p.sourceKind !== "sponsored" && p.id !== leadStory?.id)
     .slice(0, 5);
@@ -156,6 +183,70 @@ export default function PethriPulseHomePage() {
     .filter((p) => p.sourceKind !== "sponsored")
     .sort((a, b) => b.likesCount + b.sharesCount - (a.likesCount + a.sharesCount))
     .slice(0, 4);
+
+  const changeFeatured = (direction: 1 | -1) => {
+    if (featuredStories.length < 2) return;
+    setSlideDirection(direction);
+    setFeaturedSelection((current) => {
+      const currentIndex =
+        current.scope === featuredScopeKey ? current.index : 0;
+      return {
+        scope: featuredScopeKey,
+        index:
+          (currentIndex + direction + featuredStories.length) %
+          featuredStories.length,
+      };
+    });
+  };
+
+  const selectFeatured = (index: number) => {
+    if (index === featuredIndex) return;
+    setSlideDirection(index > featuredIndex ? 1 : -1);
+    setFeaturedSelection({ scope: featuredScopeKey, index });
+  };
+
+  useEffect(() => {
+    if (
+      featuredStories.length < 2 ||
+      isCarouselHovered ||
+      isCarouselFocused
+    ) {
+      return;
+    }
+
+    const intervalId = window.setInterval(() => {
+      setSlideDirection(1);
+      setFeaturedSelection((current) => {
+        const currentIndex =
+          current.scope === featuredScopeKey ? current.index : 0;
+        return {
+          scope: featuredScopeKey,
+          index: (currentIndex + 1) % featuredStories.length,
+        };
+      });
+    }, 4000);
+
+    return () => window.clearInterval(intervalId);
+  }, [
+    featuredIndex,
+    featuredScopeKey,
+    featuredStories.length,
+    isCarouselFocused,
+    isCarouselHovered,
+  ]);
+
+  const handleFeaturedTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
+    touchStartXRef.current = event.changedTouches[0]?.clientX ?? null;
+  };
+
+  const handleFeaturedTouchEnd = (event: React.TouchEvent<HTMLDivElement>) => {
+    const startX = touchStartXRef.current;
+    const endX = event.changedTouches[0]?.clientX;
+    touchStartXRef.current = null;
+    if (startX === null || endX === undefined) return;
+    const distance = endX - startX;
+    if (Math.abs(distance) > 48) changeFeatured(distance < 0 ? 1 : -1);
+  };
 
   const getTitle = (p: PostItem) =>
     language === "kn" && p.headlineKn ? p.headlineKn : p.headline;
@@ -204,34 +295,72 @@ export default function PethriPulseHomePage() {
 
       {/* 1. COMMANDING FULL-BLEED EDITORIAL COVER STAGE (Clean white canvas with breathing room) */}
       <section className="mx-auto max-w-360 px-4 sm:px-6 pt-8 sm:pt-12 pb-8">
-        {leadStory ? (
-          <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-[#E8EDF5] bg-white text-[#17243A] shadow-[0_20px_60px_-40px_rgba(18,59,120,0.3)]">
+        {activeFeaturedStory ? (
+          <div
+            role="region"
+            aria-label="Featured local news"
+            aria-roledescription="carousel"
+            aria-live="off"
+            className="relative grid touch-pan-y overflow-x-clip"
+            onMouseEnter={() => setIsCarouselHovered(true)}
+            onMouseLeave={() => setIsCarouselHovered(false)}
+            onFocusCapture={() => setIsCarouselFocused(true)}
+            onBlurCapture={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                setIsCarouselFocused(false);
+              }
+            }}
+            onTouchStart={handleFeaturedTouchStart}
+            onTouchEnd={handleFeaturedTouchEnd}
+          >
+            <AnimatePresence mode="sync" initial={false} custom={slideDirection}>
+              <motion.article
+                key={activeFeaturedStory.id}
+                custom={slideDirection}
+                variants={{
+                  enter: (direction: number) => ({
+                    x: direction > 0 ? 28 : -28,
+                  }),
+                  center: { x: 0 },
+                  exit: (direction: number) => ({
+                    x: direction > 0 ? -28 : 28,
+                  }),
+                }}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.58, ease: [0.22, 1, 0.36, 1] }}
+                style={{ backfaceVisibility: "hidden" }}
+                className="col-start-1 row-start-1 relative w-full overflow-hidden rounded-2xl sm:rounded-3xl border border-[#E8EDF5] bg-white text-[#17243A] shadow-[0_20px_60px_-40px_rgba(18,59,120,0.3)]"
+              >
             <div className="grid lg:grid-cols-12 lg:min-h-135">
               {/* Left 7 cols: Full-Bleed Hero Photography */}
               <Link
-                href={`/article/${leadStory.id}`}
+                href={`/article/${activeFeaturedStory.id}`}
                 className="relative lg:col-span-7 block min-h-57.5 sm:min-h-85 lg:min-h-135 overflow-hidden group"
               >
                 <GsapImageMask
                   immediate
                   priority
                   src={
-                    leadStory.media[0]?.url ?? "/images/photos/pethri-town.jpg"
+                    activeFeaturedStory.media[0]?.url ?? "/images/photos/pethri-town.jpg"
                   }
-                  alt={getTitle(leadStory)}
+                  alt={getTitle(activeFeaturedStory)}
                   sizes="(min-width: 1440px) 840px, (min-width: 1024px) 58vw, calc(100vw - 32px)"
                   className="h-full w-full min-h-57.5 sm:min-h-85 lg:min-h-135"
                 />
                 <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#17243A]/55 via-transparent to-[#17243A]/10" />
                 <div className="absolute top-4 left-4 sm:top-5 sm:left-5 z-10 flex flex-wrap items-center gap-2">
-                  {leadStory.isBreaking && (
+                  {activeFeaturedStory.isBreaking && (
                     <AnimatedLiveIndicator
                       label={dict.sections.breakingNews}
                       showWaveform
                     />
                   )}
                   <span className="rounded-full bg-[#123B78] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-white">
-                    {dict.sections.newsroomDispatch}
+                    {activeFeaturedStory.sourceKind === "newsroom"
+                      ? dict.sections.newsroomDispatch
+                      : dict.sections.communityContributions}
                   </span>
                 </div>
               </Link>
@@ -242,35 +371,35 @@ export default function PethriPulseHomePage() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.16em] text-[#123B78]">
                       <MapPin className="h-3.5 w-3.5" />
-                      {leadStory.localityName} ·{" "}
+                      {activeFeaturedStory.localityName} ·{" "}
                       {language === "kn"
-                        ? CATEGORY_META[leadStory.category].labelKn
-                        : CATEGORY_META[leadStory.category].label}
+                        ? CATEGORY_META[activeFeaturedStory.category].labelKn
+                        : CATEGORY_META[activeFeaturedStory.category].label}
                     </span>
                     <VerificationBadge
-                      tier={leadStory.verificationTier}
+                      tier={activeFeaturedStory.verificationTier}
                       compact
                     />
                   </div>
 
-                  <Link href={`/article/${leadStory.id}`} className="group block">
-                    <MaskedHeadlineReveal key={leadStory.id} delay={0.06}>
+                  <Link href={`/article/${activeFeaturedStory.id}`} className="group block">
+                    <MaskedHeadlineReveal key={activeFeaturedStory.id} delay={0.06}>
                       <h1 className="mt-3 sm:mt-5 font-editorial text-2xl sm:text-4xl lg:text-[48px] leading-[1.08] tracking-tight text-[#123B78] group-hover:text-[#E3131B] transition-colors">
-                        {getTitle(leadStory)}
+                        {getTitle(activeFeaturedStory)}
                       </h1>
                     </MaskedHeadlineReveal>
                   </Link>
 
                   <p className="mt-3 sm:mt-5 text-xs sm:text-base leading-relaxed text-[#667085] line-clamp-3 sm:line-clamp-4">
-                    {getBody(leadStory)}
+                    {getBody(activeFeaturedStory)}
                   </p>
 
-                  {leadStory.corrections.length > 0 && (
+                  {activeFeaturedStory.corrections.length > 0 && (
                     <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#E8EDF5] bg-[#F4F6FA] px-3 py-1.5 text-xs font-medium text-[#17243A]">
                       <FileEdit className="h-3.5 w-3.5 shrink-0 text-[#E3131B]" />
                       <span>
                         Correction:{" "}
-                        {leadStory.corrections[0].summary.slice(0, 74)}...
+                        {activeFeaturedStory.corrections[0].summary.slice(0, 74)}...
                       </span>
                     </div>
                   )}
@@ -279,22 +408,22 @@ export default function PethriPulseHomePage() {
                 <div className="mt-6 sm:mt-8 pt-4 sm:pt-6 border-t border-[#E8EDF5] flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
                     <img
-                      src={leadStory.author.avatarUrl}
-                      alt={leadStory.author.fullName}
+                      src={activeFeaturedStory.author.avatarUrl}
+                      alt={activeFeaturedStory.author.fullName}
                       className="h-8 w-8 rounded-full object-cover ring-1 ring-[#E8EDF5]"
                     />
                     <div className="text-xs">
                       <p className="font-bold text-[#17243A]">
-                        {leadStory.author.fullName}
+                        {activeFeaturedStory.author.fullName}
                       </p>
                       <p className="text-[#667085]">
-                        <RelativeTime iso={leadStory.createdAt} />
+                        <RelativeTime iso={activeFeaturedStory.createdAt} />
                       </p>
                     </div>
                   </div>
 
                   <Link
-                    href={`/article/${leadStory.id}`}
+                    href={`/article/${activeFeaturedStory.id}`}
                     className="inline-flex items-center gap-2 rounded-full bg-[#123B78] px-4 sm:px-5 py-2 sm:py-2.5 text-xs font-extrabold text-white transition-all hover:bg-[#0E2F60]"
                   >
                     {dict.sections.readFullReport}
@@ -303,6 +432,65 @@ export default function PethriPulseHomePage() {
                 </div>
               </div>
             </div>
+              </motion.article>
+            </AnimatePresence>
+            {featuredStories.length > 1 && (
+              <nav
+                aria-label="Featured story controls"
+                className="col-start-1 row-start-2 mt-4 flex items-center justify-between gap-3"
+              >
+                <div className="flex items-center gap-2">
+                  {featuredStories.map((story, index) => (
+                    <button
+                      key={story.id}
+                      type="button"
+                      aria-label={`Show featured story ${index + 1}`}
+                      aria-pressed={index === featuredIndex}
+                      onClick={() => selectFeatured(index)}
+                      className="flex min-h-8 min-w-8 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123B78]"
+                    >
+                      <span
+                        className={cn(
+                          "h-2 rounded-full transition-all",
+                          index === featuredIndex
+                            ? "w-7 bg-[#E3131B]"
+                            : "w-2 bg-[#123B78]/30"
+                        )}
+                      />
+                    </button>
+                  ))}
+                  <Link
+                    href="/feed"
+                    className="ml-2 inline-flex items-center gap-1 text-xs font-extrabold text-[#123B78] hover:underline"
+                  >
+                    {dict.sections.allNews}
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-xs font-bold text-[#667085]">
+                    {String(featuredIndex + 1).padStart(2, "0")} /{" "}
+                    {String(featuredStories.length).padStart(2, "0")}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Previous featured story"
+                    onClick={() => changeFeatured(-1)}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E8EDF5] bg-white text-[#123B78] transition-colors hover:border-[#123B78] hover:bg-[#F4F6FA]"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next featured story"
+                    onClick={() => changeFeatured(1)}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E8EDF5] bg-white text-[#123B78] transition-colors hover:border-[#123B78] hover:bg-[#F4F6FA]"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              </nav>
+            )}
           </div>
         ) : loading ? (
           <div
@@ -524,67 +712,6 @@ export default function PethriPulseHomePage() {
         </div>
       </section>
 
-      {/* 4. NEWSROOM DISPATCHES — CLEAN 3-COLUMN MAGAZINE SPREAD */}
-      {secondaryNewsroom.length > 0 && (
-        <section className="mx-auto max-w-360 px-4 sm:px-6 py-8 sm:py-12 border-t border-[#E8EDF5]">
-          <EditorialReveal>
-            <div className="flex items-end justify-between gap-4 mb-7">
-              <div>
-                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#123B78]">
-                  {dict.sections.authorisedReporting}
-                </p>
-                <h2 className="mt-1 font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#17243A]">
-                  {dict.sections.newsroomDispatch}
-                </h2>
-              </div>
-              <Link
-                href="/feed?sourceKind=newsroom"
-                className="inline-flex items-center gap-1 text-xs font-extrabold text-[#123B78] hover:underline"
-              >
-                {dict.sections.allNews} <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-
-            <div className="grid gap-8 md:grid-cols-3">
-              {secondaryNewsroom.map((story) => (
-                <Link
-                  key={story.id}
-                  href={`/article/${story.id}`}
-                  className="group block"
-                >
-                  <div className="aspect-16/10 overflow-hidden rounded-2xl bg-[#F4F6FA]">
-                    <img
-                      src={
-                        story.media[0]?.url ?? "/images/photos/paddy-harvest.jpg"
-                      }
-                      alt={getTitle(story)}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                    />
-                  </div>
-                  <div className="mt-4 flex items-center justify-between gap-2">
-                    <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#123B78]">
-                      {story.localityName} ·{" "}
-                      {language === "kn"
-                        ? CATEGORY_META[story.category].labelKn
-                        : CATEGORY_META[story.category].short}
-                    </span>
-                    <VerificationBadge tier={story.verificationTier} compact />
-                  </div>
-                  <h3 className="mt-2 font-editorial text-2xl leading-snug text-[#17243A] group-hover:text-[#123B78] transition-colors">
-                    {getTitle(story)}
-                  </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-[#667085] line-clamp-2">
-                    {getBody(story)}
-                  </p>
-                </Link>
-              ))}
-            </div>
-          </EditorialReveal>
-        </section>
-      )}
-
       <section className="relative isolate overflow-hidden border-y border-[#123B78]/20 py-12 text-white sm:py-14">
         <div
           aria-hidden="true"
@@ -690,39 +817,45 @@ export default function PethriPulseHomePage() {
             </div>
 
             <div className="divide-y divide-[#E8EDF5]">
-              {reviewedCommunityPosts.slice(0, 4).map((item) => (
-                <Link
-                  key={item.id}
-                  href={`/article/${item.id}`}
-                  className="group flex items-start gap-4 py-4 first:pt-0 last:pb-0"
-                >
-                  <img
-                    src={item.media[0]?.url ?? "/images/photos/civic-road.jpg"}
-                    alt={getTitle(item)}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-20 w-24 shrink-0 rounded-xl object-cover bg-[#F4F6FA]"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[10px] font-bold uppercase text-[#123B78]">
-                        {item.localityName} ·{" "}
-                        {language === "kn"
-                          ? CATEGORY_META[item.category].labelKn
-                          : CATEGORY_META[item.category].short}
-                      </span>
-                      <VerificationBadge tier={item.verificationTier} compact />
+              {reviewedCommunityPosts
+                .filter(
+                  (item) =>
+                    !featuredStories.some((story) => story.id === item.id)
+                )
+                .slice(0, 4)
+                .map((item) => (
+                  <Link
+                    key={item.id}
+                    href={`/article/${item.id}`}
+                    className="group flex items-start gap-4 py-4 first:pt-0 last:pb-0"
+                  >
+                    <img
+                      src={item.media[0]?.url ?? "/images/photos/civic-road.jpg"}
+                      alt={getTitle(item)}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-20 w-24 shrink-0 rounded-xl object-cover bg-[#F4F6FA]"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-[10px] font-bold uppercase text-[#123B78]">
+                          {item.localityName} ·{" "}
+                          {language === "kn"
+                            ? CATEGORY_META[item.category].labelKn
+                            : CATEGORY_META[item.category].short}
+                        </span>
+                        <VerificationBadge tier={item.verificationTier} compact />
+                      </div>
+                      <h3 className="mt-1 font-editorial text-lg leading-snug text-[#17243A] group-hover:text-[#123B78] transition-colors line-clamp-2">
+                        {getTitle(item)}
+                      </h3>
+                      <p className="mt-1 text-[11px] text-[#667085]">
+                        {item.author.fullName} ·{" "}
+                        <RelativeTime iso={item.createdAt} />
+                      </p>
                     </div>
-                    <h3 className="mt-1 font-editorial text-lg leading-snug text-[#17243A] group-hover:text-[#123B78] transition-colors line-clamp-2">
-                      {getTitle(item)}
-                    </h3>
-                    <p className="mt-1 text-[11px] text-[#667085]">
-                      {item.author.fullName} ·{" "}
-                      <RelativeTime iso={item.createdAt} />
-                    </p>
-                  </div>
-                </Link>
-              ))}
+                  </Link>
+                ))}
             </div>
           </div>
 

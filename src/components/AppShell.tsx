@@ -74,6 +74,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
   const [searchQuery, setSearchQuery] = useState("");
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [headerVisible, setHeaderVisible] = useState(true);
+
+  useEffect(() => {
+    if (isStudioRoute) return;
+
+    let previousY = window.scrollY;
+    const handleScroll = () => {
+      const currentY = window.scrollY;
+      const direction = currentY - previousY;
+
+      if (drawerOpen || notifOpen || mobileSearchOpen || currentY <= 80) {
+        setHeaderVisible(true);
+      } else if (direction > 4) {
+        setHeaderVisible(false);
+      } else if (direction < -4) {
+        setHeaderVisible(true);
+      }
+
+      if (Math.abs(direction) > 4) previousY = currentY;
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [drawerOpen, isStudioRoute, mobileSearchOpen, notifOpen]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -208,7 +232,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen flex flex-col bg-white text-[#17243A]">
       <ScrollProgressBar />
 
-      <header className="relative z-40 overflow-hidden border-b border-[#E8EDF5] bg-white text-white">
+      <header
+        onFocusCapture={() => setHeaderVisible(true)}
+        className={cn(
+          "sticky top-0 z-40 overflow-hidden border-b border-[#E8EDF5] bg-white text-white transition-transform duration-200 focus-within:translate-y-0",
+          headerVisible ? "translate-y-0" : "-translate-y-full"
+        )}
+      >
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-0"

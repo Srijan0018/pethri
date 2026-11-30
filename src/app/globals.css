@@ -113,6 +113,31 @@ textarea {
   box-shadow: 0 12px 32px -28px rgb(23 36 58 / 28%);
 }
 
+.pethri-news-card {
+  position: relative;
+  isolation: isolate;
+}
+
+.pethri-news-card::before {
+  position: absolute;
+  z-index: -1;
+  inset: 1px;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      ellipse 19rem 8rem at top left,
+      color-mix(in srgb, var(--pethri-red) 12%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 19rem 8rem at bottom right,
+      color-mix(in srgb, var(--pethri-navy) 12%, transparent),
+      transparent
+    );
+  content: "";
+  pointer-events: none;
+}
+
 .pethri-button-primary {
   display: inline-flex;
   align-items: center;
@@ -147,6 +172,41 @@ textarea {
     linear-gradient(to right, rgb(18 59 120 / 4%) 1px, transparent 1px),
     linear-gradient(to bottom, rgb(18 59 120 / 4%) 1px, transparent 1px);
   background-size: 40px 40px;
+}
+
+.karavali-map-field {
+  background-image:
+    radial-gradient(ellipse at 18% 24%, rgb(108 191 129 / 48%), transparent 44%),
+    radial-gradient(ellipse at 80% 72%, rgb(30 116 76 / 34%), transparent 46%),
+    linear-gradient(128deg, #eaf5e5, #d6eddb 38%, #b8dfc7 68%, #edf5dc);
+  background-size: 180% 180%;
+  animation: karavali-map-flow 22s ease-in-out infinite alternate;
+}
+
+.karavali-map-grid {
+  background-image:
+    linear-gradient(to right, rgb(23 91 57 / 8%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(23 91 57 / 8%) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.karavali-map-route {
+  animation: karavali-route-flow 12s linear infinite;
+}
+
+@keyframes karavali-map-flow {
+  0% {
+    background-position: 0% 40%;
+  }
+  100% {
+    background-position: 100% 60%;
+  }
+}
+
+@keyframes karavali-route-flow {
+  to {
+    stroke-dashoffset: -56;
+  }
 }
 
 .bg-ink-grid {

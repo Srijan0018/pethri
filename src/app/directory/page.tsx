@@ -309,10 +309,14 @@ function EventsAndDirectoryContent() {
               No {eventTime} events match these filters.
             </div>
           ) : (
-            <StaggerGroup className="grid gap-4 md:grid-cols-3">
+            <StaggerGroup
+              className="grid gap-4 md:grid-cols-3"
+              stagger={0.5}
+              scrollScrub
+            >
               {events.map((evt) => (
                 <StaggerItem key={evt.id}>
-                  <div className="h-full rounded-3xl border border-[#E8EDF5] bg-white p-6 flex flex-col justify-between hover:border-[#0E2F60]/45 transition-colors">
+                  <div className="h-full rounded-3xl border-2 border-[#123B78]/60 bg-white p-6 flex flex-col justify-between shadow-[0_14px_34px_-22px_rgba(227,19,27,0.65)] transition-all duration-300 hover:-translate-y-1 hover:border-[#123B78] hover:shadow-[0_22px_42px_-20px_rgba(227,19,27,0.78)]">
                     <div>
                       {evt.imageUrl && (
                         <Image

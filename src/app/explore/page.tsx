@@ -524,7 +524,7 @@ function ExploreContent() {
               </div>
             </div>
           ) : (
-            <div className="rounded-2xl border border-[#E8EDF5] bg-white p-5">
+            <div className="relative overflow-hidden rounded-2xl border border-[#C9D8EF] border-t-4 border-t-[#123B78] bg-linear-to-br from-[#F8FAFE] via-[#F1F5FC] to-[#E8EFFA] p-5 shadow-[0_18px_42px_-34px_rgba(18,59,120,0.22)]">
               <h2 className="font-display text-lg font-extrabold text-[#17243A]">
                 All Karavali Localities ({localities.length})
               </h2>
@@ -560,10 +560,10 @@ function ExploreContent() {
                   )
                 }
                 className={cn(
-                  "rounded-2xl border p-3 text-left transition-all",
+                  "rounded-2xl border p-3 text-left transition-all duration-300 hover:-translate-y-0.5",
                   activeLocalityId === loc.id
-                    ? "border-[#0E2F60] bg-[#0E2F60] text-white electric-glow"
-                    : "border-[#E8EDF5] bg-white hover:border-[#0E2F60]"
+                    ? "border-[#175B3A] bg-linear-to-br from-[#155B3C] via-[#1D754A] to-[#31945A] text-white shadow-[0_12px_28px_-16px_rgba(18,59,120,0.72)]"
+                    : "border-[#D3DFF0] bg-linear-to-br from-[#FCFDFF] via-[#F5F8FD] to-[#EDF3FB] text-[#29446B] hover:border-[#123B78]/60 hover:shadow-[0_12px_24px_-18px_rgba(18,59,120,0.38)]"
                 )}
               >
                 <p className="text-xs font-bold">
@@ -574,7 +574,7 @@ function ExploreContent() {
                     "mt-0.5 text-[10px]",
                     activeLocalityId === loc.id
                       ? "text-white/85"
-                      : "text-[#667085]"
+                      : "text-[#6F829F]"
                   )}
                 >
                   {loc.activeReporters} reporters ·{" "}

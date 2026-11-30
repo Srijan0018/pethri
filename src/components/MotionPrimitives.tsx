@@ -231,9 +231,13 @@ export function EditorialReveal({
 export function StaggerGroup({
   children,
   className,
+  stagger = 0.06,
+  scrollScrub = false,
 }: {
   children: React.ReactNode;
   className?: string;
+  stagger?: number;
+  scrollScrub?: boolean;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const childCount = React.Children.count(children);
@@ -246,11 +250,15 @@ export function StaggerGroup({
       const container = containerRef.current;
       if (!container) return;
       const items = container.querySelectorAll(
-        ":scope > .pethri-stagger-item:not([data-gsap-done='1'])"
+        scrollScrub
+          ? ":scope > .pethri-stagger-item"
+          : ":scope > .pethri-stagger-item:not([data-gsap-done='1'])"
       );
       if (!items || items.length === 0) return;
 
-      items.forEach((el) => el.setAttribute("data-gsap-done", "1"));
+      if (!scrollScrub) {
+        items.forEach((el) => el.setAttribute("data-gsap-done", "1"));
+      }
 
       const rect = container.getBoundingClientRect();
       const alreadyVisible =
@@ -258,31 +266,41 @@ export function StaggerGroup({
 
       gsap.fromTo(
         items,
-        { opacity: 0, y: 20, scale: 0.98 },
+        { opacity: 0, y: scrollScrub ? -32 : 20, scale: 0.98 },
         {
           opacity: 1,
           y: 0,
           scale: 1,
-          duration: 0.48,
-          stagger: 0.06,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-          ...(alreadyVisible
-            ? {}
-            : {
+          duration: scrollScrub ? 1 : 0.48,
+          stagger,
+          ease: scrollScrub ? "power2.out" : "power3.out",
+          ...(scrollScrub ? {} : { clearProps: "transform,opacity" }),
+          ...(scrollScrub
+            ? {
                 scrollTrigger: {
                   trigger: container,
-                  start: "top 95%",
-                  once: true,
+                  start: "top 88%",
+                  end: "bottom 20%",
+                  scrub: 0.4,
+                  invalidateOnRefresh: true,
                 },
-              }),
+              }
+            : alreadyVisible
+              ? {}
+              : {
+                  scrollTrigger: {
+                    trigger: container,
+                    start: "top 95%",
+                    once: true,
+                  },
+                }),
         }
       );
       ScrollTrigger.refresh();
     });
 
     return () => mm.revert();
-  }, [childCount]);
+  }, [childCount, scrollScrub, stagger]);
 
   return (
     <div ref={containerRef} className={className}>

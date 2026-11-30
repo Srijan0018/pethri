@@ -198,7 +198,7 @@ export function PostCard({
       whileHover={{ y: -2 }}
       transition={{ type: "spring", stiffness: 360, damping: 28 }}
       className={cn(
-        "overflow-hidden rounded-2xl border bg-white transition-all hover:border-[#0E2F60]/45 hover:shadow-lg",
+        "pethri-news-card overflow-hidden rounded-2xl border bg-white transition-all hover:border-[#0E2F60]/45 hover:shadow-lg",
         isSponsored
           ? "border-[#E8EDF5] bg-[#FFFFFF]"
           : isNewsroom

@@ -4,8 +4,6 @@ import React, { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
-  FileText,
-  Flame,
   MapPin,
   Megaphone,
   Search,
@@ -19,7 +17,6 @@ import type {
   PostCategory,
   PostItem,
   PostSourceKind,
-  VerificationTier,
 } from "@/types/pethri";
 
 function FeedContent() {
@@ -33,7 +30,6 @@ function FeedContent() {
   const initialLocality = searchParams.get("locality");
 
   const {
-    localities,
     businesses,
     announcements,
     directoryLoading,
@@ -41,11 +37,8 @@ function FeedContent() {
     refreshDirectory,
     activeLocalityId,
     setActiveLocalityId,
-    isAuthenticated,
-    requireAuth,
     language,
     dict,
-    showToast,
   } = usePethri();
   const [posts, setPosts] = useState<PostItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -64,15 +57,9 @@ function FeedContent() {
     setPrevInitialSourceKind(initialSourceKind);
     setSourceKind(initialSourceKind);
   }
-  const [verification, setVerification] = useState<VerificationTier | "all">(
-    "all"
-  );
   const [search, setSearch] = useState("");
-  const [followedLocalities, setFollowedLocalities] = useState<
-    Record<string, boolean>
-  >({});
 
-  const filterKey = `${activeLocalityId}|${category}|${sourceKind}|${verification}|${search}`;
+  const filterKey = `${activeLocalityId}|${category}|${sourceKind}|${search}`;
   const [prevFilterKey, setPrevFilterKey] = useState(filterKey);
   if (filterKey !== prevFilterKey) {
     setPrevFilterKey(filterKey);
@@ -85,39 +72,6 @@ function FeedContent() {
     }
   }, [initialLocality, setActiveLocalityId]);
 
-  useEffect(() => {
-    let active = true;
-    if (!isAuthenticated) {
-      queueMicrotask(() => {
-        if (active) setFollowedLocalities({});
-      });
-      return () => {
-        active = false;
-      };
-    }
-    fetch("/api/preferences")
-      .then(async (response) => {
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error ?? "Unable to load follows.");
-        if (active && Array.isArray(data.followedLocalities)) {
-          setFollowedLocalities(
-            Object.fromEntries(data.followedLocalities.map((id: string) => [id, true]))
-          );
-        }
-      })
-      .catch((error: unknown) => {
-        if (active) {
-          showToast(
-            error instanceof Error ? error.message : "Unable to load follows.",
-            "error"
-          );
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, [isAuthenticated, showToast]);
-
   const fetchFeed = useCallback(async () => {
     setLoading(true);
     setLoadError(null);
@@ -126,7 +80,6 @@ function FeedContent() {
       if (activeLocalityId !== "all") params.set("locality", activeLocalityId);
       if (category !== "all") params.set("category", category);
       if (sourceKind !== "all") params.set("sourceKind", sourceKind);
-      if (verification !== "all") params.set("verification", verification);
       if (search.trim()) params.set("search", search.trim());
       params.set("limit", "20");
       params.set("offset", String(offset));
@@ -145,7 +98,7 @@ function FeedContent() {
     } finally {
       setLoading(false);
     }
-  }, [activeLocalityId, category, sourceKind, verification, search, offset]);
+  }, [activeLocalityId, category, sourceKind, search, offset]);
 
   useEffect(() => {
     let active = true;
@@ -161,136 +114,206 @@ function FeedContent() {
     setPosts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
   };
 
-  const handleFollowLocality = async (locId: string) => {
-    if (!requireAuth("follow localities")) return;
-    const res = await fetch("/api/broadcast", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "toggle_follow_locality",
-        localityId: locId,
-      }),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      setFollowedLocalities((prev) => ({ ...prev, [locId]: Boolean(data.following) }));
-      showToast(
-        data.following ? "Following locality updates" : "Unfollowed locality",
-        "info"
-      );
-    } else {
-      const data = await res.json();
-      showToast(data.error ?? "Unable to update locality follow.", "error");
-    }
-  };
-
   return (
     <div className="mx-auto max-w-[1440px] px-4 py-6">
       <div className="grid gap-6 lg:grid-cols-12 items-start">
         {/* LEFT RAIL */}
-        <aside className="hidden lg:block lg:col-span-3 sticky top-20 space-y-4">
-          <div className="rounded-2xl border border-[#E8EDF5] bg-white p-4">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#123B78]">
-              Editorial Desk Filter
-            </p>
-            <div className="mt-2.5 space-y-1">
-              {(
-                [
-                  { id: "all", label: "All Published Content" },
-                  { id: "newsroom", label: "Verified Newsroom" },
-                  { id: "citizen", label: "Reviewed Community Tips" },
-                  { id: "sponsored", label: "Sponsored Partners" },
-                ] as const
-              ).map((src) => (
-                <button
-                  key={src.id}
-                  type="button"
-                  onClick={() => setSourceKind(src.id)}
-                  className={cn(
-                    "flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-bold transition-colors",
-                    sourceKind === src.id
-                      ? "bg-[#123B78] text-white"
-                      : "text-[#17243A] hover:bg-[#F4F6FA]"
-                  )}
-                >
-                  <span>{src.label}</span>
-                  {sourceKind === src.id && (
-                    <span className="h-2 w-2 rounded-full bg-[#0E2F60]" />
-                  )}
-                </button>
-              ))}
-            </div>
-          </div>
+        <aside className="hidden lg:block lg:col-span-3 lg:self-stretch">
+          <div className="space-y-4 lg:sticky lg:top-20 lg:max-h-[calc(100vh_-_6rem)] lg:overflow-y-auto">
+              <div className="rounded-2xl border border-[#D7E3DA] bg-[#F0F4F1] p-4">
+                <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#123B78]">
+                  Editorial Desk Filter
+                </p>
+                <div className="mt-2.5 space-y-1">
+                  {(
+                    [
+                      { id: "all", label: "All Published Content" },
+                      { id: "newsroom", label: "Verified Newsroom" },
+                      { id: "citizen", label: "Reviewed Community Tips" },
+                      { id: "sponsored", label: "Sponsored Partners" },
+                    ] as const
+                  ).map((src) => (
+                    <button
+                      key={src.id}
+                      type="button"
+                      onClick={() => setSourceKind(src.id)}
+                      className={cn(
+                        "flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-bold transition-colors",
+                        sourceKind === src.id
+                          ? "bg-[#123B78] text-white"
+                          : "text-[#17243A] hover:bg-white/75"
+                      )}
+                    >
+                      <span>{src.label}</span>
+                      {sourceKind === src.id && (
+                        <span className="h-2 w-2 rounded-full bg-white" />
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-          <div className="rounded-2xl border border-[#E8EDF5] bg-white p-4">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#123B78]">
-              Filter by Beat
-            </p>
-            <div className="mt-2.5 space-y-1">
-              <button
-                type="button"
-                onClick={() => setCategory("all")}
-                className={cn(
-                  "flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-bold transition-colors",
-                  category === "all"
-                    ? "bg-[#123B78] text-white"
-                    : "text-[#17243A] hover:bg-[#F4F6FA]"
-                )}
-              >
-                <span>All Beats</span>
-              </button>
-              {(Object.keys(CATEGORY_META) as PostCategory[]).map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setCategory(cat)}
-                  className={cn(
-                    "flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold transition-colors",
-                    category === cat
-                      ? "bg-[#F4F6FA] text-[#123B78] font-bold"
-                      : "text-[#667085] hover:bg-[#FFFFFF] hover:text-[#17243A]"
-                  )}
-                >
-                  <span>
-                    {language === "kn"
-                      ? CATEGORY_META[cat].labelKn
-                      : CATEGORY_META[cat].label}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-[#E8EDF5] bg-white p-4">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#123B78]">
-              Verification Tier
-            </p>
-            <div className="mt-2.5 flex flex-wrap gap-1.5">
-              {(["all", "verified", "reviewed", "community"] as const).map(
-                (tier) => (
+              <div className="rounded-2xl border border-[#D7E3DA] bg-[#F0F4F1] p-4">
+                <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#123B78]">
+                  Filter by Beat
+                </p>
+                <div className="mt-2.5 space-y-1">
                   <button
-                    key={tier}
                     type="button"
-                    onClick={() => setVerification(tier)}
+                    onClick={() => setCategory("all")}
                     className={cn(
-                      "rounded-full px-3 py-1 text-[11px] font-bold capitalize border transition-colors",
-                      verification === tier
-                        ? "bg-[#0E2F60] border-[#0E2F60] text-white"
-                        : "bg-[#FFFFFF] border-[#E8EDF5] text-[#17243A] hover:border-[#0E2F60]"
+                      "flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-bold transition-colors",
+                      category === "all"
+                        ? "bg-[#123B78] text-white"
+                        : "text-[#17243A] hover:bg-white/75"
                     )}
                   >
-                    {tier === "all" ? "All Tiers" : tier}
+                    <span>All Beats</span>
                   </button>
-                )
-              )}
+                  {(Object.keys(CATEGORY_META) as PostCategory[]).map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setCategory(cat)}
+                      className={cn(
+                        "flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold transition-colors",
+                        category === cat
+                          ? "bg-[#E8EDF5] text-[#123B78] font-bold"
+                          : "text-[#667085] hover:bg-white/75 hover:text-[#17243A]"
+                      )}
+                    >
+                      <span>
+                        {language === "kn"
+                          ? CATEGORY_META[cat].labelKn
+                          : CATEGORY_META[cat].label}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+          <div className="rounded-2xl border border-[#E8EDF5] bg-white p-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#123B78]">
+                <Megaphone className="h-4 w-4" />
+                <span>Civic Advisories</span>
+              </div>
+              <Link
+                href="/directory?tab=announcements"
+                className="text-[10px] font-bold text-[#0E2F60] hover:underline"
+              >
+                All →
+              </Link>
             </div>
+            {directoryLoading ? (
+              <div className="mt-3 space-y-2">
+                <div className="h-14 animate-pulse rounded-xl bg-[#F4F6FA]" />
+                <div className="h-14 animate-pulse rounded-xl bg-[#F4F6FA]" />
+              </div>
+            ) : directoryError ? (
+              <div
+                role="alert"
+                className="mt-3 rounded-xl border border-[#E3131B]/30 bg-[#FFF5F5] p-3 text-xs text-[#E3131B] space-y-1.5"
+              >
+                <p>{directoryError}</p>
+                <button
+                  type="button"
+                  onClick={() => void refreshDirectory()}
+                  className="font-bold underline"
+                >
+                  Retry
+                </button>
+              </div>
+            ) : announcements.length === 0 ? (
+              <p className="mt-3 text-xs text-[#667085]">
+                No active civic advisories in this area.
+              </p>
+            ) : (
+              <div className="mt-3 space-y-2.5">
+                {announcements.slice(0, 3).map((ann) => (
+                  <div
+                    key={ann.id}
+                    className={cn(
+                      "rounded-xl border bg-[#FFFFFF] p-3",
+                      ann.urgency === "urgent"
+                        ? "border-[#E3131B]/40"
+                        : "border-[#E8EDF5]"
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "text-[10px] font-bold uppercase",
+                        ann.urgency === "urgent"
+                          ? "text-[#E3131B]"
+                          : "text-[#667085]"
+                      )}
+                    >
+                      {ann.localityName} • {ann.urgency}
+                    </span>
+                    <p className="mt-0.5 text-xs font-bold text-[#17243A]">
+                      {ann.title}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="rounded-2xl border border-[#E8EDF5] bg-white p-4 text-[#17243A] space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#123B78]">
+                <Store className="h-4 w-4" />
+                <span>Karavali Directory</span>
+              </div>
+              <span className="rounded-full bg-[#F4F6FA] px-2 py-0.5 font-mono text-[10px] font-bold text-[#667085]">
+                {businesses.length}
+              </span>
+            </div>
+            {directoryLoading ? (
+              <div className="space-y-2">
+                <div className="h-16 animate-pulse rounded-xl bg-[#E8EDF5]" />
+                <div className="h-16 animate-pulse rounded-xl bg-[#E8EDF5]" />
+              </div>
+            ) : directoryError ? (
+              <p className="text-xs text-[#667085]">{directoryError}</p>
+            ) : businesses.length === 0 ? (
+              <p className="text-xs text-[#667085]">
+                No verified businesses listed in this locality yet.
+              </p>
+            ) : (
+              <div className="space-y-2.5">
+                {businesses.slice(0, 3).map((biz) => (
+                  <div
+                    key={biz.id}
+                    className="rounded-xl border border-[#E8EDF5] bg-[#F4F6FA] p-3"
+                  >
+                    <p className="text-xs font-extrabold text-[#17243A]">
+                      {biz.name}
+                    </p>
+                    <p className="mt-0.5 text-[10px] font-semibold uppercase text-[#667085]">
+                      {biz.category} · {biz.localityName}
+                    </p>
+                    <p className="mt-1 text-[11px] text-[#667085] line-clamp-2">
+                      {biz.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+            <Link
+              href="/directory?tab=businesses"
+              className="inline-block text-xs font-bold text-[#123B78] underline hover:text-[#E3131B]"
+            >
+              View All Businesses ({businesses.length}) →
+            </Link>
+          </div>
           </div>
         </aside>
 
         {/* CENTER STREAM */}
-        <section className="lg:col-span-6 space-y-4">
+        <section className="lg:col-span-9 space-y-4">
           <div className="space-y-2.5">
-            <div className="flex items-center gap-2 rounded-full border border-[#E8EDF5] bg-white px-4 py-2.5 focus-within:border-[#0E2F60] focus-within:ring-2 focus-within:ring-[#0E2F60]/15 transition-all">
+            <div className="flex items-center gap-2 rounded-full border border-[#D7E3DA] bg-[#F0F4F1] px-4 py-2.5 focus-within:border-[#123B78] focus-within:ring-2 focus-within:ring-[#123B78]/15 transition-all">
               <Search className="h-4 w-4 text-[#667085]" />
               <input
                 type="search"
@@ -315,10 +338,10 @@ function FeedContent() {
                   type="button"
                   onClick={() => setSourceKind(src.id)}
                   className={cn(
-                    "shrink-0 rounded-full px-3.5 py-1 text-xs font-bold border",
+                    "shrink-0 rounded-full px-3.5 py-1 text-xs font-bold border transition-colors",
                     sourceKind === src.id
                       ? "bg-[#123B78] border-[#123B78] text-white"
-                      : "bg-white border-[#E8EDF5] text-[#17243A]"
+                      : "bg-[#F0F4F1] border-[#D7E3DA] text-[#17243A] hover:bg-white"
                   )}
                 >
                   {src.label}
@@ -357,7 +380,6 @@ function FeedContent() {
                     setActiveLocalityId("all");
                     setCategory("all");
                     setSourceKind("all");
-                    setVerification("all");
                     setSearch("");
                   }}
                   className="rounded-full border border-[#E8EDF5] px-4 py-2 text-xs font-bold text-[#123B78] hover:border-[#0E2F60] hover:text-[#0E2F60]"
@@ -519,188 +541,6 @@ function FeedContent() {
           </div>
         </section>
 
-        {/* RIGHT RAIL */}
-        <aside className="hidden lg:block lg:col-span-3 sticky top-20 space-y-4">
-          <div className="rounded-2xl border border-[#E8EDF5] bg-white p-4">
-            <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#123B78]">
-              <Flame className="h-4 w-4" />
-              <span>Karavali Localities</span>
-            </div>
-            <div className="mt-3 space-y-2.5">
-              {localities.map((loc) => (
-                <div
-                  key={loc.id}
-                  className="flex items-center justify-between gap-2 text-xs"
-                >
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setActiveLocalityId(
-                        activeLocalityId === loc.id ? "all" : loc.id
-                      )
-                    }
-                    className={cn(
-                      "font-semibold text-left hover:text-[#0E2F60] transition-colors",
-                      activeLocalityId === loc.id
-                        ? "text-[#0E2F60] font-extrabold underline"
-                        : "text-[#667085]"
-                    )}
-                  >
-                    {language === "kn" && loc.nameKn ? loc.nameKn : loc.name}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleFollowLocality(loc.id)}
-                    className={cn(
-                      "rounded-full px-2.5 py-0.5 text-[10px] font-bold transition-colors border",
-                      followedLocalities[loc.id]
-                        ? "bg-[#123B78] border-[#123B78] text-white"
-                        : "bg-[#F4F6FA] border-[#E8EDF5] text-[#123B78] hover:border-[#0E2F60]"
-                    )}
-                  >
-                    {followedLocalities[loc.id]
-                      ? dict.actions.following
-                      : dict.actions.follow}
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Private News Tip Intake Box */}
-          <div className="rounded-2xl border border-[#E8EDF5] bg-[#F4F6FA] p-4 space-y-2">
-            <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#123B78]">
-              <FileText className="h-4 w-4" />
-              <span>Have a Verified Tip?</span>
-            </div>
-            <p className="text-[11px] leading-relaxed text-[#667085]">
-              News tips and civic reports are reviewed confidentially by our
-              newsroom before publication.
-            </p>
-            <Link
-              href="/report"
-              className="inline-block rounded-full bg-[#123B78] px-4 py-1.5 text-[11px] font-extrabold text-white hover:bg-[#0E2F60] transition-colors"
-            >
-              Submit Private Tip →
-            </Link>
-          </div>
-
-          <div className="rounded-2xl border border-[#E8EDF5] bg-white p-4">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#123B78]">
-                <Megaphone className="h-4 w-4" />
-                <span>Civic Advisories</span>
-              </div>
-              <Link
-                href="/directory?tab=announcements"
-                className="text-[10px] font-bold text-[#0E2F60] hover:underline"
-              >
-                All →
-              </Link>
-            </div>
-            {directoryLoading ? (
-              <div className="mt-3 space-y-2">
-                <div className="h-14 animate-pulse rounded-xl bg-[#F4F6FA]" />
-                <div className="h-14 animate-pulse rounded-xl bg-[#F4F6FA]" />
-              </div>
-            ) : directoryError ? (
-              <div
-                role="alert"
-                className="mt-3 rounded-xl border border-[#E3131B]/30 bg-[#FFF5F5] p-3 text-xs text-[#E3131B] space-y-1.5"
-              >
-                <p>{directoryError}</p>
-                <button
-                  type="button"
-                  onClick={() => void refreshDirectory()}
-                  className="font-bold underline"
-                >
-                  Retry
-                </button>
-              </div>
-            ) : announcements.length === 0 ? (
-              <p className="mt-3 text-xs text-[#667085]">
-                No active civic advisories in this area.
-              </p>
-            ) : (
-              <div className="mt-3 space-y-2.5">
-                {announcements.slice(0, 3).map((ann) => (
-                  <div
-                    key={ann.id}
-                    className={cn(
-                      "rounded-xl border bg-[#FFFFFF] p-3",
-                      ann.urgency === "urgent"
-                        ? "border-[#E3131B]/40"
-                        : "border-[#E8EDF5]"
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "text-[10px] font-bold uppercase",
-                        ann.urgency === "urgent"
-                          ? "text-[#E3131B]"
-                          : "text-[#667085]"
-                      )}
-                    >
-                      {ann.localityName} • {ann.urgency}
-                    </span>
-                    <p className="mt-0.5 text-xs font-bold text-[#17243A]">
-                      {ann.title}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="rounded-2xl border border-[#E8EDF5] bg-white p-4 text-[#17243A] space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#123B78]">
-                <Store className="h-4 w-4" />
-                <span>Karavali Directory</span>
-              </div>
-              <span className="rounded-full bg-[#F4F6FA] px-2 py-0.5 font-mono text-[10px] font-bold text-[#667085]">
-                {businesses.length}
-              </span>
-            </div>
-            {directoryLoading ? (
-              <div className="space-y-2">
-                <div className="h-16 animate-pulse rounded-xl bg-[#E8EDF5]" />
-                <div className="h-16 animate-pulse rounded-xl bg-[#E8EDF5]" />
-              </div>
-            ) : directoryError ? (
-              <p className="text-xs text-[#667085]">{directoryError}</p>
-            ) : businesses.length === 0 ? (
-              <p className="text-xs text-[#667085]">
-                No verified businesses listed in this locality yet.
-              </p>
-            ) : (
-              <div className="space-y-2.5">
-                {businesses.slice(0, 3).map((biz) => (
-                  <div
-                    key={biz.id}
-                    className="rounded-xl border border-[#E8EDF5] bg-[#F4F6FA] p-3"
-                  >
-                    <p className="text-xs font-extrabold text-[#17243A]">
-                      {biz.name}
-                    </p>
-                    <p className="mt-0.5 text-[10px] font-semibold uppercase text-[#667085]">
-                      {biz.category} · {biz.localityName}
-                    </p>
-                    <p className="mt-1 text-[11px] text-[#667085] line-clamp-2">
-                      {biz.description}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
-            <Link
-              href="/directory?tab=businesses"
-              className="inline-block text-xs font-bold text-[#123B78] underline hover:text-[#E3131B]"
-            >
-              View All Businesses ({businesses.length}) →
-            </Link>
-          </div>
-        </aside>
       </div>
 
     </div>

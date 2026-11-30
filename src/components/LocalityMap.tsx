@@ -86,7 +86,7 @@ export function LocalityMap({
   };
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-[#E8EDF5] bg-[#123B78] text-white shadow-sm">
+    <div className="overflow-hidden rounded-3xl border border-[#83B99A]/65 bg-[#123B78] text-white shadow-[0_24px_70px_-42px_rgba(20,88,55,0.78)]">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 px-5 py-3.5">
         <div>
           <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#F4F6FA]">
@@ -112,7 +112,7 @@ export function LocalityMap({
             type="button"
             onClick={handleUseMyLocation}
             disabled={locating}
-            className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-extrabold text-[#123B78] hover:bg-[#0E2F60] hover:text-white transition-colors disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#E0F3DC] px-3.5 py-1.5 text-xs font-extrabold text-[#174D32] hover:bg-[#BFE8C5] transition-colors disabled:opacity-60"
           >
             <LocateFixed className="h-3.5 w-3.5" />
             <span>{locating ? "Locating..." : "Find Nearest Locality"}</span>
@@ -121,48 +121,74 @@ export function LocalityMap({
       </div>
 
       {gpsStatus && (
-        <div className="flex items-center gap-2 bg-[#F4F6FA] px-5 py-2 text-[11px] font-semibold text-[#17243A]">
-          <Shield className="h-3.5 w-3.5 shrink-0 text-[#123B78]" />
+        <div className="flex items-center gap-2 bg-[#E9F5E8] px-5 py-2 text-[11px] font-semibold text-[#194A32]">
+          <Shield className="h-3.5 w-3.5 shrink-0 text-[#26784C]" />
           <span>{gpsStatus}</span>
         </div>
       )}
 
-      <div className="relative h-100 sm:h-115 w-full overflow-hidden bg-[#F4F6FA] bg-primary-grid">
+      <div className="relative isolate h-100 sm:h-115 w-full overflow-hidden bg-[#EAF5E5]">
+        <div
+          aria-hidden="true"
+          className="karavali-map-field absolute inset-0"
+        />
+        <div
+          aria-hidden="true"
+          className="karavali-map-grid pointer-events-none absolute inset-0 opacity-70"
+        />
         <svg
           viewBox="0 0 1000 500"
           preserveAspectRatio="none"
-          className="absolute inset-0 h-full w-full opacity-80"
+          className="pointer-events-none absolute inset-0 h-full w-full opacity-90"
           aria-hidden="true"
         >
-          {/* Arabian Sea Coastline Silhouette */}
+          <defs>
+            <linearGradient id="karavali-sea-gradient" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#6CC7D0" stopOpacity="0.88" />
+              <stop offset="100%" stopColor="#B9E6D8" stopOpacity="0.72" />
+            </linearGradient>
+          </defs>
           <path
             d="M0 0 L175 0 Q140 130 165 250 T210 500 L0 500 Z"
-            fill="#E8EDF5"
-            opacity="0.85"
+            fill="url(#karavali-sea-gradient)"
+            opacity="0.9"
           />
-          {/* Coastal NH-66 Highway Line */}
           <path
             d="M240 80 L280 150 L380 310 L620 420"
-            stroke="#123B78"
-            strokeWidth="3"
+            stroke="#155B3C"
+            strokeWidth="3.5"
             strokeDasharray="8 6"
+            className="karavali-map-route"
             fill="none"
-            opacity="0.7"
+            opacity="0.72"
           />
-          {/* Interior Pethri–Brahmavar–Manipal Link */}
           <path
             d="M320 230 L540 210 L680 290 L380 310"
-            stroke="#FFFFFF"
-            strokeWidth="2"
+            stroke="#F7FFF0"
+            strokeWidth="2.5"
             strokeDasharray="5 5"
             fill="none"
-            opacity="0.5"
+            opacity="0.82"
+          />
+          <path
+            d="M250 115 C365 78 430 110 520 92 S705 97 815 58"
+            stroke="#2B8054"
+            strokeWidth="1.5"
+            fill="none"
+            opacity="0.2"
+          />
+          <path
+            d="M315 385 C425 345 480 380 560 355 S715 353 835 318"
+            stroke="#F7FFF0"
+            strokeWidth="1.5"
+            fill="none"
+            opacity="0.55"
           />
         </svg>
 
-        <div className="absolute left-4 top-4 rounded-full border border-[#E8EDF5] bg-white/90 px-3 py-1 backdrop-blur-md text-[10px] font-mono text-[#667085]">
+        <div className="absolute left-4 top-4 rounded-full border border-[#8BB998]/60 bg-[#F8FFF2]/85 px-3 py-1 backdrop-blur-md text-[10px] font-mono text-[#245B3A] shadow-sm">
           <div className="flex items-center gap-1.5">
-            <Navigation className="h-3 w-3 text-[#123B78]" />
+            <Navigation className="h-3 w-3 text-[#26784C]" />
             <span>KARAVALI COAST • 12.91°N – 13.62°N</span>
           </div>
         </div>
@@ -191,18 +217,18 @@ export function LocalityMap({
                 <span
                   className={cn(
                     "absolute inset-0 -m-2 rounded-full animate-ping opacity-40",
-                    hasBreaking ? "bg-[#E3131B]" : "bg-[#123B78]"
+                    hasBreaking ? "bg-[#E3131B]" : "bg-[#38A765]"
                   )}
                 />
               )}
               <div
                 className={cn(
-                  "relative flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-extrabold shadow-lg transition-all group-hover:scale-105",
+                  "relative flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-extrabold shadow-lg transition-all duration-300 group-hover:scale-105",
                   isSelected
-                    ? "bg-[#123B78] text-white ring-4 ring-[#123B78]/15 scale-110"
+                    ? "border-[#D8F3D8]/80 bg-linear-to-r from-[#145B3A] to-[#31945A] text-white ring-4 ring-[#77D99A]/35 scale-110 shadow-[0_10px_28px_-10px_rgba(18,80,48,0.75)]"
                     : loc.isPrimary
-                      ? "bg-[#F4F6FA] text-[#17243A]"
-                      : "bg-white text-[#17243A] hover:bg-[#123B78] hover:text-white"
+                      ? "border-[#79A982]/70 bg-[#EAF4D7] text-[#245434]"
+                      : "border-[#74AA83]/65 bg-[#F8FFF3]/95 text-[#204832] hover:border-[#176A43] hover:bg-[#24794D] hover:text-white"
                 )}
               >
                 <MapPin className="h-3.5 w-3.5 shrink-0" />
@@ -212,7 +238,7 @@ export function LocalityMap({
                     "rounded-full px-1.5 py-0.5 text-[10px]",
                     isSelected
                       ? "bg-white/20 text-white"
-                      : "bg-[#F4F6FA] text-[#123B78]"
+                      : "bg-[#DCEEDB] text-[#276241]"
                   )}
                 >
                   {count}
@@ -235,7 +261,7 @@ export function LocalityMap({
                   top: `${Math.min(88, loc.mapY + 6)}%`,
                 }}
                 title={`Consented GPS Report: ${p.headline}`}
-                className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-white px-2.5 py-0.5 text-[9px] font-extrabold text-[#123B78] shadow-md border border-[#E8EDF5]"
+                className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#6CA77D]/70 bg-[#F3FBEA]/95 px-2.5 py-0.5 text-[9px] font-extrabold text-[#17573A] shadow-md"
               >
                 GPS • {CATEGORY_META[p.category].short}
               </div>
@@ -243,15 +269,15 @@ export function LocalityMap({
           })}
       </div>
 
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar bg-[#17243A] px-4 py-3">
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar bg-linear-to-r from-[#0E4935] via-[#176748] to-[#104537] px-4 py-3">
         <button
           type="button"
           onClick={() => onSelectLocality("all")}
           className={cn(
             "shrink-0 rounded-full px-3.5 py-1 text-xs font-bold transition-colors",
             selectedLocalityId === "all"
-              ? "bg-[#0E2F60] text-white"
-              : "bg-white/10 text-[#F4F6FA] hover:bg-white/20"
+              ? "bg-[#D7F2B7] text-[#17442F] shadow-[0_4px_14px_-5px_rgba(0,0,0,0.45)]"
+              : "bg-white/10 text-[#F4FFF1] hover:bg-white/20"
           )}
         >
           All Karavali ({totalPostsCount})
@@ -268,8 +294,8 @@ export function LocalityMap({
               className={cn(
                 "shrink-0 rounded-full px-3.5 py-1 text-xs font-bold transition-colors",
                 selectedLocalityId === loc.id
-                  ? "bg-[#0E2F60] text-white"
-                  : "bg-white/10 text-[#F4F6FA] hover:bg-white/20"
+                  ? "bg-[#D7F2B7] text-[#17442F] shadow-[0_4px_14px_-5px_rgba(0,0,0,0.45)]"
+                  : "bg-white/10 text-[#F4FFF1] hover:bg-white/20"
               )}
             >
               {label} ({count})
