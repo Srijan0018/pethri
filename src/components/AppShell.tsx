@@ -202,6 +202,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     },
   ];
 
+  const currentAvatarUrl = currentUser.avatarUrl?.trim();
+
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#17243A]">
       <ScrollProgressBar />
@@ -690,11 +692,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       onClick={() => setDrawerOpen(false)}
                       className="flex items-center gap-3 min-w-0"
                     >
-                      <img
-                        src={currentUser.avatarUrl}
-                        alt={currentUser.fullName}
-                        className="h-10 w-10 rounded-full object-cover ring-2 ring-[#123B78]/30"
-                      />
+                      {currentAvatarUrl ? (
+                        <img
+                          src={currentAvatarUrl}
+                          alt={currentUser.fullName}
+                          className="h-10 w-10 rounded-full object-cover ring-2 ring-[#123B78]/30"
+                        />
+                      ) : (
+                        <span
+                          aria-hidden="true"
+                          className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E8EDF5] text-[#123B78] ring-2 ring-[#123B78]/30"
+                        >
+                          <User className="h-5 w-5" />
+                        </span>
+                      )}
                       <div className="min-w-0">
                         <p className="text-xs font-extrabold text-[#17243A] truncate">
                           {currentUser.fullName}

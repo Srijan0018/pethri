@@ -115,17 +115,34 @@ export async function PUT(req: NextRequest) {
   if (!supabase) {
     return NextResponse.json({ error: "Preferences service unavailable." }, { status: 503 });
   }
-  const { error } = await supabase.from("user_locality_preferences").upsert(
-    {
-      user_id: actor.profile.id,
+  const updatedAt = new Date().toISOString();
+  const primaryLocalityId = input.localityId ?? null;
+  const { error: insertError } = await supabase
+    .from("user_locality_preferences")
+    .upsert(
+      {
+        user_id: actor.profile.id,
+        preferred_language: input.language,
+        primary_locality_id: primaryLocalityId,
+        updated_at: updatedAt,
+      },
+      { onConflict: "user_id", ignoreDuplicates: true }
+    );
+  if (insertError) {
+    return serviceUnavailableResponse("preferences.insert", insertError);
+  }
+
+  // Keep the conflict path from updating the immutable user_id column.
+  const { error: updateError } = await supabase
+    .from("user_locality_preferences")
+    .update({
       preferred_language: input.language,
-      primary_locality_id: input.localityId ?? null,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "user_id" }
-  );
-  if (error) {
-    return serviceUnavailableResponse("preferences.update", error);
+      primary_locality_id: primaryLocalityId,
+      updated_at: updatedAt,
+    })
+    .eq("user_id", actor.profile.id);
+  if (updateError) {
+    return serviceUnavailableResponse("preferences.update", updateError);
   }
 
   return NextResponse.json({

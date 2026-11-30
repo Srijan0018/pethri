@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { cache } from "react";
+import { cache, Suspense } from "react";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { getPostsRepository } from "@/lib/repositories/posts";
 import { SITE_URL } from "@/lib/site";
 import { ArticleReaderClient } from "./ArticleReaderClient";
@@ -70,7 +71,16 @@ export async function generateMetadata({
   };
 }
 
-export default async function ArticlePage({ params }: ArticlePageProps) {
+export default function ArticlePage({ params }: ArticlePageProps) {
+  return (
+    <Suspense fallback={null}>
+      <ArticleContent params={params} />
+    </Suspense>
+  );
+}
+
+async function ArticleContent({ params }: ArticlePageProps) {
+  await connection();
   const { id } = await params;
   const post = await getArticle(id);
   if (!post) notFound();
