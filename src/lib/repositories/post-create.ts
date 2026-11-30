@@ -1,6 +1,8 @@
 import type {
   ContentLanguage,
   EditorialClassification,
+  EditorialSourceDetails,
+  EditorialSourceType,
   PostCategory,
   PostFormat,
   PostSourceKind,
@@ -98,12 +100,23 @@ export function authorizePostCreateRequest(
           "Newsroom article creation requires the configured Supabase workflow.",
       };
     }
-    if (!hasPostCreatePermission(actor, "publish")) {
+    if (actor.profile.role === "citizen") {
       return {
         ok: false,
         status: 403,
         error:
-          "Forbidden: only authorised staff with active publishing permission can publish newsroom or sponsored articles.",
+          "Forbidden: only accredited newsroom staff can create newsroom or sponsored drafts.",
+      };
+    }
+    if (
+      body.publishMode === "sponsored" &&
+      !hasPostCreatePermission(actor, "publish")
+    ) {
+      return {
+        ok: false,
+        status: 403,
+        error:
+          "Forbidden: only authorised staff with active publishing permission can create sponsored articles.",
       };
     }
   }
@@ -125,6 +138,8 @@ export interface PostMediaInputItem {
   storagePath?: string;
   posterUrl?: string | null;
   aspectRatio?: string;
+  caption?: string | null;
+  attribution?: string | null;
   durationSeconds?: number | null;
 }
 
@@ -138,12 +153,15 @@ export interface PostInsertParams {
   bodyKn?: string;
   format?: PostFormat;
   isBreaking?: boolean;
+  isDeveloping?: boolean;
   isMoment?: boolean;
   media?: PostMediaInputItem[];
   approxLandmark?: string;
   sharePreciseLocation?: boolean;
   preciseLat?: number;
   preciseLng?: number;
+  sourceType?: EditorialSourceType;
+  sourceDetails?: EditorialSourceDetails;
   sourceAttribution?: string;
   sourceUrl?: string;
   publisherName?: string;
@@ -196,6 +214,34 @@ function cleanHttpUrl(val: unknown, maxLength = 500): string | null {
   }
 }
 
+function sanitizeSourceDetails(
+  details?: EditorialSourceDetails
+): Record<string, string | null> {
+  if (!details || typeof details !== "object") return {};
+  const result: Record<string, string | null> = {};
+  const entries: Array<[keyof EditorialSourceDetails, number]> = [
+    ["reporterName", 200],
+    ["reportingLocation", 200],
+    ["reportingNotes", 1500],
+    ["fieldObservations", 1500],
+    ["interviewDetails", 1500],
+    ["evidenceReference", 500],
+    ["issuingOrganisation", 200],
+    ["referenceNumber", 160],
+    ["documentDate", 64],
+    ["pressReleaseTitle", 300],
+    ["documentUrl", 1000],
+  ];
+  for (const [key, maxLen] of entries) {
+    const val = details[key];
+    if (typeof val === "string" && val.trim()) {
+      result[key] =
+        key === "documentUrl" ? cleanHttpUrl(val, maxLen) : cleanText(val, maxLen);
+    }
+  }
+  return result;
+}
+
 function missingColumn(err: SupabaseErrorLike | null | undefined): boolean {
   if (!err) return false;
   return /does not exist|PGRST204|42703/i.test(
@@ -210,10 +256,18 @@ export async function insertPostWithClient(
   const isNewsroom =
     params.publishMode === "newsroom" || params.publishMode === "sponsored";
   const targetStatus = isNewsroom
-    ? "draft"
+    ? params.moderationStatus === "pending"
+      ? "pending"
+      : "draft"
     : (params.moderationStatus ?? "pending");
   const targetTier: VerificationTier = isNewsroom ? "reviewed" : "community";
   const cleanSourceUrl = cleanHttpUrl(params.sourceUrl);
+  const resolvedSourceType: EditorialSourceType =
+    params.sourceType === "original_reporting" ||
+    params.sourceType === "official_source" ||
+    params.sourceType === "external_article"
+      ? params.sourceType
+      : "external_article";
 
   const baseInsert: Record<string, unknown> = {
     author_id: params.authorId,
@@ -251,7 +305,7 @@ export async function insertPostWithClient(
     precise_lng: params.sharePreciseLocation ? params.preciseLng : null,
   };
 
-  const extendedInsert: Record<string, unknown> = {
+  const extendedLegacyInsert: Record<string, unknown> = {
     ...baseInsert,
     source_url: cleanSourceUrl,
     publisher_name: params.publisherName
@@ -265,10 +319,20 @@ export async function insertPostWithClient(
     editorial_classification: "UNVERIFIED",
   };
 
+  const extendedStudioInsert: Record<string, unknown> = {
+    ...extendedLegacyInsert,
+    source_type: resolvedSourceType,
+    source_details: sanitizeSourceDetails(params.sourceDetails),
+    is_developing: Boolean(params.isDeveloping),
+  };
+
   const runPostInsert = (payload: Record<string, unknown>) =>
     supabaseClient.from("posts").insert(payload).select("id").single();
 
-  let { data, error } = await runPostInsert(extendedInsert);
+  let { data, error } = await runPostInsert(extendedStudioInsert);
+  if (missingColumn(error)) {
+    ({ data, error } = await runPostInsert(extendedLegacyInsert));
+  }
   if (missingColumn(error)) {
     ({ data, error } = await runPostInsert(baseInsert));
   }
@@ -283,9 +347,11 @@ export async function insertPostWithClient(
 
   if (insertedId) {
     if (Array.isArray(params.media) && params.media.length > 0) {
-      const mediaRows = params.media
-        .filter((item) => item && typeof item.url === "string" && item.url.trim())
-        .map((item, idx) => ({
+      const validMedia = params.media.filter(
+        (item) => item && typeof item.url === "string" && item.url.trim()
+      );
+      if (validMedia.length > 0) {
+        const baseMediaRows = validMedia.map((item, idx) => ({
           post_id: insertedId,
           media_type: item.mediaType === "video" ? "video" : "image",
           storage_path:
@@ -301,10 +367,23 @@ export async function insertPostWithClient(
               : null,
           sort_order: idx,
         }));
-      if (mediaRows.length > 0) {
-        const mediaResult = await supabaseClient
+        const extendedMediaRows = baseMediaRows.map((row, idx) => ({
+          ...row,
+          caption: validMedia[idx]?.caption
+            ? cleanText(validMedia[idx].caption, 240)
+            : null,
+          attribution: validMedia[idx]?.attribution
+            ? cleanText(validMedia[idx].attribution, 200)
+            : null,
+        }));
+        let mediaResult = await supabaseClient
           .from("post_media")
-          .insert(mediaRows);
+          .insert(extendedMediaRows);
+        if (missingColumn(mediaResult.error)) {
+          mediaResult = await supabaseClient
+            .from("post_media")
+            .insert(baseMediaRows);
+        }
         if (mediaResult.error) {
           throw mediaResult.error;
         }

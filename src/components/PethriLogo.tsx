@@ -5,12 +5,14 @@ import { cn } from "@/lib/utils";
 interface PethriLogoProps {
   variant?: "light" | "dark" | "image";
   size?: "sm" | "md" | "lg";
+  showWordmark?: boolean;
   className?: string;
 }
 
 export function PethriLogo({
   variant = "light",
   size = "md",
+  showWordmark = true,
   className,
 }: PethriLogoProps) {
   const uid = useId().replace(/:/g, "");
@@ -126,36 +128,37 @@ export function PethriLogo({
         />
       </svg>
 
-      {/* Editorial Wordmark + Micro Karavali Tag */}
-      <div className="flex flex-col leading-none">
-        <div
-          className={cn(
-            "font-display font-extrabold tracking-tight flex items-baseline",
-            textSize
-          )}
-        >
-          <span
+      {showWordmark ? (
+        <div className="flex flex-col leading-none">
+          <div
             className={cn(
-              isDark
-                ? "text-white drop-shadow-[0_2px_10px_rgba(11,17,32,0.55)]"
-                : "text-[#111318]"
+              "font-display font-extrabold tracking-tight flex items-baseline",
+              textSize
             )}
           >
-            pethri
-          </span>
-          <span className="text-[#C5A572] font-editorial italic font-normal ml-0.5">
-            .com
+            <span
+              className={cn(
+                isDark
+                  ? "text-white drop-shadow-[0_2px_10px_rgba(11,17,32,0.55)]"
+                  : "text-[#111318]"
+              )}
+            >
+              pethri
+            </span>
+            <span className="text-[#C5A572] font-editorial italic font-normal ml-0.5">
+              .com
+            </span>
+          </div>
+          <span
+            className={cn(
+              "mt-0.5 font-mono text-[8px] font-bold uppercase tracking-[0.32em]",
+              isDark ? "text-white/75" : "text-[#173FBE]/80"
+            )}
+          >
+            KARAVALI
           </span>
         </div>
-        <span
-          className={cn(
-            "mt-0.5 font-mono text-[8px] font-bold uppercase tracking-[0.32em]",
-            isDark ? "text-white/75" : "text-[#173FBE]/80"
-          )}
-        >
-          KARAVALI
-        </span>
-      </div>
+      ) : null}
     </div>
   );
 }

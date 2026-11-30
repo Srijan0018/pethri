@@ -1,13 +1,46 @@
 import { NextRequest, NextResponse } from "next/server";
-import { resolveRequestActorForApi } from "@/lib/server-auth";
+import {
+  hasActorPermission,
+  resolveRequestActorForApi,
+} from "@/lib/server-auth";
 import { serviceUnavailableResponse } from "@/lib/api-errors";
 import { getPostsRepository } from "@/lib/repositories/posts";
 import { isMissingColumnError, sanitizeText } from "@/lib/repositories/validation";
-import { isDirectSourceArticleUrl } from "@/lib/editorial-verification";
+import {
+  getSourceVerificationBlockReason,
+  normalizeEditorialSourceType,
+  type EditorialSourceDetails,
+} from "@/lib/editorial-verification";
 import {
   createSupabaseServerClient,
   isServerSupabaseConfigured,
 } from "@/lib/supabase/server";
+
+function sanitizeSourceDetails(raw: unknown): EditorialSourceDetails {
+  if (!raw || typeof raw !== "object") return {};
+  const input = raw as Record<string, unknown>;
+  const details: EditorialSourceDetails = {};
+  const textFields: Array<[keyof EditorialSourceDetails, number]> = [
+    ["reporterName", 200],
+    ["reportingLocation", 200],
+    ["reportingNotes", 1500],
+    ["fieldObservations", 1500],
+    ["interviewDetails", 1500],
+    ["evidenceReference", 500],
+    ["issuingOrganisation", 200],
+    ["referenceNumber", 160],
+    ["documentDate", 64],
+    ["pressReleaseTitle", 300],
+    ["documentUrl", 1000],
+  ];
+  for (const [key, maxLen] of textFields) {
+    const val = input[key];
+    if (typeof val === "string" && val.trim()) {
+      details[key] = sanitizeText(val, maxLen);
+    }
+  }
+  return details;
+}
 
 export async function POST(
   req: NextRequest,
@@ -18,42 +51,60 @@ export async function POST(
     if (resolution.response) return resolution.response;
     const actor = resolution.actor;
     if (!actor || actor.authSource !== "supabase") {
-      return NextResponse.json({ error: "A signed-in Supabase editorial session is required." }, { status: 401 });
+      return NextResponse.json(
+        { error: "A signed-in Supabase editorial session is required." },
+        { status: 401 }
+      );
     }
-    if (actor.profile.isSuspended || !["admin", "editor"].includes(actor.profile.role)) {
-      return NextResponse.json({ error: "Only an active editor or admin may verify a source." }, { status: 403 });
+    if (actor.profile.isSuspended || !hasActorPermission(actor, "verify_source")) {
+      return NextResponse.json(
+        { error: "Only an authorised editor, Website Manager, or permitted verifier may verify sources." },
+        { status: 403 }
+      );
     }
     if (!isServerSupabaseConfigured()) {
-      return NextResponse.json({ error: "Editorial verification requires Supabase." }, { status: 503 });
+      return NextResponse.json(
+        { error: "Editorial verification requires Supabase." },
+        { status: 503 }
+      );
     }
 
     const body = await req.json();
+    const sourceType = normalizeEditorialSourceType(
+      typeof body.sourceType === "string" ? body.sourceType : null,
+      typeof body.editorialClassification === "string"
+        ? body.editorialClassification
+        : null
+    );
     const sourceUrl =
       typeof body.sourceUrl === "string" ? body.sourceUrl.trim() : "";
+    const sourceDetails = sanitizeSourceDetails(body.sourceDetails);
     const evidenceNote = sanitizeText(body.evidenceNote, 2000);
+
     if (body.confirmed !== true) {
       return NextResponse.json(
         { error: "Confirm that you reviewed the source and checked its key claims." },
         { status: 400 }
       );
     }
-    if (!isDirectSourceArticleUrl(sourceUrl)) {
-      return NextResponse.json(
-        { error: "Enter a direct HTTPS article permalink, not a publisher homepage." },
-        { status: 400 }
-      );
-    }
-    if (evidenceNote.length < 20) {
-      return NextResponse.json(
-        { error: "Add an evidence note of at least 20 characters describing which claims the article supports." },
-        { status: 400 }
-      );
+
+    const validationError = getSourceVerificationBlockReason({
+      sourceType,
+      sourceDetails,
+      sourceUrl: sourceUrl || null,
+      sourceEvidenceNote: evidenceNote,
+    });
+    if (validationError) {
+      return NextResponse.json({ error: validationError }, { status: 400 });
     }
 
     const { id } = await context.params;
     const supabase = await createSupabaseServerClient();
     if (!supabase) {
-      return NextResponse.json({ error: "Editorial verification service unavailable." }, { status: 503 });
+      return NextResponse.json(
+        { error: "Editorial verification service unavailable." },
+        { status: 503 }
+      );
     }
 
     const { data: existing, error: lookupError } = await supabase
@@ -73,7 +124,10 @@ export async function POST(
       return NextResponse.json({ error: "Article not found." }, { status: 404 });
     }
     if (existing.content_origin === "sample") {
-      return NextResponse.json({ error: "Sample articles cannot be source-verified for publication." }, { status: 409 });
+      return NextResponse.json(
+        { error: "Sample articles cannot be source-verified for publication." },
+        { status: 409 }
+      );
     }
     if (!["draft", "pending"].includes(existing.moderation_status)) {
       return NextResponse.json(
@@ -82,22 +136,46 @@ export async function POST(
       );
     }
 
-    const { error: verificationError } = await supabase.rpc(
+    let { error: verificationError } = await supabase.rpc(
       "verify_post_source",
       {
         p_post_id: id,
         p_source_url: sourceUrl,
         p_evidence_note: evidenceNote,
         p_confirmed: true,
+        p_source_type: sourceType,
+        p_source_details: sourceDetails,
       }
     );
+
+    if (
+      verificationError &&
+      sourceType === "external_article" &&
+      /function public\.verify_post_source|schema cache/i.test(
+        verificationError.message ?? ""
+      )
+    ) {
+      ({ error: verificationError } = await supabase.rpc(
+        "verify_post_source",
+        {
+          p_post_id: id,
+          p_source_url: sourceUrl,
+          p_evidence_note: evidenceNote,
+          p_confirmed: true,
+        }
+      ));
+    }
+
     if (verificationError) {
       const missingWorkflowSchema =
         isMissingColumnError(verificationError) ||
         /verify_post_source|schema cache/i.test(verificationError.message);
       return missingWorkflowSchema
         ? NextResponse.json(
-            { error: "Apply the editorial workflow migration before verifying sources." },
+            {
+              error:
+                "Apply the latest Studio editorial workflow SQL migration (20261201120000_studio_workflow_and_modules.sql) to verify this source type.",
+            },
             { status: 503 }
           )
         : serviceUnavailableResponse(

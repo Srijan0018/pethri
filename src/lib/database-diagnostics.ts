@@ -1,6 +1,7 @@
 type DatabaseError = {
   code?: unknown;
   message?: unknown;
+  status?: unknown;
   table?: unknown;
 };
 
@@ -54,6 +55,28 @@ function safeDatabaseMessage(message: unknown): string {
   if (invalidInput) return `invalid input syntax for type ${invalidInput[1]}: [value redacted]`;
 
   return "Database operation failed; detailed message redacted";
+}
+
+export function getDatabaseErrorHttpStatus(error: unknown): number {
+  const errorRecord = getErrorRecord(error);
+  const code =
+    typeof errorRecord.code === "string" ? errorRecord.code.toUpperCase() : "";
+  const status =
+    typeof errorRecord.status === "number" ? errorRecord.status : undefined;
+
+  if (status === 502 || status === 503 || status === 504) return 503;
+  if (
+    code.startsWith("08") ||
+    ["53300", "57P01", "57P02", "57P03", "ECONNREFUSED", "ETIMEDOUT", "ENOTFOUND", "EAI_AGAIN"].includes(code)
+  ) {
+    return 503;
+  }
+  if (code === "23505" || code === "23503") return 409;
+  if (code === "23502" || code === "23514" || code === "22001") return 422;
+  if (code === "22P02") return 400;
+  if (code.startsWith("22")) return 422;
+  if (code.startsWith("23")) return 409;
+  return 500;
 }
 
 export function createDatabaseErrorDiagnostic(

@@ -1,3 +1,10 @@
+import type {
+  EditorialSourceDetails,
+  EditorialSourceType,
+} from "@/lib/editorial-verification";
+
+export type { EditorialSourceDetails, EditorialSourceType };
+
 export type UserRole =
   | "citizen"
   | "correspondent"
@@ -94,6 +101,7 @@ export interface PostMediaItem {
   posterUrl?: string;
   aspectRatio: "4:5" | "16:9" | "1:1" | "9:16";
   caption?: string;
+  attribution?: string;
   durationSeconds?: number;
 }
 
@@ -105,6 +113,8 @@ export interface CommentItem {
   authorUsername: string;
   authorAvatar: string;
   content: string;
+  isHidden?: boolean;
+  moderationNote?: string | null;
   createdAt: string;
 }
 
@@ -146,6 +156,9 @@ export interface PostItem {
   bookmarkedByMe?: boolean;
   comments: CommentItem[];
   contentOrigin?: ContentOrigin;
+  sourceType?: EditorialSourceType;
+  sourceDetails?: EditorialSourceDetails;
+  isDeveloping?: boolean;
   sourceAttribution?: string;
   sourceUrl?: string | null;
   publisherName?: string | null;
@@ -159,6 +172,7 @@ export interface PostItem {
   sourceLookupQuery?: string | null;
   tags?: string[];
   archivedAt?: string | null;
+  updatedAt?: string | null;
   isDemoData?: boolean;
   createdAt: string;
 }
@@ -274,5 +288,100 @@ export interface NotificationItem {
   message: string;
   href: string;
   isRead: boolean;
+  createdAt: string;
+}
+
+export interface StudioStaffPermissionsRecord {
+  profileId: string;
+  canPublishArticles: boolean;
+  canUploadOfficialMedia: boolean;
+  canStartBroadcasts: boolean;
+  canPublishBreaking: boolean;
+  canModerateComments: boolean;
+  canManageEvents: boolean;
+  canReviewTips: boolean;
+  canVerifySources: boolean;
+  canEditAllArticles: boolean;
+}
+
+export interface NewsTipAttachmentItem {
+  id: string;
+  tipId: string;
+  fileName: string;
+  mimeType: string;
+  fileSizeBytes?: number | null;
+  isConfidential?: boolean;
+  signedUrl?: string | null;
+  createdAt: string;
+}
+
+export interface NewsTipItem {
+  id: string;
+  localityId: string;
+  localityName: string;
+  categorySlug: string;
+  headline: string;
+  details: string;
+  approxLandmark?: string;
+  status: "new" | "under_review" | "accepted" | "rejected" | string;
+  assignedTo?: string | null;
+  assignedToName?: string | null;
+  reviewNotes?: string | null;
+  convertedPostId?: string | null;
+  reviewedBy?: string | null;
+  reviewedAt?: string | null;
+  attachments: NewsTipAttachmentItem[];
+  createdAt: string;
+}
+
+export interface MediaAssetItem {
+  id: string;
+  ownerId: string;
+  localityId?: string | null;
+  localityName?: string;
+  publicUrl: string;
+  mimeType: string;
+  mediaType: "image" | "video" | string;
+  visibility: string;
+  isOfficial: boolean;
+  caption?: string | null;
+  attribution?: string | null;
+  fileSizeBytes?: number | null;
+  usedInPublishedPosts: boolean;
+  usageCount: number;
+  createdAt: string;
+}
+
+export interface StudioCommentItem extends CommentItem {
+  postHeadline: string;
+  postModerationStatus: ModerationStatus;
+  moderatedBy?: string | null;
+  moderatedAt?: string | null;
+}
+
+export interface ModerationLogEntry {
+  id: string;
+  targetType: string;
+  targetId: string;
+  action: string;
+  previousStatus?: string | null;
+  newStatus?: string | null;
+  notes?: string | null;
+  moderatorId?: string | null;
+  moderatorRole?: string | null;
+  sourceUrl?: string | null;
+  evidenceNote?: string | null;
+  createdAt: string;
+}
+
+export interface AuditLogEntry {
+  id: string;
+  actorId?: string | null;
+  actorRole?: string | null;
+  action: string;
+  entityTable?: string | null;
+  entityId?: string | null;
+  summary: string;
+  metadata?: Record<string, unknown> | null;
   createdAt: string;
 }

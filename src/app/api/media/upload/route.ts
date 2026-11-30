@@ -8,7 +8,7 @@ import {
   createSupabaseServerClient,
   isServerSupabaseConfigured,
 } from "@/lib/supabase/server";
-import { sanitizeText } from "@/lib/repositories/validation";
+import { isMissingColumnError, sanitizeText } from "@/lib/repositories/validation";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const ALLOWED_MIME = new Set([
@@ -48,6 +48,7 @@ export async function POST(req: NextRequest) {
     const formData = await req.formData();
     const file = formData.get("file");
     const caption = sanitizeText(String(formData.get("caption") ?? ""), 200);
+    const attribution = sanitizeText(String(formData.get("attribution") ?? ""), 200);
     const localityId = sanitizeText(String(formData.get("localityId") ?? ""), 80);
 
     if (!(file instanceof File)) {
@@ -86,7 +87,7 @@ export async function POST(req: NextRequest) {
       data: { publicUrl },
     } = supabase.storage.from("public-editorial-media").getPublicUrl(storagePath);
 
-    const { error: assetError } = await supabase.from("media_assets").insert({
+    const baseAsset = {
       owner_id: actor.profile.id,
       locality_id: localityId || null,
       bucket_name: "public-editorial-media",
@@ -97,13 +98,31 @@ export async function POST(req: NextRequest) {
       visibility: "public",
       is_official: true,
       caption: caption || file.name,
-    });
-    if (assetError) {
+    };
+
+    let { data: asset, error: assetError } = await supabase
+      .from("media_assets")
+      .insert({
+        ...baseAsset,
+        attribution: attribution || null,
+        file_size_bytes: file.size,
+      })
+      .select("id")
+      .single();
+    if (isMissingColumnError(assetError)) {
+      ({ data: asset, error: assetError } = await supabase
+        .from("media_assets")
+        .insert(baseAsset)
+        .select("id")
+        .single());
+    }
+
+    if (assetError || !asset) {
       const { error: cleanupError } = await supabase.storage
         .from("public-editorial-media")
         .remove([storagePath]);
       console.error("Editorial media registration failed", {
-        code: assetError.code ?? "unknown",
+        code: assetError?.code ?? "unknown",
         cleanupCode: cleanupError?.statusCode ?? "none",
       });
       return NextResponse.json(
@@ -114,9 +133,11 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(
       {
+        assetId: asset.id,
         url: publicUrl,
         storagePath,
         label: caption || file.name,
+        attribution: attribution || undefined,
       },
       { status: 201 }
     );

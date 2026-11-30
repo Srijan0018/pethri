@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { resolveRequestActorForApi } from "@/lib/server-auth";
+import {
+  hasActorPermission,
+  resolveRequestActorForApi,
+} from "@/lib/server-auth";
+import { serviceUnavailableResponse } from "@/lib/api-errors";
 import {
   createAnnouncement,
   listAnnouncements,
@@ -81,11 +85,17 @@ export async function GET(req: NextRequest) {
     if (resolvedLocalityId && resolvedLocalityId !== "all" && !isUuid(resolvedLocalityId)) {
       const slug = getLocalitySlugFromId(resolvedLocalityId);
       if (slug) {
-        const { data: locMatch } = await supabase
+        const { data: locMatch, error: localityLookupError } = await supabase
           .from("localities")
           .select("id")
           .eq("slug", slug)
           .maybeSingle();
+        if (localityLookupError) {
+          return serviceUnavailableResponse(
+            "directory.locality_lookup",
+            localityLookupError
+          );
+        }
         resolvedLocalityId = locMatch?.id;
       } else {
         resolvedLocalityId = undefined;
@@ -145,10 +155,7 @@ export async function GET(req: NextRequest) {
     const error =
       localityResult.error ?? businessResult.error ?? announcementResult.error;
     if (error) {
-      return NextResponse.json(
-        { error: error.message },
-        { status: 503, headers: { "Cache-Control": "no-store, max-age=0" } }
-      );
+      return serviceUnavailableResponse("directory.read", error);
     }
 
     const localityNames = new Map(
@@ -231,9 +238,9 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json();
     if (body.action === "create_announcement") {
-      if (actor.profile.role === "citizen" || actor.profile.isSuspended) {
+      if (actor.profile.isSuspended || !hasActorPermission(actor, "publish")) {
         return NextResponse.json(
-          { error: "Forbidden: only authorised Pethri staff can publish bulletins." },
+          { error: "Forbidden: publishing permission is required for bulletins." },
           { status: 403 }
         );
       }
@@ -267,9 +274,7 @@ export async function POST(req: NextRequest) {
           })
           .select()
           .single();
-        if (error) {
-          return NextResponse.json({ error: error.message }, { status: 503 });
-        }
+        if (error) return serviceUnavailableResponse("directory.announcement.create", error);
         return NextResponse.json({ announcement: data }, { status: 201 });
       }
       if (!isDemoModeEnabled()) {
@@ -291,9 +296,12 @@ export async function POST(req: NextRequest) {
       body.action === "delete_business" ||
       body.action === "sample_cleanup"
     ) {
-      if (actor.profile.role === "citizen" || actor.profile.isSuspended) {
+      if (
+        actor.profile.isSuspended ||
+        (actor.profile.role !== "editor" && actor.profile.role !== "admin")
+      ) {
         return NextResponse.json(
-          { error: "Forbidden: authorised Pethri staff access required." },
+          { error: "Forbidden: Editor or Website Manager access is required." },
           { status: 403 }
         );
       }
@@ -350,7 +358,7 @@ export async function POST(req: NextRequest) {
             .select()
             .single());
         }
-        if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+        if (error) return serviceUnavailableResponse("directory.business.create", error);
         return NextResponse.json({ business: data }, { status: 201 });
       }
 
@@ -373,14 +381,23 @@ export async function POST(req: NextRequest) {
           updates.website_url = cleanWebsite;
           updates.source_url = cleanWebsite;
         }
+        if (Object.keys(updates).length === 0) {
+          return NextResponse.json(
+            { error: "At least one business field is required." },
+            { status: 400 }
+          );
+        }
 
         const { data, error } = await supabase
           .from("businesses")
           .update(updates)
           .eq("id", body.id)
           .select()
-          .single();
-        if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+          .maybeSingle();
+        if (error) return serviceUnavailableResponse("directory.business.update", error);
+        if (!data) {
+          return NextResponse.json({ error: "Business not found." }, { status: 404 });
+        }
         return NextResponse.json({ business: data });
       }
 
@@ -388,8 +405,16 @@ export async function POST(req: NextRequest) {
         if (!body.id) {
           return NextResponse.json({ error: "Business ID is required." }, { status: 400 });
         }
-        const { error } = await supabase.from("businesses").delete().eq("id", body.id);
-        if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+        const { data, error } = await supabase
+          .from("businesses")
+          .delete()
+          .eq("id", body.id)
+          .select("id")
+          .maybeSingle();
+        if (error) return serviceUnavailableResponse("directory.business.delete", error);
+        if (!data) {
+          return NextResponse.json({ error: "Business not found." }, { status: 404 });
+        }
         return NextResponse.json({ deleted: true });
       }
 
@@ -412,8 +437,8 @@ export async function POST(req: NextRequest) {
               .update({ status: "draft" })
               .eq("content_origin", "sample"),
           ]);
-          if (pRes.error) return NextResponse.json({ error: pRes.error.message }, { status: 400 });
-          if (eRes.error) return NextResponse.json({ error: eRes.error.message }, { status: 400 });
+          if (pRes.error) return serviceUnavailableResponse("directory.samples.archive_posts", pRes.error);
+          if (eRes.error) return serviceUnavailableResponse("directory.samples.archive_events", eRes.error);
           return NextResponse.json({ mode: "unpublish", ok: true });
         } else {
           // Strictly delete ONLY records marked content_origin = 'sample'; real content & users untouched
@@ -424,14 +449,17 @@ export async function POST(req: NextRequest) {
             supabase.from("announcements").delete().eq("content_origin", "sample"),
           ]);
           const err = pRes.error ?? eRes.error ?? bRes.error ?? aRes.error;
-          if (err) return NextResponse.json({ error: err.message }, { status: 400 });
+          if (err) return serviceUnavailableResponse("directory.samples.delete", err);
           return NextResponse.json({ mode: "delete", ok: true });
         }
       }
     }
 
     return NextResponse.json({ error: "Unsupported action" }, { status: 400 });
-  } catch {
-    return NextResponse.json({ error: "Malformed request" }, { status: 400 });
+  } catch (error) {
+    if (error instanceof SyntaxError) {
+      return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+    }
+    return serviceUnavailableResponse("directory.action", error);
   }
 }

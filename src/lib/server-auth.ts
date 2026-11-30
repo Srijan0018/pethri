@@ -14,6 +14,7 @@ import {
   getActorPermissions,
   type ActorPermissions,
 } from "@/lib/actor-permissions";
+import { isMissingColumnError } from "@/lib/repositories/validation";
 import type { UserProfile, UserRole } from "@/types/pethri";
 
 export const DEMO_SESSION_COOKIE = "pethri_demo_uid";
@@ -25,7 +26,9 @@ export type EditorialPermission =
   | "breaking"
   | "moderate_comments"
   | "events"
-  | "tip_review";
+  | "tip_review"
+  | "verify_source"
+  | "edit_all";
 
 export interface ResolvedActor {
   profile: UserProfile;
@@ -104,6 +107,8 @@ function noPermissions(): ActorPermissions {
     moderate_comments: false,
     events: false,
     tip_review: false,
+    verify_source: false,
+    edit_all: false,
   };
 }
 
@@ -209,7 +214,7 @@ export async function resolveRequestActor(
       dbProf.full_name ||
       (user.user_metadata?.full_name as string | undefined)?.trim() ||
       user.email?.split("@")[0] ||
-      "Member";
+      "Pethri Member";
     const username =
       dbProf.username ||
       (user.user_metadata?.username as string | undefined)?.trim() ||
@@ -218,22 +223,46 @@ export async function resolveRequestActor(
         .replace(/[^a-z0-9_]/g, "_");
 
     if (!isSuspended && (role === "correspondent" || role === "journalist")) {
-      let permissionsResult;
+      type PermissionRow = {
+        can_publish_articles?: boolean | null;
+        can_upload_official_media?: boolean | null;
+        can_start_broadcasts?: boolean | null;
+        can_publish_breaking?: boolean | null;
+        can_moderate_comments?: boolean | null;
+        can_manage_events?: boolean | null;
+        can_review_tips?: boolean | null;
+        can_verify_sources?: boolean | null;
+        can_edit_all_articles?: boolean | null;
+      };
+      let grants: PermissionRow | null = null;
+      let grantsError: { code?: string; message?: string } | null = null;
       try {
-        permissionsResult = await supabase
+        const res = await supabase
           .from("reporter_permissions")
           .select(
-            "can_publish_articles,can_upload_official_media,can_start_broadcasts,can_publish_breaking,can_moderate_comments,can_manage_events,can_review_tips"
+            "can_publish_articles,can_upload_official_media,can_start_broadcasts,can_publish_breaking,can_moderate_comments,can_manage_events,can_review_tips,can_verify_sources,can_edit_all_articles"
           )
           .eq("profile_id", user.id)
           .maybeSingle();
+        grants = res.data as PermissionRow | null;
+        grantsError = res.error;
+        if (isMissingColumnError(grantsError)) {
+          const legacyRes = await supabase
+            .from("reporter_permissions")
+            .select(
+              "can_publish_articles,can_upload_official_media,can_start_broadcasts,can_publish_breaking,can_moderate_comments,can_manage_events,can_review_tips"
+            )
+            .eq("profile_id", user.id)
+            .maybeSingle();
+          grants = legacyRes.data as PermissionRow | null;
+          grantsError = legacyRes.error;
+        }
       } catch (error) {
         throw new ActorResolutionFailure(
           "permission_query_failed",
           getDiagnosticCode(error)
         );
       }
-      const { data: grants, error: grantsError } = permissionsResult;
       if (grantsError) {
         throw new ActorResolutionFailure(
           "permission_query_failed",
@@ -250,6 +279,8 @@ export async function resolveRequestActor(
         );
         permissions.events = Boolean(grants.can_manage_events);
         permissions.tip_review = Boolean(grants.can_review_tips);
+        permissions.verify_source = Boolean(grants.can_verify_sources);
+        permissions.edit_all = Boolean(grants.can_edit_all_articles);
       }
     }
 

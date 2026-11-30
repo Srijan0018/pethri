@@ -85,7 +85,42 @@ interface StudioCivicReport {
   attachments: Array<{ id: string; fileName: string; url: string }>;
 }
 
-const OFFICIAL_MEDIA_ASSETS = [
+interface StudioModerationComment {
+  id: string;
+  postHeadline: string;
+  authorName: string;
+  authorUsername: string;
+  content: string;
+  isHidden: boolean;
+  createdAt: string;
+}
+
+interface StudioNewsTip {
+  id: string;
+  localityName: string;
+  headline: string;
+  details: string;
+  approxLandmark: string;
+  status: string;
+  convertedPostId: string | null;
+  attachments: Array<{
+    id: string;
+    fileName: string;
+    signedUrl: string | null;
+  }>;
+}
+
+interface StudioMediaAsset {
+  id: string;
+  label: string;
+  url: string;
+  tag: string;
+  assetId?: string;
+  ownerId?: string;
+  usageCount?: number;
+}
+
+const OFFICIAL_MEDIA_ASSETS: StudioMediaAsset[] = [
   {
     id: "om-1",
     label: "Pethri Junction Express Bus Bay",
@@ -192,6 +227,13 @@ export default function PrivatePethriStudioPage() {
   const [events, setEvents] = useState<LocalEvent[]>([]);
   const [businesses, setBusinesses] = useState<LocalBusiness[]>([]);
   const [civicReports, setCivicReports] = useState<StudioCivicReport[]>([]);
+  const [newsTips, setNewsTips] = useState<StudioNewsTip[]>([]);
+  const [newsTipsLoading, setNewsTipsLoading] = useState(false);
+  const [moderationComments, setModerationComments] = useState<
+    StudioModerationComment[]
+  >([]);
+  const [commentsLoading, setCommentsLoading] = useState(false);
+  const [mediaLoadError, setMediaLoadError] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [announcements, setAnnouncements] = useState<CommunityAnnouncement[]>(
     []
@@ -278,7 +320,8 @@ export default function PrivatePethriStudioPage() {
   >({});
 
   // Official Media Library custom uploads
-  const [mediaLibrary, setMediaLibrary] = useState(OFFICIAL_MEDIA_ASSETS);
+  const [mediaLibrary, setMediaLibrary] =
+    useState<StudioMediaAsset[]>(OFFICIAL_MEDIA_ASSETS);
 
   // Event & Bulletin composer
   const [evtTitle, setEvtTitle] = useState("");
@@ -322,11 +365,6 @@ export default function PrivatePethriStudioPage() {
       setEventLocalityId(defaultStudioLocId);
     }
   }
-
-  // Comment moderation state
-  const [hiddenCommentIds, setHiddenCommentIds] = useState<
-    Record<string, boolean>
-  >({});
 
   const studioRole = getStudioRoleLabel(currentUser.role);
   const isStaff =
@@ -444,6 +482,185 @@ export default function PrivatePethriStudioPage() {
     };
   }, [loadStudioData]);
 
+  const loadModerationComments = useCallback(async () => {
+    setCommentsLoading(true);
+    try {
+      const response = await fetch("/api/comments");
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error ?? "Unable to load moderated comments.");
+      }
+      setModerationComments(
+        Array.isArray(data.comments) ? data.comments : []
+      );
+    } catch (error) {
+      showToast(
+        error instanceof Error ? error.message : "Unable to load moderated comments.",
+        "error"
+      );
+    } finally {
+      setCommentsLoading(false);
+    }
+  }, [showToast]);
+
+  const loadNewsTips = useCallback(async () => {
+    setNewsTipsLoading(true);
+    try {
+      const response = await fetch("/api/news-tips");
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error ?? "Unable to load the news tips inbox.");
+      }
+      setNewsTips(Array.isArray(data.tips) ? data.tips : []);
+    } catch (error) {
+      showToast(
+        error instanceof Error ? error.message : "Unable to load the news tips inbox.",
+        "error"
+      );
+    } finally {
+      setNewsTipsLoading(false);
+    }
+  }, [showToast]);
+
+  const loadMediaAssets = useCallback(async () => {
+    try {
+      const response = await fetch("/api/media");
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error ?? "Unable to load the media library.");
+      }
+      const uploadedAssets: StudioMediaAsset[] = (
+        Array.isArray(data.assets) ? data.assets : []
+      )
+        .filter((asset: { isOfficial?: boolean }) => asset.isOfficial)
+        .map(
+          (asset: {
+            id: string;
+            ownerId: string;
+            localityName: string;
+            publicUrl: string;
+            caption: string | null;
+            usageCount: number;
+          }) => ({
+            id: `asset-${asset.id}`,
+            assetId: asset.id,
+            ownerId: asset.ownerId,
+            label: asset.caption || "Official media",
+            url: asset.publicUrl,
+            tag: asset.localityName || "Official upload",
+            usageCount: asset.usageCount,
+          })
+        );
+      setMediaLibrary([...OFFICIAL_MEDIA_ASSETS, ...uploadedAssets]);
+      setMediaLoadError(null);
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Unable to load the media library.";
+      setMediaLoadError(message);
+      showToast(message, "error");
+    }
+  }, [showToast]);
+
+  useEffect(() => {
+    if (isStaff && activeTab === "comments" && myPerms.canModerateComments) {
+      queueMicrotask(() => void loadModerationComments());
+    }
+  }, [activeTab, isStaff, loadModerationComments, myPerms.canModerateComments]);
+
+  useEffect(() => {
+    if (isStaff && activeTab === "tips" && myPerms.canReviewTips) {
+      queueMicrotask(() => void loadNewsTips());
+    }
+  }, [activeTab, isStaff, loadNewsTips, myPerms.canReviewTips]);
+
+  useEffect(() => {
+    if (isStaff && activeTab === "media") {
+      queueMicrotask(() => void loadMediaAssets());
+    }
+  }, [activeTab, isStaff, loadMediaAssets]);
+
+  const handleToggleComment = async (comment: StudioModerationComment) => {
+    try {
+      const response = await fetch("/api/comments", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          commentId: comment.id,
+          isHidden: !comment.isHidden,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error ?? "Unable to update comment visibility.");
+      }
+      setModerationComments((previous) =>
+        previous.map((item) =>
+          item.id === comment.id ? { ...item, isHidden: data.isHidden } : item
+        )
+      );
+      showToast(data.isHidden ? "Comment hidden" : "Comment restored");
+    } catch (error) {
+      showToast(
+        error instanceof Error ? error.message : "Unable to update comment visibility.",
+        "error"
+      );
+    }
+  };
+
+  const handleNewsTipAction = async (
+    tipId: string,
+    action: "accepted" | "rejected" | "convert_to_draft"
+  ) => {
+    try {
+      const response = await fetch("/api/news-tips", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(
+          action === "convert_to_draft"
+            ? { tipId, action }
+            : { tipId, status: action }
+        ),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error ?? "Unable to update this news tip.");
+      }
+      await loadNewsTips();
+      if (action === "convert_to_draft") {
+        setPosts(await fetchAllStudioPosts());
+      }
+      showToast(
+        action === "convert_to_draft"
+          ? "News tip converted to an editorial draft"
+          : `News tip ${action}`
+      );
+    } catch (error) {
+      showToast(
+        error instanceof Error ? error.message : "Unable to update this news tip.",
+        "error"
+      );
+    }
+  };
+
+  const handleDeleteMedia = async (assetId: string) => {
+    try {
+      const response = await fetch(`/api/media?id=${encodeURIComponent(assetId)}`, {
+        method: "DELETE",
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error ?? "Unable to delete this media asset.");
+      }
+      await loadMediaAssets();
+      showToast("Media asset deleted");
+    } catch (error) {
+      showToast(
+        error instanceof Error ? error.message : "Unable to delete this media asset.",
+        "error"
+      );
+    }
+  };
+
   // Studio Access Gate (for non-staff or signed-out visitors)
   if (!isStaff) {
     return (
@@ -488,9 +705,7 @@ export default function PrivatePethriStudioPage() {
     (p) => p.moderationStatus === "approved"
   );
   const openReports = reports.filter((r) => r.status === "open");
-  const allComments = posts.flatMap((p) =>
-    p.comments.map((c) => ({ ...c, postHeadline: p.headline }))
-  );
+  const allComments = moderationComments;
 
   const resetArticleComposer = () => {
     setEditingPostId(null);
@@ -555,14 +770,22 @@ export default function PrivatePethriStudioPage() {
       setArtImageUrl(data.url);
       setMediaLibrary((prev) => [
         {
-          id: `up-${Date.now()}`,
+          id: data.assetId ?? `up-${Date.now()}`,
+          assetId: data.assetId,
+          ownerId: currentUser.id,
           label: data.label ?? file.name,
           url: data.url,
           tag: "Uploaded",
         },
         ...prev,
       ]);
+      void loadMediaAssets();
       showToast("Image uploaded to official editorial storage");
+    } catch (error) {
+      showToast(
+        error instanceof Error ? error.message : "Unable to upload image.",
+        "error"
+      );
     } finally {
       setUploadingImage(false);
     }
@@ -886,30 +1109,17 @@ export default function PrivatePethriStudioPage() {
     }
   };
 
-  const handleUploadOfficialMedia = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleUploadOfficialMedia = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
     if (!myPerms.canUploadOfficialMedia) {
       showToast("Upload permission not granted to your role", "error");
       return;
     }
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setMediaLibrary((prev) => [
-          {
-            id: `om-${Date.now()}`,
-            label: file.name,
-            url: reader.result as string,
-            tag: "Official Upload",
-          },
-          ...prev,
-        ]);
-        setArtImageUrl(reader.result as string);
-        showToast("Official media added to Studio Library");
-      }
-    };
-    reader.readAsDataURL(file);
+    await handleUploadArticleImage(file);
+    e.target.value = "";
   };
 
   const handlePublishBulletin = async (e: React.FormEvent) => {
@@ -1961,6 +2171,122 @@ export default function PrivatePethriStudioPage() {
           </div>
         ) : activeTab === "tips" ? (
           <div className="space-y-4">
+            {myPerms.canReviewTips && (
+              <section className="rounded-2xl border border-[#E2E7F0] bg-white p-5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="font-display text-base font-extrabold text-[#111318]">
+                      Reader News Tips Inbox ({newsTips.length})
+                    </h2>
+                    <p className="text-xs text-[#5B6472]">
+                      Private submissions and evidence are visible only to authorised tip reviewers.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void loadNewsTips()}
+                    className="rounded-full border border-[#E2E7F0] px-3 py-1.5 text-xs font-bold text-[#111318]"
+                  >
+                    Refresh
+                  </button>
+                </div>
+                {newsTipsLoading ? (
+                  <p className="text-xs text-[#5B6472]">Loading news tips…</p>
+                ) : newsTips.length === 0 ? (
+                  <p className="rounded-xl bg-[#F8FAFC] p-4 text-xs text-[#5B6472]">
+                    No reader news tips are awaiting review.
+                  </p>
+                ) : (
+                  newsTips.map((tip) => (
+                    <article
+                      key={tip.id}
+                      className="rounded-xl border border-[#E2E7F0] bg-[#F8FAFC] p-4 space-y-2"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-[10px] font-bold uppercase text-[#5B6472]">
+                          {tip.localityName} · {tip.status.replace(/_/g, " ")}
+                        </p>
+                        {tip.convertedPostId && (
+                          <span className="text-[10px] font-semibold text-emerald-700">
+                            Draft created
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="text-sm font-bold text-[#111318]">
+                        {tip.headline}
+                      </h3>
+                      <p className="text-xs leading-relaxed text-[#5B6472]">
+                        {tip.details}
+                      </p>
+                      {tip.approxLandmark && (
+                        <p className="text-[11px] text-[#5B6472]">
+                          Approximate location: {tip.approxLandmark}
+                        </p>
+                      )}
+                      {tip.attachments.length > 0 && (
+                        <div className="flex flex-wrap gap-2">
+                          {tip.attachments.map((attachment) =>
+                            attachment.signedUrl ? (
+                              <a
+                                key={attachment.id}
+                                href={attachment.signedUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-[11px] font-semibold text-[#173FBE] underline"
+                              >
+                                {attachment.fileName}
+                              </a>
+                            ) : (
+                              <span
+                                key={attachment.id}
+                                className="text-[11px] text-[#5B6472]"
+                              >
+                                {attachment.fileName} (unavailable)
+                              </span>
+                            )
+                          )}
+                        </div>
+                      )}
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        <button
+                          type="button"
+                          disabled={tip.status === "accepted"}
+                          onClick={() =>
+                            void handleNewsTipAction(tip.id, "accepted")
+                          }
+                          className="rounded-full bg-[#173FBE] px-3.5 py-1.5 text-xs font-bold text-white disabled:opacity-40"
+                        >
+                          Accept
+                        </button>
+                        <button
+                          type="button"
+                          disabled={tip.status === "rejected"}
+                          onClick={() =>
+                            void handleNewsTipAction(tip.id, "rejected")
+                          }
+                          className="rounded-full border border-red-200 bg-red-50 px-3.5 py-1.5 text-xs font-bold text-red-700 disabled:opacity-40"
+                        >
+                          Reject
+                        </button>
+                        <button
+                          type="button"
+                          disabled={Boolean(tip.convertedPostId)}
+                          onClick={() =>
+                            void handleNewsTipAction(tip.id, "convert_to_draft")
+                          }
+                          className="rounded-full border border-[#E2E7F0] px-3.5 py-1.5 text-xs font-bold text-[#111318] disabled:opacity-40"
+                        >
+                          Convert to Draft
+                        </button>
+                      </div>
+                    </article>
+                  ))
+                )}
+              </section>
+            )}
+            <h2 className="font-display text-base font-extrabold text-[#111318]">
+              Submitted Article Review Queue ({posts.length})
+            </h2>
             {posts.map((post) => {
               const publishBlockReason =
                 getStudioPostPublishBlockReason(post);
@@ -2174,6 +2500,11 @@ export default function PrivatePethriStudioPage() {
               </label>
             </div>
 
+            {mediaLoadError && (
+              <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+                {mediaLoadError}
+              </p>
+            )}
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {mediaLibrary.map((item) => (
                 <div
@@ -2192,17 +2523,44 @@ export default function PrivatePethriStudioPage() {
                       </p>
                       <p className="text-[10px] text-[#5B6472]">{item.tag}</p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setArtImageUrl(item.url);
-                        setActiveTab("articles");
-                        showToast("Selected media for article composer");
-                      }}
-                      className="rounded-full bg-[#EEF2FF] px-3 py-1 text-[10px] font-bold text-[#111318]"
-                    >
-                      Use
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setArtImageUrl(item.url);
+                          setActiveTab("articles");
+                          showToast("Selected media for article composer");
+                        }}
+                        className="rounded-full bg-[#EEF2FF] px-3 py-1 text-[10px] font-bold text-[#111318]"
+                      >
+                        Use
+                      </button>
+                      {item.assetId &&
+                        myPerms.canUploadOfficialMedia &&
+                        (isManager || item.ownerId === currentUser.id) && (
+                          <button
+                            type="button"
+                            disabled={(item.usageCount ?? 0) > 0}
+                            title={
+                              (item.usageCount ?? 0) > 0
+                                ? "Remove this asset from its articles first."
+                                : "Delete uploaded media"
+                            }
+                            onClick={() => {
+                              if (
+                                window.confirm(
+                                  "Delete this uploaded media asset?"
+                                )
+                              ) {
+                                void handleDeleteMedia(item.assetId!);
+                              }
+                            }}
+                            className="rounded-full border border-red-200 px-3 py-1 text-[10px] font-bold text-red-700 disabled:opacity-40"
+                          >
+                            Delete
+                          </button>
+                        )}
+                    </div>
                   </div>
                 </div>
               ))}
@@ -2833,13 +3191,17 @@ export default function PrivatePethriStudioPage() {
           </div>
         ) : activeTab === "comments" ? (
           <div className="space-y-3">
-            {allComments.length === 0 ? (
+            {commentsLoading ? (
+              <div className="rounded-2xl border border-[#E2E7F0] bg-white p-10 text-center text-sm text-[#5B6472]">
+                Loading comments…
+              </div>
+            ) : allComments.length === 0 ? (
               <div className="rounded-2xl border border-[#E2E7F0] bg-white p-10 text-center text-sm text-[#5B6472]">
                 No reader comments to moderate.
               </div>
             ) : (
               allComments.map((c) => {
-                const isHidden = Boolean(hiddenCommentIds[c.id]);
+                const isHidden = c.isHidden;
                 return (
                   <div
                     key={c.id}
@@ -2862,18 +3224,7 @@ export default function PrivatePethriStudioPage() {
                     </div>
                     <button
                       type="button"
-                      onClick={() => {
-                        setHiddenCommentIds((prev) => ({
-                          ...prev,
-                          [c.id]: !prev[c.id],
-                        }));
-                        showToast(
-                          isHidden
-                            ? "Comment restored"
-                            : "Comment hidden in moderation view",
-                          "info"
-                        );
-                      }}
+                      onClick={() => void handleToggleComment(c)}
                       className={cn(
                         "rounded-full px-4 py-1.5 text-xs font-bold",
                         isHidden

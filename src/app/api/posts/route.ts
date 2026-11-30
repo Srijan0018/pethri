@@ -9,7 +9,7 @@ import { createPostRepository, getPostsRepository } from "@/lib/repositories/pos
 import { parsePagination, sanitizeText } from "@/lib/repositories/validation";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { isServerSupabaseConfigured } from "@/lib/supabase/server";
-import type { PostCategory, PostFormat } from "@/types/pethri";
+import type { EditorialSourceType, PostCategory, PostFormat } from "@/types/pethri";
 
 export async function GET(req: NextRequest) {
   try {
@@ -18,8 +18,11 @@ export async function GET(req: NextRequest) {
     const category = searchParams.get("category") ?? undefined;
     const verification = searchParams.get("verification") ?? undefined;
     const sourceKind = searchParams.get("sourceKind") ?? undefined;
+    const sourceType = searchParams.get("sourceType") ?? undefined;
+    const moderationStatus = searchParams.get("status") ?? undefined;
     const playlistSlug = searchParams.get("playlistSlug") ?? undefined;
     const search = searchParams.get("search") ?? undefined;
+    const sortBy = searchParams.get("sortBy") === "oldest" ? "oldest" : "newest";
     const onlyMoments = searchParams.get("moments") === "true";
     const requestedPending = searchParams.get("includePending") === "true";
     const authorId = searchParams.get("authorId") ?? undefined;
@@ -29,28 +32,36 @@ export async function GET(req: NextRequest) {
     if (resolution.response) return resolution.response;
     const actor = resolution.actor;
 
+    const canSeePending = Boolean(
+      requestedPending &&
+        actor &&
+        !actor.profile.isSuspended &&
+        (actor.profile.role !== "citizen" ||
+          (authorId && authorId === actor.profile.id))
+    );
+
+    const canSeeEditorialMetadata = Boolean(
+      actor &&
+        !actor.profile.isSuspended &&
+        actor.authSource === "supabase" &&
+        actor.profile.role !== "citizen"
+    );
+
     const result = await getPostsRepository({
       locality,
       category,
       verification,
       sourceKind,
+      sourceType: canSeePending ? sourceType : undefined,
+      moderationStatus: canSeePending ? moderationStatus : undefined,
       playlistSlug,
       search,
       onlyMoments,
-      includePending:
-        requestedPending &&
-        Boolean(
-          actor &&
-            (actor.profile.role !== "citizen" ||
-              (authorId && authorId === actor.profile.id))
-        ),
+      includePending: canSeePending,
       authorId,
       viewerId: actor?.profile.id,
-      includeEditorialMetadata: Boolean(
-        actor &&
-          actor.authSource === "supabase" &&
-          hasActorPermission(actor, "tip_review")
-      ),
+      includeEditorialMetadata: canSeeEditorialMetadata,
+      sortBy,
       limit,
       offset,
     });
@@ -106,7 +117,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const media = Array.isArray(body.media) ? body.media : [];
+    const submittedMedia = Array.isArray(body.media) ? body.media : [];
+    const media =
+      submittedMedia.length > 0
+        ? submittedMedia
+        : typeof body.imageUrl === "string" && body.imageUrl.trim()
+          ? [{ mediaType: "image", url: body.imageUrl.trim() }]
+          : [];
     const format: PostFormat =
       body.format ??
       (body.isMoment
@@ -117,18 +134,36 @@ export async function POST(req: NextRequest) {
             ? "photo"
             : "dispatch");
 
+    const sourceType: EditorialSourceType =
+      body.sourceType === "original_reporting" ||
+      body.sourceType === "official_source" ||
+      body.sourceType === "external_article"
+        ? body.sourceType
+        : "external_article";
+
     const result = await createPostRepository({
       authorId: actor.profile.id,
       authorProfile: actor.profile,
       localityId: body.localityId,
       category: body.category as PostCategory,
       format,
-      sourceKind: body.publishMode === "sponsored" ? "sponsored" : body.publishMode === "newsroom" ? "newsroom" : "citizen",
+      sourceKind:
+        body.publishMode === "sponsored"
+          ? "sponsored"
+          : body.publishMode === "newsroom"
+            ? "newsroom"
+            : "citizen",
+      sourceType,
+      sourceDetails:
+        body.sourceDetails && typeof body.sourceDetails === "object"
+          ? body.sourceDetails
+          : undefined,
       headline: sanitizeText(body.headline, 300),
       headlineKn: body.headlineKn ? sanitizeText(body.headlineKn, 300) : undefined,
       body: sanitizeText(body.body, 10000),
       bodyKn: body.bodyKn ? sanitizeText(body.bodyKn, 10000) : undefined,
       isBreaking: Boolean(body.isBreaking),
+      isDeveloping: Boolean(body.isDeveloping),
       isMoment: Boolean(body.isMoment),
       media,
       approxLandmark: sanitizeText(body.approxLandmark, 200),
@@ -143,7 +178,8 @@ export async function POST(req: NextRequest) {
         ? sanitizeText(body.publisherName, 200)
         : undefined,
       originalPublishedAt:
-        typeof body.originalPublishedAt === "string" && body.originalPublishedAt.trim()
+        typeof body.originalPublishedAt === "string" &&
+        body.originalPublishedAt.trim()
           ? body.originalPublishedAt.trim()
           : undefined,
       contentLanguage:
@@ -152,16 +188,16 @@ export async function POST(req: NextRequest) {
         body.contentLanguage === "bilingual"
           ? body.contentLanguage
           : undefined,
-      editorialClassification:
-        body.editorialClassification === "REAL" ||
-        body.editorialClassification === "SAMPLE" ||
-        body.editorialClassification === "UNVERIFIED"
-          ? body.editorialClassification
-          : undefined,
+      editorialClassification: "UNVERIFIED",
       tags: Array.isArray(body.tags) ? body.tags : undefined,
-      moderationStatus: body.moderationStatus === "draft" ? "draft" : undefined,
+      moderationStatus:
+        body.moderationStatus === "pending" ? "pending" : "draft",
       publishMode: body.publishMode,
     });
+
+    if (actor.authSource === "supabase" && !hasActorPermission(actor, "tip_review")) {
+      return NextResponse.json(result, { status: 201 });
+    }
 
     return NextResponse.json(result, { status: 201 });
   } catch (err: unknown) {

@@ -10,6 +10,8 @@ const noPermissions = {
   moderate_comments: false,
   events: false,
   tip_review: false,
+  verify_source: false,
+  edit_all: false,
 };
 
 test("admin receives Website Manager permissions from the database role", () => {
@@ -21,6 +23,8 @@ test("admin receives Website Manager permissions from the database role", () => 
     moderate_comments: true,
     events: true,
     tip_review: true,
+    verify_source: true,
+    edit_all: true,
   });
 });
 
@@ -33,5 +37,23 @@ test("reporter roles retain only their explicitly granted permissions", () => {
   assert.deepEqual(
     getActorPermissions("correspondent", false, reporterPermissions),
     reporterPermissions
+  );
+});
+
+test("citizens cannot inherit stale newsroom permission grants", () => {
+  const stalePermissions = {
+    publish: true,
+    media: true,
+    live: true,
+    breaking: true,
+    moderate_comments: true,
+    events: true,
+    tip_review: true,
+    verify_source: true,
+    edit_all: true,
+  };
+  assert.deepEqual(
+    getActorPermissions("citizen", false, stalePermissions),
+    noPermissions
   );
 });

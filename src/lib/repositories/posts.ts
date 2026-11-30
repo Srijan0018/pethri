@@ -27,6 +27,8 @@ import {
 import type {
   ContentLanguage,
   EditorialClassification,
+  EditorialSourceDetails,
+  EditorialSourceType,
   ModerationStatus,
   PostCategory,
   PostFormat,
@@ -43,6 +45,8 @@ interface SupabaseMediaRow {
   public_url: string;
   poster_url: string | null;
   aspect_ratio: string | null;
+  caption?: string | null;
+  attribution?: string | null;
   duration_seconds: number | null;
 }
 
@@ -84,6 +88,7 @@ interface SupabasePostRow {
   body: string;
   body_kn: string | null;
   is_breaking: boolean;
+  is_developing?: boolean | null;
   is_moment: boolean;
   playlist_slug: string | null;
   verification_tier: string;
@@ -97,6 +102,8 @@ interface SupabasePostRow {
   comments_count: number | null;
   shares_count: number | null;
   content_origin: "sample" | "real" | null;
+  source_type?: EditorialSourceType | null;
+  source_details?: EditorialSourceDetails | null;
   source_attribution: string | null;
   source_url?: string | null;
   publisher_name?: string | null;
@@ -110,6 +117,7 @@ interface SupabasePostRow {
   source_lookup_query?: string | null;
   tags: string[] | null;
   archived_at: string | null;
+  updated_at?: string | null;
   created_at: string;
   author?: {
     id: string;
@@ -131,6 +139,8 @@ interface MediaInputItem {
   storagePath?: string;
   posterUrl?: string | null;
   aspectRatio?: string;
+  caption?: string | null;
+  attribution?: string | null;
   durationSeconds?: number | null;
 }
 
@@ -150,10 +160,27 @@ function normalizeMediaInput(
       url: item.url,
       posterUrl: item.posterUrl ?? undefined,
       aspectRatio,
+      caption: item.caption ?? undefined,
+      attribution: item.attribution ?? undefined,
       durationSeconds: item.durationSeconds ?? undefined,
     }];
   });
 }
+
+const VALID_MODERATION_STATUSES = new Set([
+  "draft",
+  "pending",
+  "approved",
+  "rejected",
+  "flagged",
+  "archived",
+]);
+
+const VALID_SOURCE_TYPES = new Set([
+  "external_article",
+  "original_reporting",
+  "official_source",
+]);
 
 export interface ListPostsQuery {
   postId?: string;
@@ -161,6 +188,8 @@ export interface ListPostsQuery {
   category?: string;
   verification?: string;
   sourceKind?: string;
+  sourceType?: string;
+  moderationStatus?: string;
   playlistSlug?: string;
   search?: string;
   onlyMoments?: boolean;
@@ -168,15 +197,23 @@ export interface ListPostsQuery {
   includeEditorialMetadata?: boolean;
   authorId?: string;
   viewerId?: string;
+  sortBy?: "newest" | "oldest";
   limit?: number;
   offset?: number;
 }
 
 export async function getPostsRepository(query: ListPostsQuery) {
-  // Validate enums
   const validCat = query.category && isValidCategory(query.category) ? query.category : undefined;
   const validVer = query.verification && isValidVerification(query.verification) ? query.verification : undefined;
   const validSrc = query.sourceKind && isValidSourceKind(query.sourceKind) ? query.sourceKind : undefined;
+  const validModStatus =
+    query.moderationStatus && VALID_MODERATION_STATUSES.has(query.moderationStatus)
+      ? query.moderationStatus
+      : undefined;
+  const validSourceType =
+    query.sourceType && VALID_SOURCE_TYPES.has(query.sourceType)
+      ? query.sourceType
+      : undefined;
 
   let supabaseClient = null;
   if (isServerSupabaseConfigured()) {
@@ -212,7 +249,12 @@ export async function getPostsRepository(query: ListPostsQuery) {
         }
       }
 
-      const basePostSelect = `
+      const buildPostSelect = (withMediaMeta: boolean) => {
+        const mediaCols = withMediaMeta
+          ? "id, media_type, public_url, poster_url, aspect_ratio, caption, attribution, duration_seconds, sort_order"
+          : "id, media_type, public_url, poster_url, aspect_ratio, duration_seconds, sort_order";
+
+        const basePostSelect = `
           id,
           author_id,
           locality_id,
@@ -244,12 +286,12 @@ export async function getPostsRepository(query: ListPostsQuery) {
           created_at,
           author:profiles!posts_author_id_fkey(id, username, full_name, avatar_url, role, is_verified_reporter),
           locality:localities!posts_locality_id_fkey(id, name),
-          media:post_media(id, media_type, public_url, poster_url, aspect_ratio, duration_seconds, sort_order),
+          media:post_media(${mediaCols}),
           corrections:post_corrections(id, summary, corrected_by, created_at),
           comments:comments(id, post_id, author_id, content, created_at, author:profiles!comments_author_id_fkey(username, full_name, avatar_url))
         `;
 
-      const publicPostSelect = `
+        const publicPostSelect = `
           source_url,
           publisher_name,
           original_published_at,
@@ -259,7 +301,7 @@ export async function getPostsRepository(query: ListPostsQuery) {
           ${basePostSelect.trim()}
         `;
 
-      const extendedPostSelect = `
+        const extendedLegacyPostSelect = `
           moderation_notes,
           verified_by,
           source_evidence_note,
@@ -268,11 +310,27 @@ export async function getPostsRepository(query: ListPostsQuery) {
           ${publicPostSelect.trim()}
         `;
 
-      const buildPostQuery = (selectClause: string) => {
+        const extendedStudioPostSelect = `
+          source_type,
+          source_details,
+          is_developing,
+          updated_at,
+          ${extendedLegacyPostSelect.trim()}
+        `;
+
+        return {
+          basePostSelect,
+          publicPostSelect,
+          extendedLegacyPostSelect,
+          extendedStudioPostSelect,
+        };
+      };
+
+      const buildPostQuery = (selectClause: string, useSourceTypeFilter = true) => {
         let req = supabaseClient
           .from("posts")
           .select(selectClause, { count: "exact" })
-          .order("created_at", { ascending: false });
+          .order("created_at", { ascending: query.sortBy === "oldest" });
 
         if (resolvedLocalityId && resolvedLocalityId !== "all") {
           req = req.eq("locality_id", resolvedLocalityId);
@@ -289,9 +347,14 @@ export async function getPostsRepository(query: ListPostsQuery) {
         if (validSrc) {
           req = req.eq("source_kind", validSrc);
         }
+        if (useSourceTypeFilter && validSourceType) {
+          req = req.eq("source_type", validSourceType);
+        }
         req = req.eq("is_moment", Boolean(query.onlyMoments));
         if (!query.includePending) {
           req = req.eq("moderation_status", "approved");
+        } else if (validModStatus) {
+          req = req.eq("moderation_status", validModStatus);
         }
         if (query.authorId) {
           req = req.eq("author_id", query.authorId);
@@ -311,14 +374,33 @@ export async function getPostsRepository(query: ListPostsQuery) {
         return req.range(offset, offset + limit - 1);
       };
 
+      const fullSelects = buildPostSelect(true);
+      const legacySelects = buildPostSelect(false);
+
       let { data, error, count } = await buildPostQuery(
-        query.includeEditorialMetadata ? extendedPostSelect : publicPostSelect
+        query.includeEditorialMetadata
+          ? fullSelects.extendedStudioPostSelect
+          : fullSelects.publicPostSelect
       );
       if (isMissingColumnError(error)) {
-        ({ data, error, count } = await buildPostQuery(publicPostSelect));
+        ({ data, error, count } = await buildPostQuery(
+          query.includeEditorialMetadata
+            ? legacySelects.extendedLegacyPostSelect
+            : legacySelects.publicPostSelect,
+          false
+        ));
       }
       if (isMissingColumnError(error)) {
-        ({ data, error, count } = await buildPostQuery(basePostSelect));
+        ({ data, error, count } = await buildPostQuery(
+          legacySelects.publicPostSelect,
+          false
+        ));
+      }
+      if (isMissingColumnError(error)) {
+        ({ data, error, count } = await buildPostQuery(
+          legacySelects.basePostSelect,
+          false
+        ));
       }
 
       if (error) {
@@ -381,6 +463,7 @@ export async function getPostsRepository(query: ListPostsQuery) {
           body: row.body,
           bodyKn: row.body_kn ?? undefined,
           isBreaking: Boolean(row.is_breaking),
+          isDeveloping: Boolean(row.is_developing),
           isMoment: Boolean(row.is_moment),
           playlistSlug: row.playlist_slug ?? undefined,
           verificationTier: row.verification_tier as VerificationTier,
@@ -410,6 +493,8 @@ export async function getPostsRepository(query: ListPostsQuery) {
                 ? m.aspect_ratio
                 : "4:5"
             ) as PostMediaItem["aspectRatio"],
+            caption: m.caption ?? undefined,
+            attribution: m.attribution ?? undefined,
             durationSeconds: m.duration_seconds ?? undefined,
           })),
           likesCount: row.likes_count ?? 0,
@@ -434,6 +519,10 @@ export async function getPostsRepository(query: ListPostsQuery) {
           likedByMe: likedPostIds.has(row.id),
           bookmarkedByMe: bookmarkedPostIds.has(row.id),
           contentOrigin: row.content_origin ?? "real",
+          sourceType: row.source_type ?? "external_article",
+          sourceDetails: query.includeEditorialMetadata
+            ? row.source_details ?? {}
+            : undefined,
           sourceAttribution: row.source_attribution ?? undefined,
           sourceUrl: row.source_url ?? null,
           publisherName: row.publisher_name ?? null,
@@ -454,6 +543,7 @@ export async function getPostsRepository(query: ListPostsQuery) {
           sourceLookupQuery: row.source_lookup_query ?? null,
           tags: Array.isArray(row.tags) ? row.tags : [],
           archivedAt: row.archived_at ?? null,
+          updatedAt: row.updated_at ?? null,
           isDemoData: row.content_origin === "sample",
           createdAt: row.created_at,
         }));
@@ -495,9 +585,16 @@ export async function getPostsRepository(query: ListPostsQuery) {
     .filter(
       (post) =>
         matchesMomentFilter(post.isMoment, Boolean(query.onlyMoments)) &&
-        (!query.postId || post.id === query.postId)
+        (!query.postId || post.id === query.postId) &&
+        (!validModStatus || post.moderationStatus === validModStatus) &&
+        (!validSourceType || (post.sourceType ?? "external_article") === validSourceType)
     )
     .map((post) => alignItemLocalityId(post, activeLocalities));
+
+  if (query.sortBy === "oldest") {
+    filteredPosts.reverse();
+  }
+
   const offset = query.offset ?? 0;
   const limit = query.limit ?? 20;
   const pagedPosts = filteredPosts.slice(offset, offset + limit);
@@ -521,7 +618,10 @@ export async function createPostRepository(params: {
   bodyKn?: string;
   format?: PostFormat;
   sourceKind?: PostSourceKind;
+  sourceType?: EditorialSourceType;
+  sourceDetails?: EditorialSourceDetails;
   isBreaking?: boolean;
+  isDeveloping?: boolean;
   isMoment?: boolean;
   media?: MediaInputItem[];
   approxLandmark?: string;
