@@ -16,9 +16,9 @@ import {
   isValidSourceKind,
   isValidVerification,
   matchesMomentFilter,
-  sanitizeHttpUrl,
   sanitizeText,
 } from "@/lib/repositories/validation";
+import { insertPostWithClient } from "@/lib/repositories/post-create";
 import {
   alignItemLocalityId,
   getLocalitySlugFromId,
@@ -549,101 +549,7 @@ export async function createPostRepository(params: {
   }
 
   if (supabaseClient) {
-    try {
-      const isNewsroom = params.publishMode === "newsroom" || params.publishMode === "sponsored";
-      const targetStatus =
-        isNewsroom ? "draft" : (params.moderationStatus ?? "pending");
-      const targetTier: VerificationTier =
-        isNewsroom ? "reviewed" : "community";
-      const cleanSourceUrl = sanitizeHttpUrl(params.sourceUrl);
-      const baseInsert = {
-        author_id: params.authorId,
-        locality_id: params.localityId,
-        category: params.category,
-        format: params.format ?? "photo",
-        source_kind: isNewsroom ? (params.publishMode === "sponsored" ? "sponsored" : "newsroom") : "citizen",
-        headline: sanitizeText(params.headline, 300),
-        ...(params.headlineKn ? { headline_kn: sanitizeText(params.headlineKn, 300) } : {}),
-        body: sanitizeText(params.body, 10000),
-        ...(params.bodyKn ? { body_kn: sanitizeText(params.bodyKn, 10000) } : {}),
-        is_breaking: Boolean(params.isBreaking),
-        is_moment: Boolean(params.isMoment),
-        verification_tier: targetTier,
-        moderation_status: targetStatus,
-        content_origin: "real",
-        source_attribution: params.sourceAttribution
-          ? sanitizeText(params.sourceAttribution, 200)
-          : null,
-        tags: Array.isArray(params.tags)
-          ? params.tags.slice(0, 10).map((t) => sanitizeText(t, 40)).filter(Boolean)
-          : [],
-        approx_landmark: sanitizeText(params.approxLandmark, 200),
-        share_precise_location: Boolean(params.sharePreciseLocation),
-        precise_lat: params.sharePreciseLocation ? params.preciseLat : null,
-        precise_lng: params.sharePreciseLocation ? params.preciseLng : null,
-      };
-      const extendedInsert = {
-        ...baseInsert,
-        source_url: cleanSourceUrl,
-        publisher_name: params.publisherName
-          ? sanitizeText(params.publisherName, 200)
-          : null,
-        original_published_at: params.originalPublishedAt ?? null,
-        needs_url_verification: true,
-        content_language:
-          params.contentLanguage ??
-          (params.headlineKn || params.bodyKn ? "bilingual" : "en"),
-        editorial_classification: "UNVERIFIED",
-      };
-
-      let { data, error } = await supabaseClient
-        .from("posts")
-        .insert(extendedInsert)
-        .select()
-        .single();
-      if (isMissingColumnError(error)) {
-        ({ data, error } = await supabaseClient
-          .from("posts")
-          .insert(baseInsert)
-          .select()
-          .single());
-      }
-      if (error) {
-        throw error;
-      }
-
-      if (!error && data) {
-        if (Array.isArray(params.media) && params.media.length > 0) {
-          const mediaRows = params.media
-            .filter((item) => item && typeof item.url === "string" && item.url.trim())
-            .map((item, idx) => ({
-              post_id: data.id,
-              media_type: item.mediaType === "video" ? "video" : "image",
-              storage_path:
-                typeof item.storagePath === "string" && item.storagePath
-                  ? item.storagePath
-                  : item.url,
-              public_url: item.url,
-              poster_url: item.posterUrl ?? null,
-              aspect_ratio: item.aspectRatio ?? "4:5",
-              duration_seconds:
-                typeof item.durationSeconds === "number"
-                  ? item.durationSeconds
-                  : null,
-              sort_order: idx,
-            }));
-          if (mediaRows.length > 0) {
-            const { error: mediaError } = await supabaseClient
-              .from("post_media")
-              .insert(mediaRows);
-            if (mediaError) throw new Error(mediaError.message);
-          }
-        }
-        return { post: data, isDatabaseConnected: true };
-      }
-    } catch (error) {
-      throw error;
-    }
+    return insertPostWithClient(supabaseClient, params);
   }
 
   if (isServerSupabaseConfigured() || !isDemoModeEnabled()) {

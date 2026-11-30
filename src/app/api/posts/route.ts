@@ -4,6 +4,7 @@ import {
   resolveRequestActorForApi,
 } from "@/lib/server-auth";
 import { serviceUnavailableResponse } from "@/lib/api-errors";
+import { authorizePostCreateRequest } from "@/lib/repositories/post-create";
 import { createPostRepository, getPostsRepository } from "@/lib/repositories/posts";
 import { parsePagination, sanitizeText } from "@/lib/repositories/validation";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
@@ -93,16 +94,15 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json();
 
-    if (!body.headline || !body.body || !body.localityId || !body.category) {
+    const authDecision = authorizePostCreateRequest(
+      actor,
+      body,
+      isServerSupabaseConfigured()
+    );
+    if (!authDecision.ok) {
       return NextResponse.json(
-        { error: "Headline, description, locality, and category are required." },
-        { status: 400 }
-      );
-    }
-    if (body.moderationStatus === "approved") {
-      return NextResponse.json(
-        { error: "New articles must be saved as drafts and published through the separate review action." },
-        { status: 400 }
+        { error: authDecision.error },
+        { status: authDecision.status }
       );
     }
 
@@ -116,37 +116,6 @@ export async function POST(req: NextRequest) {
           : media.length === 1
             ? "photo"
             : "dispatch");
-
-    // Authorised Newsroom Publishing (strictly ignores body.authorId and checks session actor permission)
-    if (body.publishMode === "newsroom" || body.publishMode === "sponsored") {
-      if (actor.authSource !== "supabase") {
-        return NextResponse.json(
-          { error: "Newsroom articles require an authenticated Supabase staff session." },
-          { status: 401 }
-        );
-      }
-      if (!isServerSupabaseConfigured()) {
-        return NextResponse.json(
-          { error: "Newsroom article creation requires the configured Supabase workflow." },
-          { status: 503 }
-        );
-      }
-      if (!hasActorPermission(actor, "publish")) {
-        return NextResponse.json(
-          {
-            error:
-              "Forbidden: only authorised staff with active publishing permission can publish newsroom or sponsored articles.",
-          },
-          { status: 403 }
-        );
-      }
-    }
-    if (body.isBreaking && !hasActorPermission(actor, "breaking")) {
-      return NextResponse.json(
-        { error: "Forbidden: breaking news requires explicit editorial permission." },
-        { status: 403 }
-      );
-    }
 
     const result = await createPostRepository({
       authorId: actor.profile.id,
